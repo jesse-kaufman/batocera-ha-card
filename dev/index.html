@@ -13,18 +13,6 @@
     color: var(--primary-text-color);
   }
   html {
-    --primary-background-color: #f2f4f9;
-    --card-background-color: #fff;
-    --ha-card-background: #fff;
-    --primary-text-color: #212121;
-    --secondary-text-color: #727272;
-    --secondary-background-color: #e5e5e5;
-    --divider-color: #e0e0e0;
-    --primary-color: #03a9f4;
-    --text-primary-color: #fff;
-    --error-color: #db4437;
-    --success-color: #43a047;
-    --ha-card-border-radius: 12px;
     --primary-font-family: Roboto, Noto, sans-serif;
     --code-font-family: "Roboto Mono", monospace;
 
@@ -1045,7 +1033,7 @@
     connectedCallback() {
       this.style.display = "block"
       this.style.background = "var(--ha-card-background)"
-      this.style.borderRadius = "var(--ha-card-border-radius)"
+      this.style.borderRadius = "var(--ha-border-radius-lg)"
       this.style.boxShadow = "0 2px 6px rgba(0,0,0,.15)"
       this.style.overflow = "hidden"
     }
