@@ -1,0 +1,147 @@
+/* More info dialog. */
+dialog {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--ha-color-text-primary);
+  max-width: 620px;
+  width: calc(100% - var(--ha-space-6) * 2);
+
+  &::backdrop {
+    background: var(--batocera-backdrop);
+  }
+
+  .contents {
+    background: var(--card-background-color);
+    border-radius: var(--ha-border-radius-3xl);
+    padding: max(var(--safe-area-inset-bottom), var(--ha-space-8));
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: var(--ha-space-3);
+    margin-bottom: var(--ha-space-8);
+
+    .titles {
+      flex: 1;
+      .title {
+        font-size: var(--ha-font-size-xl);
+      }
+      .sub {
+        color: var(--ha-color-text-secondary);
+        opacity: 1;
+      }
+    }
+
+    .thumb {
+      width: var(--ha-space-16);
+      height: var(--ha-space-12);
+      object-fit: cover;
+      border-radius: var(--ha-border-radius-md);
+      flex: none;
+    }
+  }
+
+  button.icon {
+    background: none;
+    border: none;
+    color: var(--ha-color-text-secondary);
+    cursor: pointer;
+    padding: var(--ha-space-1);
+    display: flex;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: var(--ha-space-2);
+    margin-bottom: var(--ha-space-6);
+
+    button {
+      background: none;
+      border: none;
+      color: var(--ha-color-text-secondary);
+      cursor: pointer;
+      padding: var(--ha-space-1);
+      display: flex;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--ha-space-1);
+      padding: var(--ha-space-3) var(--ha-space-1);
+      font: inherit;
+      font-size: var(--ha-font-size-s);
+      cursor: pointer;
+      color: var(--ha-color-text-primary);
+      background: transparent;
+      border: 1px solid var(--divider-color);
+      border-radius: var(--ha-border-radius-lg);
+      transition:
+        background var(--ha-animation-duration-fast),
+        color var(--ha-animation-duration-fast),
+        border-color var(--ha-animation-duration-fast);
+
+      &.danger {
+        color: var(--error-color);
+        border-color: var(--error-color);
+      }
+      &.pending {
+        background: var(--primary-color);
+        border-color: transparent;
+        color: var(--text-primary-color);
+      }
+      &.danger.pending {
+        background: var(--error-color);
+        color: var(--white-color);
+      }
+    }
+  }
+
+  /* --- Attribute list --- */
+
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--ha-space-2) var(--ha-space-4);
+    font-size: var(--ha-font-size-m);
+    border-top: 1px solid var(--divider-color);
+    padding-top: var(--ha-space-6);
+
+    dt {
+      color: var(--ha-color-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      word-break: break-word;
+    }
+  }
+
+  details {
+    margin-top: var(--ha-space-3);
+    font-size: var(--ha-font-size-m);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--ha-color-text-secondary);
+    padding: var(--ha-space-2) 0;
+  }
+  .eid {
+    margin: var(--ha-space-3) 0 var(--ha-space-1);
+    color: var(--ha-color-text-secondary);
+    font-family: var(--code-font-family, monospace);
+  }
+  .eid em {
+    color: var(--ha-color-text-primary);
+    font-style: normal;
+  }
+  .attrs {
+    border: none;
+    padding-top: 0;
+    font-size: var(--ha-font-size-s);
+    gap: 2px var(--ha-space-3);
+  }
+}

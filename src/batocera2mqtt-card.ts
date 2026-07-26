@@ -2,13 +2,25 @@ import { LitElement, html, nothing, unsafeCSS } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { OFF_STATES, CONFIRM_MS } from "./config"
 import { ICONS, type IconName } from "./icons"
-import sheet from "./assets/styles/main.css"
+import cardCss from "./assets/styles/card.css"
+import commonCss from "./assets/styles/common.css"
+import dialogCss from "./assets/styles/dialog.css"
 import type { BatoceraAction, BatoceraCardConfig, CardMode, EntityKey, HomeAssistant } from "./types"
 import type { HassEntity } from "home-assistant-js-websocket"
 
 declare const __VERSION__: string
 
-if (typeof sheet !== "string" || !sheet.includes("{")) {
+if (typeof commonCss !== "string" || !commonCss.includes("{")) {
+  throw new Error(
+    "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
+  )
+}
+if (typeof cardCss !== "string" || !cardCss.includes("{")) {
+  throw new Error(
+    "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
+  )
+}
+if (typeof dialogCss !== "string" || !dialogCss.includes("{")) {
   throw new Error(
     "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
   )
@@ -215,8 +227,8 @@ export class BatoceraCard extends LitElement {
 
     return html`
       <ha-card>
-        <button class="face ${mode}" @click=${this._openDialog}>
-          <div class="frame">
+        <button class="card ${mode}" @click=${this._openDialog}>
+          <div class="contents">
             ${art
               ? html`
                   <img class="blur" src=${art} alt="" aria-hidden="true" />
@@ -245,7 +257,7 @@ export class BatoceraCard extends LitElement {
       </ha-card>
 
       <dialog @click=${this._backdropClick} @close=${() => (this._pending = null)}>
-        <div class="sheet">
+        <div class="contents">
           <header>
             ${art
               ? html`
@@ -268,7 +280,7 @@ export class BatoceraCard extends LitElement {
                     const pending = this._pending === i
                     return html`
                       <button
-                        class="act ${pending ? "pending" : ""} ${action.danger ? "danger" : ""}"
+                        class="${pending ? "pending" : ""} ${action.danger ? "danger" : ""}"
                         @click=${() => this._runAction(i, action)}
                       >
                         ${this._icon(action.icon ?? "close", 22)}
@@ -311,7 +323,7 @@ export class BatoceraCard extends LitElement {
     `
   }
 
-  static styles = unsafeCSS(sheet)
+  static styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
 }
 
 declare global {
