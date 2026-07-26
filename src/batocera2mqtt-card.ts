@@ -1,6 +1,6 @@
-import { LitElement, html, css, nothing } from "lit"
+import { LitElement, html, nothing, unsafeCSS } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { OFF_STATES } from "./config"
+import { OFF_STATES, CONFIRM_MS } from "./config"
 import { ICONS, type IconName } from "./icons"
 import sheet from "./assets/styles/main.css"
 import type { BatoceraAction, BatoceraCardConfig, CardMode, EntityKey, HomeAssistant } from "./types"
@@ -13,8 +13,6 @@ if (typeof sheet !== "string" || !sheet.includes("{")) {
     "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
   )
 }
-
-const CONFIRM_MS = 3000
 
 @customElement("batocera-card")
 export class BatoceraCard extends LitElement {
