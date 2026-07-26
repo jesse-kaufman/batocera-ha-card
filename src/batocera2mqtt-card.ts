@@ -231,8 +231,8 @@ export class BatoceraCard extends LitElement {
               : nothing}
             <div class="scrim">
               <div class="titles">
-                <span class="title">${title}</span>
                 <span class="sub">${subtitle}</span>
+                <span class="title">${title}</span>
               </div>
               ${elapsed
                 ? html`
@@ -253,8 +253,8 @@ export class BatoceraCard extends LitElement {
                 `
               : nothing}
             <div class="titles">
-              <span class="title">${title}</span>
               <span class="sub">${subtitle}</span>
+              <span class="title">${title}</span>
             </div>
             <button class="icon" aria-label="Close" @click=${this._closeDialog}>
               ${this._icon("close", 20)}
