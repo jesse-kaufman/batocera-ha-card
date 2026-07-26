@@ -27,6 +27,9 @@ logs
 *.log.*
 log
 
+# Dev
+dev/bundle.js
+
 # Node-related directories
 node_modules
 coverage
