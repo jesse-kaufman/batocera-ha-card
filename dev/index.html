@@ -1,11 +1,14 @@
 <!doctype html>
 <meta charset="utf-8" />
 <title>batocera-card dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" />
 <style>
   body {
     margin: 0;
     padding: 24px;
-    font-family: Roboto, system-ui, sans-serif;
+    font-family: var(--primary-font-family);
     background: var(--primary-background-color);
     color: var(--primary-text-color);
   }
@@ -22,6 +25,8 @@
     --error-color: #db4437;
     --success-color: #43a047;
     --ha-card-border-radius: 12px;
+    --primary-font-family: Roboto, Noto, sans-serif;
+    --code-font-family: "Roboto Mono", monospace;
   }
   body.dark {
     --primary-background-color: #111;
@@ -32,13 +37,28 @@
     --secondary-background-color: #202020;
     --divider-color: #333;
   }
-  #stage { max-width: 400px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .bar button {
-    padding: 6px 12px; cursor: pointer; border-radius: 6px;
-    border: 1px solid #999; background: #fff; font: inherit;
+  #stage {
+    max-width: 400px;
   }
-  .bar button.on { background: #03a9f4; color: #fff; border-color: #03a9f4; }
+  .bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .bar button {
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #999;
+    background: #fff;
+    font: inherit;
+  }
+  .bar button.on {
+    background: #03a9f4;
+    color: #fff;
+    border-color: #03a9f4;
+  }
 </style>
 
 <div class="bar">
@@ -52,18 +72,18 @@
 <div id="stage"></div>
 
 <script type="module">
-  import "./bundle.js";
+  import "./bundle.js"
 
   class HaCard extends HTMLElement {
     connectedCallback() {
-      this.style.display = "block";
-      this.style.background = "var(--ha-card-background)";
-      this.style.borderRadius = "var(--ha-card-border-radius)";
-      this.style.boxShadow = "0 2px 6px rgba(0,0,0,.15)";
-      this.style.overflow = "hidden";
+      this.style.display = "block"
+      this.style.background = "var(--ha-card-background)"
+      this.style.borderRadius = "var(--ha-card-border-radius)"
+      this.style.boxShadow = "0 2px 6px rgba(0,0,0,.15)"
+      this.style.overflow = "hidden"
     }
   }
-  customElements.define("ha-card", HaCard);
+  customElements.define("ha-card", HaCard)
 
   const art = (w, h, label, bg) =>
     "data:image/svg+xml;utf8," +
@@ -73,23 +93,23 @@
          <text x="50%" y="50%" fill="#fff" font-family="sans-serif"
                font-size="28" text-anchor="middle">${label}</text>
        </svg>`
-    );
+    )
 
-  const WIDE = art(640, 480, "box art 4:3", "#3b5f8a");
-  const TALL = art(400, 600, "box art 2:3", "#7a4a6d");
-  const LOGO = art(400, 200, "system logo", "#444");
+  const WIDE = art(640, 480, "box art 4:3", "#3b5f8a")
+  const TALL = art(400, 600, "box art 2:3", "#7a4a6d")
+  const LOGO = art(400, 200, "system logo", "#444")
 
-  const now = Date.now();
-  const iso = (msAgo) => new Date(now - msAgo).toISOString();
+  const now = Date.now()
+  const iso = (msAgo) => new Date(now - msAgo).toISOString()
 
   const entity = (id, stateValue, attributes = {}) => [
     id,
     { entity_id: id, state: String(stateValue), attributes, last_changed: "", last_updated: "", context: {} },
-  ];
+  ]
 
   function buildStates(mode) {
-    const image = mode === "portrait" ? TALL : WIDE;
-    const playing = mode === "playing" || mode === "portrait";
+    const image = mode === "portrait" ? TALL : WIDE
+    const playing = mode === "playing" || mode === "portrait"
     return Object.fromEntries([
       entity("sensor.batocera_state", mode === "off" ? "off" : "on"),
       entity("sensor.batocera_current_game", playing ? "Some Very Long Game Title Here" : ""),
@@ -102,7 +122,7 @@
       entity("sensor.batocera_achievements", playing ? "3 unlocked today" : ""),
       entity("sensor.batocera_last_game_start", iso(47 * 60000)),
       entity("sensor.batocera_last_game_end", playing ? "" : iso(20 * 3600000)),
-    ]);
+    ])
   }
 
   const fullConfig = {
@@ -120,52 +140,64 @@
       game_end: "sensor.batocera_last_game_end",
     },
     actions: [
-      { name: "Stop game", icon: "close", confirm: false, service: "button.press", data: { entity_id: "button.stop" } },
+      {
+        name: "Stop game",
+        icon: "close",
+        confirm: false,
+        service: "button.press",
+        data: { entity_id: "button.stop" },
+      },
       { name: "Reboot", icon: "restart", service: "button.press", data: { entity_id: "button.reboot" } },
-      { name: "Shut down", icon: "power", danger: true, service: "button.press", data: { entity_id: "button.shutdown" } },
+      {
+        name: "Shut down",
+        icon: "power",
+        danger: true,
+        service: "button.press",
+        data: { entity_id: "button.shutdown" },
+      },
     ],
-  };
+  }
 
   const sparseConfig = {
     type: "custom:batocera-card",
     entities: { state: "sensor.batocera_state", image: "image.batocera_game_image" },
     actions: [{ name: "Shut down", icon: "power", danger: true, service: "button.press", data: {} }],
-  };
+  }
 
   const mockHass = (mode) => ({
     states: buildStates(mode),
     locale: { language: "en" },
     callService: (d, s, data) => {
-      console.log("callService", d + "." + s, data);
-      return Promise.resolve();
+      console.log("callService", d + "." + s, data)
+      return Promise.resolve()
     },
     callWS: () => Promise.resolve({}),
-  });
+  })
 
-  let mode = "playing";
+  let mode = "playing"
 
   function mount() {
-    const stage = document.getElementById("stage");
-    stage.innerHTML = "";
-    const card = document.createElement("batocera-card");
-    card.setConfig(mode === "sparse" ? sparseConfig : fullConfig);
-    stage.appendChild(card);
-    card.hass = mockHass(mode);
-    window.card = card;
-    setInterval(() => (card.hass = mockHass(mode)), 5000);
+    const stage = document.getElementById("stage")
+    stage.innerHTML = ""
+    const card = document.createElement("batocera-card")
+    card.setConfig(mode === "sparse" ? sparseConfig : fullConfig)
+    stage.appendChild(card)
+    card.hass = mockHass(mode)
+    window.card = card
+    setInterval(() => (card.hass = mockHass(mode)), 5000)
   }
 
   document.querySelectorAll("[data-mode]").forEach((b) =>
     b.addEventListener("click", () => {
-      document.querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
-      mode = b.dataset.mode;
-      mount();
+      document.querySelectorAll("[data-mode]").forEach((x) => x.classList.remove("on"))
+      b.classList.add("on")
+      mode = b.dataset.mode
+      mount()
     })
-  );
+  )
   document.getElementById("theme").addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-  });
+    document.body.classList.toggle("dark")
+  })
 
-  mount();
+  mount()
 </script>
