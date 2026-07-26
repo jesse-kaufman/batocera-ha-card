@@ -306,28 +306,6 @@ export class BatoceraCard extends LitElement {
                 `
               : nothing}
           </dl>
-
-          <details>
-            <summary>All attributes</summary>
-            ${this._watched.map((id) => {
-              const s = this._hass?.states[id]
-              if (!s) return nothing
-              return html`
-                <p class="eid">
-                  ${id}
-                  <em>${s.state}</em>
-                </p>
-                <dl class="attrs">
-                  ${Object.entries(s.attributes).map(
-                    ([k, v]) => html`
-                      <dt>${k}</dt>
-                      <dd>${typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
-                    `
-                  )}
-                </dl>
-              `
-            })}
-          </details>
         </div>
       </dialog>
     `
