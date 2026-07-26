@@ -28,6 +28,27 @@
     --primary-font-family: Roboto, Noto, sans-serif;
     --code-font-family: "Roboto Mono", monospace;
 
+    --safe-area-inset-top: var(--app-safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-area-inset-bottom: var(--app-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-area-inset-left: var(--app-safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-area-inset-right: var(--app-safe-area-inset-right, env(safe-area-inset-right, 0px));
+    --safe-area-inset-x: calc(var(--safe-area-inset-left, 0px) + var(--safe-area-inset-right, 0px));
+    --safe-area-inset-y: calc(var(--safe-area-inset-top, 0px) + var(--safe-area-inset-bottom, 0px));
+    --safe-area-offset-left: calc(
+      max(var(--safe-area-inset-left, 0px) - var(--safe-area-inset-right, 0px), 0px) / 2
+    );
+    --safe-area-offset-right: calc(
+      max(var(--safe-area-inset-right, 0px) - var(--safe-area-inset-left, 0px), 0px) / 2
+    );
+    --safe-area-offset-top: calc(
+      max(var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px), 0px) / 2
+    );
+    --safe-area-offset-bottom: calc(
+      max(var(--safe-area-inset-bottom, 0px) - var(--safe-area-inset-top, 0px), 0px) / 2
+    );
+    --safe-width: calc(100vw - var(--safe-area-inset-left) - var(--safe-area-inset-right));
+    --safe-height: calc(100vh - var(--safe-area-inset-top) - var(--safe-area-inset-bottom));
+
     --accent-color: #ff9800;
     --amber-color: #ffc107;
     --app-header-background-color: #fff;
