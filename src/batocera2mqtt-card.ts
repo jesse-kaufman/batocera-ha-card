@@ -1,12 +1,12 @@
 import { LitElement, html, css, nothing } from "lit"
 import { customElement, state } from "lit/decorators.js"
+import { OFF_STATES } from "./config"
 import { ICONS, type IconName } from "./icons"
 import type { BatoceraAction, BatoceraCardConfig, CardMode, EntityKey, HomeAssistant } from "./types"
 import type { HassEntity } from "home-assistant-js-websocket"
 
 declare const __VERSION__: string
 
-const OFF_STATES = ["off", "offline", "unavailable", "unknown", "standby"]
 const CONFIRM_MS = 3000
 
 @customElement("batocera-card")
