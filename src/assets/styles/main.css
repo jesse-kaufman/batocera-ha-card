@@ -1,12 +1,40 @@
 :host {
-  --batocera-pad: var(--ha-space-4, 16px);
-  --batocera-gap: var(--ha-space-2, 8px);
+  --batocera-space-1: var(--ha-space-1, 4px);
+  --batocera-space-2: var(--ha-space-2, 8px);
+  --batocera-space-3: var(--ha-space-3, 12px);
+  --batocera-space-4: var(--ha-space-4, 16px);
+  --batocera-space-7: var(--ha-space-7, 28px);
+
   --batocera-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg, 12px));
-  --batocera-title: var(--ha-font-size-l, 16px);
-  --batocera-body: var(--ha-font-size-m, 14px);
-  --batocera-small: var(--ha-font-size-s, 12px);
-  --batocera-medium: var(--ha-font-weight-medium, 500);
+  --batocera-radius-sm: var(--ha-border-radius-sm, 4px);
+  --batocera-radius-pill: var(--ha-border-radius-pill, 999px);
+
+  --batocera-text-xs: var(--ha-font-size-xs, 11px);
+  --batocera-text-s: var(--ha-font-size-s, 12px);
+  --batocera-text-m: var(--ha-font-size-m, 14px);
+  --batocera-text-l: var(--ha-font-size-l, 16px);
+  --batocera-weight-medium: var(--ha-font-weight-medium, 500);
+
+  --batocera-surface: var(--card-background-color);
+  --batocera-frame-bg: var(--secondary-background-color);
+  --batocera-text: var(--ha-color-text-primary);
+  --batocera-text-muted: var(--ha-color-text-secondary);
+  --batocera-border: var(--divider-color);
+
+  --batocera-accent: var(--primary-color);
+  --batocera-on-accent: var(--text-primary-color, #fff);
   --batocera-danger: var(--error-color, #db4437);
+  --batocera-on-danger: var(--white-color, #ffffff);
+  --batocera-playing: var(--green-color, #43a047);
+  --batocera-idle: var(--grey-color, #9e9e9e);
+  --batocera-idle-text: var(--black-color, #000);
+  --batocera-off-text: var(--grey-color, #9e9e9e);
+  --batocera-overlay: rgba(0, 0, 0, 0.55);
+  --batocera-scrim: color-mix(in srgb, var(--black-color) 50%, transparent);
+  --batocera-backdrop: rgba(0, 0, 0, 0.6);
+  --batocera-on-media: var(--white-color, #fff);
+
+  --batocera-duration: var(--ha-animation-duration-fast, 120ms);
 }
 ha-card {
   overflow: hidden;
@@ -31,7 +59,7 @@ svg path {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--secondary-background-color);
+  background: var(--batocera-frame-bg);
 }
 .art,
 .blur {
@@ -61,26 +89,38 @@ svg path {
 .badge,
 .pill {
   position: absolute;
-  top: 8px;
-  font-size: 11px;
+  top: var(--batocera-space-2);
+  font-size: var(--batocera-text-xs);
   line-height: 1;
   padding: 5px 9px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
+  border-radius: var(--batocera-radius-pill);
+  background: var(--batocera-overlay);
+  color: var(--white-color);
   backdrop-filter: blur(4px);
+  box-shadow: var(--ha-box-shadow-s);
 }
+
 .badge {
-  left: 8px;
+  left: var(--batocera-space-2);
+  &.playing {
+    background: var(--batocera-playing);
+  }
+
+  &.idle {
+    color: var(--batocera-idle-text);
+    background: var(--batocera-idle);
+  }
+
+  &.off {
+    color: var(--batocera-off-text);
+  }
 }
-.badge.playing {
-  background: var(--success-color, #43a047);
-}
+
 .pill {
-  right: 8px;
+  right: var(--batocera-space-2);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--batocera-space-1);
 }
 
 .scrim {
@@ -91,10 +131,10 @@ svg path {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 10px;
-  padding: 28px 12px 10px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
-  color: #fff;
+  gap: var(--batocera-space-2);
+  padding: var(--batocera-space-7) var(--batocera-space-3) var(--batocera-space-2);
+  background: linear-gradient(transparent, var(--batocera-scrim));
+  color: var(--batocera-on-media);
   text-align: left;
 }
 .titles {
@@ -102,19 +142,19 @@ svg path {
 }
 .title {
   display: block;
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--batocera-text-l);
+  font-weight: var(--batocera-weight-medium);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sub {
   display: block;
-  font-size: 12px;
+  font-size: var(--batocera-text-s);
   opacity: 0.8;
 }
 .elapsed {
-  font-size: 12px;
+  font-size: var(--batocera-text-s);
   opacity: 0.8;
   white-space: nowrap;
 }
@@ -123,99 +163,99 @@ dialog {
   border: none;
   padding: 0;
   background: none;
-  color: var(--primary-text-color);
+  color: var(--batocera-text);
   max-width: 420px;
-  width: calc(100% - 32px);
+  width: calc(100% - var(--batocera-space-4) * 2);
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--batocera-backdrop);
 }
 .sheet {
-  background: var(--ha-card-background, var(--card-background-color));
-  border-radius: var(--b-radius);
-  padding: 14px;
+  background: var(--batocera-surface);
+  border-radius: var(--batocera-radius);
+  padding: max(var(--safe-area-inset-bottom), var(--ha-space-6));
 }
 header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: var(--batocera-space-3);
+  margin-bottom: var(--batocera-space-4);
 }
 header .titles {
   flex: 1;
 }
 header .title {
-  font-size: 15px;
+  font-size: var(--batocera-text-m);
 }
 header .sub {
-  color: var(--secondary-text-color);
+  color: var(--batocera-text-muted);
   opacity: 1;
 }
 .thumb {
   width: 56px;
   height: 32px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--batocera-radius-sm);
   flex: none;
 }
 button.icon {
   background: none;
   border: none;
-  color: var(--secondary-text-color);
+  color: var(--batocera-text-muted);
   cursor: pointer;
-  padding: 4px;
+  padding: var(--batocera-space-1);
   display: flex;
 }
 
 .actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: var(--batocera-space-2);
+  margin-bottom: var(--batocera-space-4);
 }
 .act {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 12px 6px;
+  gap: var(--batocera-space-1);
+  padding: var(--batocera-space-3) var(--batocera-space-1);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--batocera-text-s);
   cursor: pointer;
-  color: var(--primary-text-color);
+  color: var(--batocera-text);
   background: transparent;
-  border: 1px solid var(--divider-color);
-  border-radius: var(--b-radius);
+  border: 1px solid var(--batocera-border);
+  border-radius: var(--batocera-radius);
   transition:
-    background 120ms,
-    color 120ms,
-    border-color 120ms;
+    background var(--batocera-duration),
+    color var(--batocera-duration),
+    border-color var(--batocera-duration);
 }
 .act.danger {
-  color: var(--error-color, #db4437);
-  border-color: var(--error-color, #db4437);
+  color: var(--batocera-danger);
+  border-color: var(--batocera-danger);
 }
 .act.pending {
-  background: var(--primary-color);
+  background: var(--batocera-accent);
   border-color: transparent;
-  color: var(--text-primary-color, #fff);
+  color: var(--batocera-on-accent);
 }
 .act.danger.pending {
-  background: var(--error-color, #db4437);
-  color: #fff;
+  background: var(--batocera-danger);
+  color: var(--batocera-on-danger);
 }
 
 dl {
   margin: 0;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  font-size: 13px;
-  border-top: 1px solid var(--divider-color);
-  padding-top: 12px;
+  gap: var(--batocera-space-1) var(--batocera-space-4);
+  font-size: var(--batocera-text-s);
+  border-top: 1px solid var(--batocera-border);
+  padding-top: var(--batocera-space-3);
 }
 dt {
-  color: var(--secondary-text-color);
+  color: var(--batocera-text-muted);
 }
 dd {
   margin: 0;
@@ -224,28 +264,28 @@ dd {
 }
 
 details {
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: var(--batocera-space-3);
+  font-size: var(--batocera-text-s);
 }
 summary {
   cursor: pointer;
-  color: var(--secondary-text-color);
-  padding: 6px 0;
+  color: var(--batocera-text-muted);
+  padding: var(--batocera-space-2) 0;
 }
 .eid {
-  margin: 10px 0 4px;
-  color: var(--secondary-text-color);
+  margin: var(--batocera-space-3) 0 var(--batocera-space-1);
+  color: var(--batocera-text-muted);
   font-family: var(--code-font-family, monospace);
 }
 .eid em {
-  color: var(--primary-text-color);
+  color: var(--batocera-text);
   font-style: normal;
 }
 .attrs {
   border: none;
   padding-top: 0;
-  font-size: 12px;
-  gap: 2px 12px;
+  font-size: var(--batocera-text-s);
+  gap: 2px var(--batocera-space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
