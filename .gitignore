@@ -1,0 +1,56 @@
+# CSpell: disable
+## .NET
+bin/
+obj/
+publish/
+
+## User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## VS Code
+/.vscode/*
+!/.vscode/settings.json
+!/.vscode/tailwind.json
+!/.vscode/extensions.json
+
+## Build results
+dist
+
+
+
+# Logs
+logs
+*.log
+*.log.*
+log
+
+# Node-related directories
+node_modules
+coverage
+
+# Other junk files
+*.bak
+*.local
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+db.json
+*.tmp
+**/*.tmp
+*.tmp.*
+**/bak/
+.eslintcache
+
+# Potentially secret data
+.env
+.env*
+!.env.test
+!.env.example
+

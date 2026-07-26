@@ -1,0 +1,27 @@
+{
+  "name": "batocera2mqtt-card",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Home Assistant Lovelace card for Batocera2MQTT",
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && esbuild src/batocera-card.ts --bundle --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera-card.js",
+    "dev": "esbuild src/batocera-card.ts --bundle --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dist/batocera-card.js --watch"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.23.0",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-jsdoc": "^63.1.0",
+    "eslint-plugin-oxlint": "^1.73.0",
+    "eslint-plugin-unicorn": "^72.0.0",
+    "globals": "^17.7.0",
+    "home-assistant-js-websocket": "^9.4.0",
+    "lit": "^3.2.0",
+    "oxfmt": "^0.59.0",
+    "oxlint": "^1.73.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.64.0"
+  }
+}
