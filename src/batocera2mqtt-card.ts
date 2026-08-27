@@ -5,26 +5,16 @@ import { ICONS, type IconName } from "./icons"
 import cardCss from "./assets/styles/card.css"
 import commonCss from "./assets/styles/common.css"
 import dialogCss from "./assets/styles/dialog.css"
-import type { BatoceraAction, BatoceraCardConfig, CardMode, EntityKey, HomeAssistant } from "./types"
-import type { HassEntity } from "home-assistant-js-websocket"
+import type {
+  BatoceraAction,
+  BatoceraCardConfig,
+  BatoceraSensor,
+  CardMode,
+  EntityKey,
+  HomeAssistant,
+} from "./types"
 
 declare const __VERSION__: string
-
-if (typeof commonCss !== "string" || !commonCss.includes("{")) {
-  throw new Error(
-    "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
-  )
-}
-if (typeof cardCss !== "string" || !cardCss.includes("{")) {
-  throw new Error(
-    "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
-  )
-}
-if (typeof dialogCss !== "string" || !dialogCss.includes("{")) {
-  throw new Error(
-    "batocera-card: stylesheet did not load as text. " + "The build must pass --loader:.css=text"
-  )
-}
 
 @customElement("batocera-card")
 export class BatoceraCard extends LitElement {
@@ -76,7 +66,7 @@ export class BatoceraCard extends LitElement {
     window.clearTimeout(this._pendingTimer)
   }
 
-  private _stateObj(key: EntityKey): HassEntity | undefined {
+  private _stateObj(key: EntityKey): BatoceraSensor | undefined {
     const id = this._config?.entities[key]
     return id ? this._hass?.states[id] : undefined
   }
@@ -98,9 +88,9 @@ export class BatoceraCard extends LitElement {
   }
 
   private get _mode(): CardMode {
-    const st = (this._value("state") ?? "off").toLowerCase()
+    const st = (this._value("state") ?? "off").toLowerCase() as CardMode
     if (OFF_STATES.includes(st)) return "off"
-    return this._value("game") ? "playing" : "idle"
+    return st
   }
 
   private _art(mode: CardMode): string | null {
@@ -110,36 +100,12 @@ export class BatoceraCard extends LitElement {
   }
 
   private _controllers(): string[] {
-    const s = this._stateObj("controllers")
-    if (!s) return []
-    const toName = (c: unknown): string => {
-      if (typeof c === "string") return c
-      if (c && typeof c === "object") {
-        const o = c as Record<string, unknown>
-        return String(o.name ?? o.id ?? "Controller")
-      }
-      return "Controller"
-    }
-    const raw = s.attributes.controllers ?? s.attributes.list ?? s.attributes.devices ?? null
-    if (Array.isArray(raw)) return raw.map(toName)
-    if (s.state && Number.isNaN(Number(s.state))) {
-      try {
-        const parsed: unknown = JSON.parse(s.state)
-        if (Array.isArray(parsed)) return parsed.map(toName)
-      } catch {
-        return s.state
-          .split(",")
-          .map((x: string) => x.trim())
-          .filter(Boolean)
-      }
-    }
-    return []
+    return this._stateObj("state")?.attributes?.connected_controllers ?? []
   }
 
   private _controllerCount(): number {
-    const s = this._stateObj("controllers")
-    const n = Number(s?.state)
-    return s?.state && Number.isFinite(n) ? n : this._controllers().length
+    const count = Number(this._stateObj("state")?.attributes.controller_count)
+    return count && Number.isFinite(count) ? count : this._controllers().length
   }
 
   private _duration(ms: number): string {
@@ -155,8 +121,9 @@ export class BatoceraCard extends LitElement {
   }
 
   private _lastSession(): string | null {
-    const start = Date.parse(this._value("game_start") ?? "")
-    const end = Date.parse(this._value("game_end") ?? "")
+    const attributes = this._stateObj("state")?.attributes
+    const start = Date.parse(attributes?.last_game_start ?? "")
+    const end = Date.parse(attributes?.last_game_end ?? "")
     if (Number.isNaN(end)) return null
     const when = new Date(end).toLocaleString(this._hass?.locale?.language, {
       month: "short",
@@ -213,17 +180,20 @@ export class BatoceraCard extends LitElement {
 
   protected render() {
     if (!this._hass || !this._config) return nothing
+    const attributes = this._stateObj("state")?.attributes
 
     const mode = this._mode
     const art = this._art(mode)
-    const game = this._value("game")
-    const system = this._value("system")
-    const count = this._controllerCount()
+    const currentGame = attributes?.current_game
+    const selectedGame = attributes?.selected_game
+    const systemName = attributes?.system_name
     const elapsed = mode === "playing" ? this._elapsed() : null
     const actions = this._config.actions ?? []
 
-    const title = mode === "playing" ? game : (system ?? this._config.name ?? "Batocera")
-    const subtitle = mode === "playing" ? (system ?? "") : mode === "idle" ? "In menus" : "Off"
+    console.error(this._stateObj("state"))
+
+    const title = mode === "playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
+    const subtitle = mode === "playing" ? (systemName ?? "") : mode === "idle" ? "In menus" : "Off"
 
     return html`
       <ha-card>
@@ -236,11 +206,9 @@ export class BatoceraCard extends LitElement {
                 `
               : nothing}
             <span class="badge ${mode}">${mode}</span>
-            ${count > 0 && mode !== "off"
-              ? html`
-                  <span class="pill">${this._icon("gamepad", 15)} ${count}</span>
-                `
-              : nothing}
+            ${html`
+              <span class="pill">${this._icon("gamepad", 15)} ${this._controllerCount()}</span>
+            `}
             <div class="scrim">
               <div class="titles">
                 <span class="sub">${subtitle}</span>
@@ -293,22 +261,38 @@ export class BatoceraCard extends LitElement {
             : nothing}
 
           <dl>
-            ${count > 0
+            ${currentGame
               ? html`
-                  <dt>Controllers</dt>
-                  <dd>${this._controllers().join(", ") || count}</dd>
+                  <dt>Current game</dt>
+                  <dd>${currentGame}</dd>
                 `
               : nothing}
+            ${html`
+              <dt>Selected game</dt>
+              <dd>${selectedGame}</dd>
+              <dt>Selected system</dt>
+              <dd>${systemName}</dd>
+              <dt>Controller count</dt>
+              <dd>${this._controllerCount()}</dd>
+              <dt>Controllers</dt>
+              <dd>${this._controllers().join(", ")}</dd>
+            `}
             ${elapsed
               ? html`
                   <dt>Playing for</dt>
                   <dd>${elapsed}</dd>
                 `
               : nothing}
+            ${html`
+              <dt>Last game start</dt>
+              <dd>${new Date(attributes?.last_game_start ?? "").toLocaleString()}</dd>
+              <dt>Last game end</dt>
+              <dd>${new Date(attributes?.last_game_end ?? "").toLocaleString()}</dd>
+            `}
             ${mode !== "playing" && this._lastSession()
               ? html`
                   <dt>Last played</dt>
-                  <dd>${game ?? "—"} · ${this._lastSession()}</dd>
+                  <dd>${currentGame ?? "—"} · ${this._lastSession()}</dd>
                 `
               : nothing}
             ${this._value("achievements")

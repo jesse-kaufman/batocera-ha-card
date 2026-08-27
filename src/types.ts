@@ -1,5 +1,5 @@
 import type { IconName } from "./icons"
-import type { HassEntity } from "home-assistant-js-websocket"
+import type { HassEntity, HassEntityAttributeBase, HassEntityBase } from "home-assistant-js-websocket"
 
 export interface HomeAssistant {
   states: Record<string, HassEntity>
@@ -25,6 +25,21 @@ export interface BatoceraAction {
   close?: boolean
 }
 
+export interface BatoceraSensorAttributes extends HassEntityAttributeBase {
+  connected_controllers?: string[]
+  controller_count?: number
+  current_game?: string
+  selected_game?: string
+  system_name?: string
+  system_id?: string
+  last_game_start?: string
+  last_game_end?: string
+}
+
+export interface BatoceraSensor extends HassEntityBase {
+  attributes: BatoceraSensorAttributes
+}
+
 export interface BatoceraEntities {
   state: string
   game?: string
@@ -46,4 +61,4 @@ export interface BatoceraCardConfig {
   actions?: BatoceraAction[]
 }
 
-export type CardMode = "playing" | "idle" | "off"
+export type CardMode = "playing" | "idle" | "rebooting" | "off"
