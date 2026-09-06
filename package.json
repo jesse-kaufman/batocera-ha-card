@@ -8,7 +8,7 @@
     "check": "tsc --noEmit",
     "build": "npm run check && esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera2mqtt-card.js",
     "dev": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --servedir=dev",
-    "watch:ha": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=$HA_WWW/batocera2mqtt-card.js --watch=forever",
+    "watch:ha": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera2mqtt-card.js --watch=forever",
     "dev:file": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --watch=forever"
   },
   "devDependencies": {
