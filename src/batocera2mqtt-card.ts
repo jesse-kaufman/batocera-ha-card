@@ -89,13 +89,13 @@ export class BatoceraCard extends LitElement {
 
   private get _mode(): CardMode {
     const st = (this._value("state") ?? "off").toLowerCase() as CardMode
-    if (OFF_STATES.includes(st)) return "off"
+    if (OFF_STATES.includes(st)) return "Off"
     return st
   }
 
   private _art(mode: CardMode): string | null {
-    if (mode === "playing") return this._picture("image")
-    if (mode === "idle") return this._picture("system_logo") ?? this._picture("image")
+    if (mode === "Playing") return this._picture("image")
+    if (mode === "Idle") return this._picture("system_logo") ?? this._picture("image")
     return this._picture("image")
   }
 
@@ -182,18 +182,16 @@ export class BatoceraCard extends LitElement {
     if (!this._hass || !this._config) return nothing
     const attributes = this._stateObj("state")?.attributes
 
-    const mode = this._mode
+    const mode = `${this._mode.charAt(0).toUpperCase()}${this._mode.slice(1)}` as CardMode
     const art = this._art(mode)
     const currentGame = attributes?.current_game
     const selectedGame = attributes?.selected_game
     const systemName = attributes?.system_name
-    const elapsed = mode === "playing" ? this._elapsed() : null
+    const elapsed = mode === "Playing" ? this._elapsed() : null
     const actions = this._config.actions ?? []
 
-    console.error(this._stateObj("state"))
-
-    const title = mode === "playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
-    const subtitle = mode === "playing" ? (systemName ?? "") : mode === "idle" ? "In menus" : "Off"
+    const title = mode === "Playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
+    const subtitle = mode === "Playing" ? (systemName ?? "Unknown system") : "In menus"
 
     return html`
       <ha-card>
@@ -212,7 +210,7 @@ export class BatoceraCard extends LitElement {
             <div class="scrim">
               <div class="titles">
                 <span class="sub">${subtitle}</span>
-                <span class="title">${title}</span>
+                <span class="title">${title === "Unknown" ? "No game selected" : title}</span>
               </div>
               ${elapsed
                 ? html`
@@ -275,7 +273,7 @@ export class BatoceraCard extends LitElement {
               <dt>Controller count</dt>
               <dd>${this._controllerCount()}</dd>
               <dt>Controllers</dt>
-              <dd>${this._controllers().join(", ")}</dd>
+              <dd>${this._controllers()}</dd>
             `}
             ${elapsed
               ? html`
@@ -289,7 +287,7 @@ export class BatoceraCard extends LitElement {
               <dt>Last game end</dt>
               <dd>${new Date(attributes?.last_game_end ?? "").toLocaleString()}</dd>
             `}
-            ${mode !== "playing" && this._lastSession()
+            ${mode !== "Playing" && this._lastSession()
               ? html`
                   <dt>Last played</dt>
                   <dd>${currentGame ?? "—"} · ${this._lastSession()}</dd>

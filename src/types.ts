@@ -61,4 +61,4 @@ export interface BatoceraCardConfig {
   actions?: BatoceraAction[]
 }
 
-export type CardMode = "playing" | "idle" | "rebooting" | "off"
+export type CardMode = "Playing" | "Idle" | "Rebooting" | "Off"
