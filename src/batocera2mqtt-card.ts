@@ -89,7 +89,7 @@ export class BatoceraCard extends LitElement {
   }
 
   private get _mode(): CardMode {
-    const st = (this._value("state") ?? "off").toLowerCase() as CardMode
+    const st = (this._value("state") ?? "Off") as CardMode
     if (OFF_STATES.includes(st)) return "Off"
     return st
   }
