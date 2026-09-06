@@ -82,9 +82,10 @@ export class BatoceraCard extends LitElement {
     const s = this._stateObj(key)
     if (!s) return null
     const pic = s.attributes.entity_picture as string | undefined
-    if (pic) return pic
-    const v = s.state
-    return v && (v.startsWith("http") || v.startsWith("/")) ? v : null
+    const url = pic ?? (s.state && (s.state.startsWith("http") || s.state.startsWith("/")) ? s.state : null)
+    if (!url) return null
+    const cacheBust = Date.parse(s.last_updated ?? "") || 0
+    return `${url}${url.includes("?") ? "&" : "?"}_=${cacheBust}`
   }
 
   private get _mode(): CardMode {
