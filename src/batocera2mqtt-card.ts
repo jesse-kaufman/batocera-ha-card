@@ -1,8 +1,10 @@
 import { mdiControllerClassic, mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { OFF_STATES, CONFIRM_MS } from "./config"
+import { CONFIRM_MS, CARD_SIZE } from "./config"
 import { ICONS, type IconName } from "./icons"
+import { getCardPicture, validateConfig } from "./utils/cardUtils"
+import { formatDuration, getImageEntityKey, normalizeState, normalizeStateValue } from "./utils/stateUtils"
 import cardCss from "./assets/styles/card.css"
 import commonCss from "./assets/styles/common.css"
 import dialogCss from "./assets/styles/dialog.css"
@@ -10,12 +12,35 @@ import type {
   BatoceraAction,
   BatoceraCardConfig,
   BatoceraSensor,
-  CardMode,
+  SystemState,
   EntityKey,
   HomeAssistant,
 } from "./types"
 
 declare const __VERSION__: string
+
+declare global {
+  interface Window {
+    customCards?: Array<{
+      type: string
+      name: string
+      description?: string
+      preview?: boolean
+    }>
+  }
+  interface HTMLElementTagNameMap {
+    "batocera-card": BatoceraCard
+  }
+}
+
+window.customCards = window.customCards ?? []
+window.customCards.push({
+  type: "batocera-card",
+  name: "Batocera",
+  description: "Now playing, controllers and power actions for a Batocera box",
+})
+
+console.info(`%c BATOCERA-CARD %c ${__VERSION__} `, "background:#333;color:#fff", "")
 
 @customElement("batocera-card")
 export class BatoceraCard extends LitElement {
@@ -29,12 +54,7 @@ export class BatoceraCard extends LitElement {
   private _pendingTimer?: number
 
   public setConfig(config: BatoceraCardConfig): void {
-    if (!config?.entities) {
-      throw new Error("An `entities:` block is required")
-    }
-    if (!config.entities.state) {
-      throw new Error("`entities.state` is required")
-    }
+    validateConfig(config)
     this._config = { name: "Batocera", actions: [], ...config }
     this._watched = Object.values(this._config.entities).filter(
       (id): id is string => typeof id === "string" && id.length > 0
@@ -54,7 +74,7 @@ export class BatoceraCard extends LitElement {
   }
 
   public getCardSize(): number {
-    return 4
+    return CARD_SIZE
   }
 
   public connectedCallback(): void {
@@ -74,32 +94,15 @@ export class BatoceraCard extends LitElement {
   }
 
   private _value(key: EntityKey): string | null {
-    const s = this._stateObj(key)
-    if (!s) return null
-    const v = s.state
-    return v === "unknown" || v === "unavailable" || v === "" ? null : v
+    return normalizeStateValue(this._stateObj(key))
   }
 
-  private _picture(key: EntityKey): string | null {
-    const s = this._stateObj(key)
-    if (!s) return null
-    const pic = s.attributes.entity_picture as string | undefined
-    const url = pic ?? (s.state && (s.state.startsWith("http") || s.state.startsWith("/")) ? s.state : null)
-    if (!url) return null
-    const cacheBust = Date.parse(s.last_updated ?? "") || 0
-    return `${url}${url.includes("?") ? "&" : "?"}_=${cacheBust}`
+  private get _state(): SystemState {
+    return normalizeState(this._value("state"))
   }
 
-  private get _mode(): CardMode {
-    const st = (this._value("state") ?? "Off") as CardMode
-    if (OFF_STATES.includes(st)) return "Off"
-    return st
-  }
-
-  private _art(mode: CardMode): string | null {
-    if (mode === "Playing") return this._picture("image")
-    if (mode === "Idle") return this._picture("system_logo") ?? this._picture("image")
-    return this._picture("image")
+  private _art(state: SystemState): string | null {
+    return getCardPicture(this._stateObj(getImageEntityKey(state)))
   }
 
   private _controllers(): string[] {
@@ -111,16 +114,9 @@ export class BatoceraCard extends LitElement {
     return count && Number.isFinite(count) ? count : this._controllers().length
   }
 
-  private _duration(ms: number): string {
-    const mins = Math.floor(ms / 60000)
-    if (mins < 1) return "just now"
-    if (mins < 60) return `${mins}m`
-    return `${Math.floor(mins / 60)}h ${mins % 60}m`
-  }
-
   private _elapsed(): string | null {
     const t = Date.parse(this._value("game_start") ?? "")
-    return Number.isNaN(t) ? null : this._duration(Date.now() - t)
+    return Number.isNaN(t) ? null : formatDuration(Date.now() - t)
   }
 
   private _lastSession(): string | null {
@@ -135,7 +131,7 @@ export class BatoceraCard extends LitElement {
       minute: "2-digit",
     })
     if (Number.isNaN(start) || end < start) return when
-    return `${when} · ${this._duration(end - start)}`
+    return `${when} · ${formatDuration(end - start)}`
   }
 
   private _icon(name: IconName, size = 24) {
@@ -181,26 +177,26 @@ export class BatoceraCard extends LitElement {
     if (!this._hass || !this._config) return nothing
     const attributes = this._stateObj("state")?.attributes
 
-    const mode = `${this._mode.charAt(0).toUpperCase()}${this._mode.slice(1)}` as CardMode
-    const art = this._art(mode)
+    const state = `${this._state.charAt(0).toUpperCase()}${this._state.slice(1)}` as SystemState
+    const art = this._art(state)
     const currentGame = attributes?.current_game
     const selectedGame = attributes?.selected_game
     const systemName = attributes?.system_name
-    const elapsed = mode === "Playing" ? this._elapsed() : null
+    const elapsed = state === "Playing" ? this._elapsed() : null
     const actions = this._config.actions ?? []
 
-    const title = mode === "Playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
-    const subtitle = mode === "Playing" ? (systemName ?? "Unknown system") : "In menus"
+    const title = state === "Playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
+    const subtitle = state === "Playing" ? (systemName ?? "Unknown system") : "In menus"
 
-    const getStateIcon = (mode: CardMode) => {
-      if (mode === "Playing") return mdiPlay
-      if (mode === "Rebooting") return mdiRestart
+    const getStateIcon = (state: SystemState) => {
+      if (state === "Playing") return mdiPlay
+      if (state === "Rebooting") return mdiRestart
       return mdiSetTopBox
     }
 
     return html`
       <ha-card>
-        <button class="card ${mode.toLowerCase()}" @click=${this._openMoreInfo}>
+        <button class="card ${state.toLowerCase()}" @click=${this._openMoreInfo}>
           <div class="contents">
             ${art
               ? html`
@@ -210,9 +206,9 @@ export class BatoceraCard extends LitElement {
               : nothing}
 
             <div class="top-row">
-              <ha-badge class="${mode.toLowerCase()}">
-                <ha-svg-icon class="mode-icon" slot="icon" .path=${getStateIcon(mode)}></ha-svg-icon>
-                ${mode}
+              <ha-badge class="${state.toLowerCase()}">
+                <ha-svg-icon class="mode-icon" slot="icon" .path=${getStateIcon(state)}></ha-svg-icon>
+                ${state}
               </ha-badge>
               <ha-badge>
                 <ha-svg-icon class="controller-icon" slot="icon" .path=${mdiControllerClassic}></ha-svg-icon>
@@ -313,7 +309,7 @@ export class BatoceraCard extends LitElement {
               <dt>Last game end</dt>
               <dd>${new Date(attributes?.last_game_end ?? "").toLocaleString()}</dd>
             `}
-            ${mode !== "Playing" && this._lastSession()
+            ${state !== "Playing" && this._lastSession()
               ? html`
                   <dt>Last played</dt>
                   <dd>${currentGame ?? "—"} · ${this._lastSession()}</dd>
@@ -333,26 +329,3 @@ export class BatoceraCard extends LitElement {
 
   static styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
 }
-
-declare global {
-  interface Window {
-    customCards?: Array<{
-      type: string
-      name: string
-      description?: string
-      preview?: boolean
-    }>
-  }
-  interface HTMLElementTagNameMap {
-    "batocera-card": BatoceraCard
-  }
-}
-
-window.customCards = window.customCards ?? []
-window.customCards.push({
-  type: "batocera-card",
-  name: "Batocera",
-  description: "Now playing, controllers and power actions for a Batocera box",
-})
-
-console.info(`%c BATOCERA-CARD %c ${__VERSION__} `, "background:#333;color:#fff", "")
