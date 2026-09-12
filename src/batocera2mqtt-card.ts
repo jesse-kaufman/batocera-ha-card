@@ -21,6 +21,7 @@ declare const __VERSION__: string
 export class BatoceraCard extends LitElement {
   @state() private _config?: BatoceraCardConfig
   @state() private _pending: number | null = null
+  @state() private _moreInfoOpen?: boolean = false
 
   private _hass?: HomeAssistant
   private _watched: string[] = []
@@ -145,22 +146,18 @@ export class BatoceraCard extends LitElement {
     `
   }
 
-  private _dialog(): HTMLDialogElement | null {
-    return this.renderRoot.querySelector("dialog")
+  private _openMoreInfo(): void {
+    this._moreInfoOpen = true
   }
 
-  private _openDialog(): void {
-    this._dialog()?.showModal()
-  }
-
-  private _closeDialog(): void {
+  private _closeMoreInfo(): void {
     this._pending = null
     window.clearTimeout(this._pendingTimer)
-    this._dialog()?.close()
+    this._moreInfoOpen = false
   }
 
   private _backdropClick(ev: MouseEvent): void {
-    if (ev.target === ev.currentTarget) this._closeDialog()
+    if (ev.target === ev.currentTarget) this._closeMoreInfo()
   }
 
   private _runAction(index: number, action: BatoceraAction): void {
@@ -177,7 +174,7 @@ export class BatoceraCard extends LitElement {
     const [domain, service] = action.service.split(".")
     if (!domain || !service) return
     void this._hass?.callService(domain, service, action.data ?? {}, action.target)
-    if (action.close !== false) this._closeDialog()
+    if (action.close !== false) this._closeMoreInfo()
   }
 
   protected render() {
@@ -203,7 +200,7 @@ export class BatoceraCard extends LitElement {
 
     return html`
       <ha-card>
-        <button class="card ${mode}" @click=${this._openDialog}>
+        <button class="card ${mode.toLowerCase()}" @click=${this._openMoreInfo}>
           <div class="contents">
             ${art
               ? html`
@@ -263,7 +260,7 @@ export class BatoceraCard extends LitElement {
               <span class="sub">${subtitle}</span>
               <span class="title">${title}</span>
             </div>
-            <button class="icon" aria-label="Close" @click=${this._closeDialog}>
+            <button class="icon" aria-label="Close" @click=${this._closeMoreInfo}>
               ${this._icon("close", 20)}
             </button>
           </header>
