@@ -15,6 +15,20 @@
     background: var(--secondary-background-color);
   }
 
+  .card-contents {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .top-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--ha-space-2);
+  }
+
   .art,
   .blur {
     position: absolute;
@@ -44,7 +58,7 @@
 
   .badge,
   .pill {
-    position: absolute;
+    max-width: fit-content;
     top: var(--ha-space-2);
     font-size: var(--ha-font-size-xs);
     line-height: 1;
@@ -106,5 +120,17 @@
       opacity: 0.8;
       white-space: nowrap;
     }
+  }
+  &.playing {
+    background: var(--batocera-playing);
+  }
+
+  &.idle {
+    color: var(--batocera-idle-text);
+    background: var(--batocera-idle);
+  }
+
+  &.off {
+    color: var(--batocera-off-text);
   }
 }
