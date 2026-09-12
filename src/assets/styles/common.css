@@ -4,7 +4,7 @@
   --batocera-idle-text: var(--black-color, #000);
   --batocera-off-text: var(--grey-color, #9e9e9e);
   --batocera-overlay: rgba(0, 0, 0, 0.55);
-  --batocera-scrim: color-mix(in srgb, var(--black-color) 50%, transparent);
+  --batocera-scrim: color-mix(in srgb, var(--black-color), transparent);
   --batocera-backdrop: rgba(0, 0, 0, 0.6);
 }
 ha-card {
