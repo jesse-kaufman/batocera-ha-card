@@ -223,6 +223,19 @@ export class BatoceraCard extends LitElement {
         </button>
       </ha-card>
 
+      <ha-dialog
+        @closed=${this._closeMoreInfo}
+        .open=${this._moreInfoOpen}
+        header-title="${title}"
+        header-subtitle="${subtitle}"
+      >
+        <div>"${this._moreInfoOpen}"</div>
+        <ha-dialog-footer slot="footer">
+          <ha-button data-dialog="close" appearance="plain" slot="secondaryAction">Cancel</ha-button>
+          <ha-button data-dialog="close" slot="primaryAction">Submit</ha-button>
+        </ha-dialog-footer>
+      </ha-dialog>
+
       <dialog @click=${this._backdropClick} @close=${() => (this._pending = null)}>
         <div class="contents">
           <header>
