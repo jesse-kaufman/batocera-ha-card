@@ -1,3 +1,4 @@
+import { mdiControllerClassic, mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { OFF_STATES, CONFIRM_MS } from "./config"
@@ -194,6 +195,12 @@ export class BatoceraCard extends LitElement {
     const title = mode === "Playing" ? currentGame : (systemName ?? this._config.name ?? "Batocera")
     const subtitle = mode === "Playing" ? (systemName ?? "Unknown system") : "In menus"
 
+    const getStateIcon = (mode: CardMode) => {
+      if (mode === "Playing") return mdiPlay
+      if (mode === "Rebooting") return mdiRestart
+      return mdiSetTopBox
+    }
+
     return html`
       <ha-card>
         <button class="card ${mode}" @click=${this._openDialog}>
@@ -204,10 +211,18 @@ export class BatoceraCard extends LitElement {
                   <img class="art" src=${art} alt="" />
                 `
               : nothing}
-            <span class="badge ${mode}">${mode}</span>
-            ${html`
-              <span class="pill">${this._icon("gamepad", 15)} ${this._controllerCount()}</span>
-            `}
+
+            <div class="top-row">
+              <ha-badge class="${mode.toLowerCase()}">
+                <ha-svg-icon class="mode-icon" slot="icon" .path=${getStateIcon(mode)}></ha-svg-icon>
+                ${mode}
+              </ha-badge>
+              <ha-badge>
+                <ha-svg-icon class="controller-icon" slot="icon" .path=${mdiControllerClassic}></ha-svg-icon>
+                ${this._controllerCount() ?? 0}
+              </ha-badge>
+            </div>
+
             <div class="scrim">
               <div class="titles">
                 <span class="sub">${subtitle}</span>
