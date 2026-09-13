@@ -14,7 +14,13 @@ import {
 } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { formatLastSession, getCardPictureUrl, getStateIcon, validateConfig } from "./utils/cardUtils"
+import {
+  formatLastSession,
+  getCardPictureUrl,
+  getStateIcon,
+  runAction,
+  validateConfig,
+} from "./utils/cardUtils"
 import {
   getElapsedTime,
   getImageEntityKey,
@@ -155,10 +161,8 @@ export class BatoceraCard extends LitElement {
   }
 
   // oxlint-disable-next-line complexity
-  private _runAction(actionString: ButtonKey): void {
-    const button = this._config?.buttons?.[actionString]
-    if (button == null) throw new Error(`Button not found: ${button}`)
-    void this._hass?.callService("button", "press", { entity_id: button })
+  private _runAction(action: ButtonKey): void {
+    runAction(this._hass, this._config?.buttons?.[action])
   }
 
   // oxlint-disable-next-line complexity max-lines-per-function

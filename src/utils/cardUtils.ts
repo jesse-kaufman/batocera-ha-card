@@ -2,7 +2,7 @@
 
 import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { addCacheBust, isUrl } from "./urlUtils"
-import type { BatoceraCardConfig, BatoceraSensor, SystemState } from "../types"
+import type { BatoceraCardConfig, BatoceraSensor, HomeAssistant, SystemState } from "../types"
 
 export const validateConfig = (config: BatoceraCardConfig): void => {
   if (config.entities == null) throw new Error("An `entities:` block is required")
@@ -57,4 +57,9 @@ export const formatLastSession = (
   })
   if (Number.isNaN(start) || end < start) return when
   return `${when} · ${formatDuration(end - start)}`
+}
+
+export const runAction = (hass: HomeAssistant | undefined, button: string | undefined): void => {
+  if (button == null) throw new Error(`Button not found: ${button}`)
+  void hass?.callService("button", "press", { entity_id: button })
 }
