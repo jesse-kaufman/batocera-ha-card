@@ -1,4 +1,8 @@
+/** @file Type definitions. */
+
 import type { HassEntity, HassEntityAttributeBase, HassEntityBase } from "home-assistant-js-websocket"
+
+export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
 
 export interface HomeAssistant {
   states: Record<string, HassEntity>
@@ -18,17 +22,6 @@ export interface CustomCard {
   name: string
   description?: string
   preview?: boolean
-}
-
-export interface BatoceraAction {
-  name: string
-  icon?: string
-  service: string
-  data?: Record<string, unknown>
-  target?: Record<string, unknown>
-  confirm?: boolean
-  danger?: boolean
-  close?: boolean
 }
 
 export type Controller = Record<string, string>

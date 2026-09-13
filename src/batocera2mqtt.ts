@@ -14,20 +14,14 @@ import {
 } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
+import { CARD_SIZE } from "./config"
+import { getCardPictureUrl, getStateIcon, runAction, validateConfig } from "./utils/cardUtils"
+import { formatElapsedTime, formatLastSession, toUpperFirst } from "./utils/formattingUtils"
 import {
-  formatLastSession,
-  getCardPictureUrl,
-  getStateIcon,
-  runAction,
-  validateConfig,
-} from "./utils/cardUtils"
-import {
-  getElapsedTime,
   getImageEntityKey,
   normalizeControllerCount,
   normalizeState,
   normalizeStateValue,
-  toUpperFirst,
 } from "./utils/stateUtils"
 import cardCss from "./assets/styles/card.css"
 import commonCss from "./assets/styles/common.css"
@@ -66,16 +60,33 @@ globalThis.customCards ??= [] as CustomCard[]
 
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
 
+/**
+ * Batocera2MQTT card class.
+ */
 @customElement("batocera-card")
 export class BatoceraCard extends LitElement {
+  /** Home Assistant card configuration. */
   @state() private _config?: BatoceraCardConfig
+  /** Controls visibility of more info dialog. */
   @state() private _moreInfoOpen?: boolean = false
 
+  /** Home Assistant instance. */
   private _hass?: HomeAssistant
+  /** List entities being watched for state changes. */
   private _watched: string[] = []
-  private _timer?: number
-  private readonly cardSize = 4
+  /** Holds interval timer ID for connected callback. */
+  private _callbackTimer?: number
 
+  /** Home Assistant card size. */
+  private readonly cardSize = CARD_SIZE
+  /** Custom styles for Batocera2MQTT card. */
+  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
+
+  /**
+   * Initializes `this._config` and `this._watched`.
+   *
+   * @param config Card configuration from YAML.
+   */
   public setConfig(config: BatoceraCardConfig): void {
     validateConfig(config)
     this._config = { name: "Batocera", ...config }
@@ -84,6 +95,11 @@ export class BatoceraCard extends LitElement {
     )
   }
 
+  /**
+   * Sets or updates `this._hass`.
+   *
+   * @param hass Home Assistant instance.
+   */
   public set hass(hass: HomeAssistant | undefined) {
     if (hass == null) throw new Error("hass object is undefined")
     const prev = this._hass
@@ -93,55 +109,114 @@ export class BatoceraCard extends LitElement {
     }
   }
 
+  /**
+   * Getter for `this._hass`.
+   *
+   * @returns Home Assistant instance.
+   */
   public get hass(): HomeAssistant | undefined {
     return this._hass
   }
 
+  /**
+   * Getter for `this.cardSize`.
+   *
+   * @returns Card size for card.
+   */
   public getCardSize(): number {
     return this.cardSize
   }
 
+  /**
+   * Initializes connected callback and sets up callback interval timer.
+   */
   public connectedCallback(): void {
     super.connectedCallback()
     // oxlint-disable-next-line no-magic-numbers
-    this._timer = globalThis.setInterval(() => this.requestUpdate(), 30_000)
+    this._callbackTimer = globalThis.setInterval(() => this.requestUpdate(), 30_000)
   }
 
+  /**
+   * Clears connected callback and callback interval timer.
+   */
   public disconnectedCallback(): void {
     super.disconnectedCallback()
-    globalThis.clearInterval(this._timer)
+    globalThis.clearInterval(this._callbackTimer)
   }
 
-  private _stateObj(key: SensorKey): BatoceraSensor | undefined {
+  /**
+   * Gets HomeAssistant sensor object based on sensor configuration key.
+   *
+   * @param key Sensor configuration key to look up.
+   * @returns Sensor object or undefined if not found.
+   */
+  private _stateObj(key: SensorKey): BatoceraSensor | null {
     const id = this._config?.entities?.[key]
-    return id ? this._hass?.states[id] : undefined
+    return id == null ? null : (this._hass?.states[id] ?? null)
   }
 
+  /**
+   * Gets normalized value of entity based on sensor configuration key.
+   *
+   * @param key Sensor configuration key.
+   * @returns Normalized state value.
+   */
   private _value(key: SensorKey): string | null {
     return normalizeStateValue(this._stateObj(key))
   }
 
+  /**
+   * Gets normalized system state.
+   *
+   * @returns Normalized system state.
+   */
   private get _state(): SystemState {
     return normalizeState(this._value("state"))
   }
 
+  /**
+   * Gets URL for picture to display in card.
+   *
+   * @param s System state.
+   * @returns URL for picture to display in card.
+   */
   private _art(s: SystemState): string | null {
     return getCardPictureUrl(this._stateObj(getImageEntityKey(s)))
   }
 
+  /**
+   * Gets connected controller map.
+   *
+   * @returns Map of connected controllers.
+   */
   private _controllers(): Controller {
     return this._stateObj("state")?.attributes.connected_controllers ?? {}
   }
 
+  /**
+   * Gets count of connected controllers.
+   *
+   * @returns Controller count.
+   */
   private _controllerCount(): number {
     const count = this._stateObj("state")?.attributes.controller_count
     return normalizeControllerCount(count, this._controllers())
   }
 
+  /**
+   * Gets formatted elapsed time since game start.
+   *
+   * @returns Formatted elapsed time.
+   */
   private _elapsed(): string | null {
-    return getElapsedTime(this._value("game_start"))
+    return formatElapsedTime(this._value("game_start"))
   }
 
+  /**
+   * Gets last session information.
+   *
+   * @returns Last session information.
+   */
   private _lastSession(): string | null {
     const attributes = this._stateObj("state")?.attributes
 
@@ -152,19 +227,34 @@ export class BatoceraCard extends LitElement {
     )
   }
 
+  /**
+   * Opens more info dialog.
+   */
   private _openMoreInfo(): void {
     this._moreInfoOpen = true
   }
 
+  /**
+   * Closes more info dialog.
+   */
   private _closeMoreInfo(): void {
     this._moreInfoOpen = false
   }
 
-  // oxlint-disable-next-line complexity
-  private _runAction(action: ButtonKey): void {
-    runAction(this._hass, this._config?.buttons?.[action])
+  /**
+   * Runs action for given pressed button.
+   *
+   * @param buttonKey Configuration key of button pressed.
+   */
+  private _runAction(buttonKey: ButtonKey): void {
+    runAction(this._hass, this._config?.buttons?.[buttonKey])
   }
 
+  /**
+   * Renders card.
+   *
+   * @returns Template for card.
+   */
   // oxlint-disable-next-line complexity max-lines-per-function
   protected render(): TemplateResult | typeof nothing {
     if (!this._hass || !this._config) return nothing
@@ -183,14 +273,12 @@ export class BatoceraCard extends LitElement {
       <ha-card>
         <button class="card ${systemState.toLowerCase()}" @click=${() => this._openMoreInfo()}>
           <div class="contents">
-            ${
-              art
-                ? html`
-                    <img class="blur" src=${art} alt="" aria-hidden="true" />
-                    <img class="art" src=${art} alt="" />
-                  `
-                : nothing
-            }
+            ${art
+              ? html`
+                  <img class="blur" src=${art} alt="" aria-hidden="true" />
+                  <img class="art" src=${art} alt="" />
+                `
+              : nothing}
 
             <div class="top-row">
               <ha-badge class="${systemState.toLowerCase()}">
@@ -208,13 +296,11 @@ export class BatoceraCard extends LitElement {
                 <span class="sub">${subtitle}</span>
                 <span class="title">${title === "Unknown" ? "No game selected" : title}</span>
               </div>
-              ${
-                elapsed
-                  ? html`
-                      <span class="elapsed">${elapsed}</span>
-                    `
-                  : nothing
-              }
+              ${elapsed
+                ? html`
+                    <span class="elapsed">${elapsed}</span>
+                  `
+                : nothing}
             </div>
           </div>
         </button>
@@ -252,54 +338,47 @@ export class BatoceraCard extends LitElement {
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Connected controllers"
-                supporting-text="${
-                  Object.values(this._controllers()).join(", ") || "No controllers connected"
-                }"
+                supporting-text="${Object.values(this._controllers()).join(", ") ||
+                "No controllers connected"}"
               >
                 <ha-svg-icon slot="start" .path=${mdiControllerClassic}></ha-svg-icon>
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Last game start"
-                supporting-text="${
-                  attributes?.last_game_start
-                    ? new Date(attributes.last_game_start).toLocaleString()
-                    : "unknown"
-                }"
+                supporting-text="${attributes?.last_game_start
+                  ? new Date(attributes.last_game_start).toLocaleString()
+                  : "unknown"}"
               >
                 <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Last game start"
-                supporting-text="${
-                  attributes?.last_game_end ? new Date(attributes.last_game_end).toLocaleString() : "unknown"
-                }"
+                supporting-text="${attributes?.last_game_end
+                  ? new Date(attributes.last_game_end).toLocaleString()
+                  : "unknown"}"
               >
                 <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
               </ha-list-item-base>
-              ${
-                systemState !== "Playing" && this._lastSession()
-                  ? html`
-                      <ha-list-item-base
-                        headline="Last gaming session"
-                        supporting-text="${this._lastSession()}"
-                      >
-                        <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
-                      </ha-list-item-base>
-                    `
-                  : nothing
-              }
-              ${
-                this._value("achievements")
-                  ? html`
-                      <ha-list-item-base
-                        headline="Achievements"
-                        supporting-text="${this._value("achievements")}"
-                      >
-                        <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
-                      </ha-list-item-base>
-                    `
-                  : nothing
-              }
+              ${systemState !== "Playing" && this._lastSession()
+                ? html`
+                    <ha-list-item-base
+                      headline="Last gaming session"
+                      supporting-text="${this._lastSession()}"
+                    >
+                      <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
+                    </ha-list-item-base>
+                  `
+                : nothing}
+              ${this._value("achievements")
+                ? html`
+                    <ha-list-item-base
+                      headline="Achievements"
+                      supporting-text="${this._value("achievements")}"
+                    >
+                      <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
+                    </ha-list-item-base>
+                  `
+                : nothing}
             </ha-list-base>
           </ha-card>
         </div>
@@ -310,6 +389,4 @@ export class BatoceraCard extends LitElement {
       </ha-dialog>
     `
   }
-
-  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
 }
