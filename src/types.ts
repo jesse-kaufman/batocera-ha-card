@@ -1,4 +1,3 @@
-import type { IconName } from "./icons"
 import type { HassEntity, HassEntityAttributeBase, HassEntityBase } from "home-assistant-js-websocket"
 
 export interface HomeAssistant {
@@ -14,9 +13,16 @@ export interface HomeAssistant {
   callWS<T>(msg: Record<string, unknown>): Promise<T>
 }
 
+export interface CustomCard {
+  type: string
+  name: string
+  description?: string
+  preview?: boolean
+}
+
 export interface BatoceraAction {
   name: string
-  icon?: IconName
+  icon?: string
   service: string
   data?: Record<string, unknown>
   target?: Record<string, unknown>
@@ -25,8 +31,10 @@ export interface BatoceraAction {
   close?: boolean
 }
 
+export type Controller = Record<string, string>
+
 export interface BatoceraSensorAttributes extends HassEntityAttributeBase {
-  connected_controllers?: string[]
+  connected_controllers?: Controller
   controller_count?: number
   current_game?: string
   selected_game?: string
@@ -40,7 +48,17 @@ export interface BatoceraSensor extends HassEntityBase {
   attributes: BatoceraSensorAttributes
 }
 
-export interface BatoceraEntities {
+export interface BatoceraButton extends HassEntityBase {
+  attributes: BatoceraSensorAttributes
+}
+
+export interface BatoceraButtonEntityMap {
+  quit: string
+  shutdown: string
+  reboot: string
+}
+
+export interface BatoceraSensorEntityMap {
   state: string
   game?: string
   system?: string
@@ -52,13 +70,17 @@ export interface BatoceraEntities {
   game_end?: string
 }
 
-export type EntityKey = keyof BatoceraEntities
+export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
+
+export type SensorKey = keyof BatoceraSensorEntityMap
+
+export type ButtonKey = keyof BatoceraButtonEntityMap
 
 export interface BatoceraCardConfig {
   type: string
   name?: string
-  entities: BatoceraEntities
-  actions?: BatoceraAction[]
+  entities?: BatoceraSensorEntityMap
+  buttons?: BatoceraButtonEntityMap
 }
 
 export type SystemState = "Playing" | "Idle" | "Rebooting" | "Off"
