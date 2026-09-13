@@ -5,7 +5,9 @@
   "description": "Home Assistant Lovelace card for Batocera2MQTT",
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
+    "type": "tsc --noEmit",
+    "lint": "npm run type && oxlint . && oxfmt --check .",
+    "lint:fix": "npm run lint && oxlint . --fix && oxfmt .",
     "build": "npm run check && esbuild src/batocera2mqtt.ts --bundle --loader:.css=text --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera2mqtt.js",
     "dev": "esbuild src/batocera2mqtt.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --servedir=dev",
     "watch:ha": "esbuild src/batocera2mqtt.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera2mqtt.js --watch=forever",
