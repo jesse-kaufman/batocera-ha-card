@@ -102,10 +102,7 @@
     // JSDoc rules not yet in oxlint
     "jsdoc-js/informative-docs": "warn",
     "jsdoc-js/require-hyphen-before-param-description": ["warn", "never"],
-    "jsdoc-js/require-description-complete-sentence": [
-      "warn",
-      { "abbreviations": ["e.g.", "etc."] }
-    ],
+    "jsdoc-js/require-description-complete-sentence": ["warn", { "abbreviations": ["e.g.", "etc."] }],
     "jsdoc-js/require-file-overview": [
       "warn",
       {

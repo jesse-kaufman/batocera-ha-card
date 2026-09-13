@@ -183,12 +183,14 @@ export class BatoceraCard extends LitElement {
       <ha-card>
         <button class="card ${systemState.toLowerCase()}" @click=${() => this._openMoreInfo()}>
           <div class="contents">
-            ${art
-              ? html`
-                  <img class="blur" src=${art} alt="" aria-hidden="true" />
-                  <img class="art" src=${art} alt="" />
-                `
-              : nothing}
+            ${
+              art
+                ? html`
+                    <img class="blur" src=${art} alt="" aria-hidden="true" />
+                    <img class="art" src=${art} alt="" />
+                  `
+                : nothing
+            }
 
             <div class="top-row">
               <ha-badge class="${systemState.toLowerCase()}">
@@ -206,11 +208,13 @@ export class BatoceraCard extends LitElement {
                 <span class="sub">${subtitle}</span>
                 <span class="title">${title === "Unknown" ? "No game selected" : title}</span>
               </div>
-              ${elapsed
-                ? html`
-                    <span class="elapsed">${elapsed}</span>
-                  `
-                : nothing}
+              ${
+                elapsed
+                  ? html`
+                      <span class="elapsed">${elapsed}</span>
+                    `
+                  : nothing
+              }
             </div>
           </div>
         </button>
@@ -248,47 +252,54 @@ export class BatoceraCard extends LitElement {
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Connected controllers"
-                supporting-text="${Object.values(this._controllers()).join(", ") ||
-                "No controllers connected"}"
+                supporting-text="${
+                  Object.values(this._controllers()).join(", ") || "No controllers connected"
+                }"
               >
                 <ha-svg-icon slot="start" .path=${mdiControllerClassic}></ha-svg-icon>
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Last game start"
-                supporting-text="${attributes?.last_game_start
-                  ? new Date(attributes.last_game_start).toLocaleString()
-                  : "unknown"}"
+                supporting-text="${
+                  attributes?.last_game_start
+                    ? new Date(attributes.last_game_start).toLocaleString()
+                    : "unknown"
+                }"
               >
                 <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
               </ha-list-item-base>
               <ha-list-item-base
                 headline="Last game start"
-                supporting-text="${attributes?.last_game_end
-                  ? new Date(attributes.last_game_end).toLocaleString()
-                  : "unknown"}"
+                supporting-text="${
+                  attributes?.last_game_end ? new Date(attributes.last_game_end).toLocaleString() : "unknown"
+                }"
               >
                 <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
               </ha-list-item-base>
-              ${systemState !== "Playing" && this._lastSession()
-                ? html`
-                    <ha-list-item-base
-                      headline="Last gaming session"
-                      supporting-text="${this._lastSession()}"
-                    >
-                      <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing}
-              ${this._value("achievements")
-                ? html`
-                    <ha-list-item-base
-                      headline="Achievements"
-                      supporting-text="${this._value("achievements")}"
-                    >
-                      <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing}
+              ${
+                systemState !== "Playing" && this._lastSession()
+                  ? html`
+                      <ha-list-item-base
+                        headline="Last gaming session"
+                        supporting-text="${this._lastSession()}"
+                      >
+                        <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
+                      </ha-list-item-base>
+                    `
+                  : nothing
+              }
+              ${
+                this._value("achievements")
+                  ? html`
+                      <ha-list-item-base
+                        headline="Achievements"
+                        supporting-text="${this._value("achievements")}"
+                      >
+                        <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
+                      </ha-list-item-base>
+                    `
+                  : nothing
+              }
             </ha-list-base>
           </ha-card>
         </div>
