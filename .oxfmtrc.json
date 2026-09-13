@@ -2,12 +2,14 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": false,
   "singleQuote": false,
+  "useTabs": false,
   "trailingComma": "es5",
   "htmlWhitespaceSensitivity": "ignore",
   "proseWrap": "always",
   "sortPackageJson": true,
-  "ignorePatterns": ["CHANGELOG.md"],
+  "ignorePatterns": ["migrations/*", "**/src/api/schema.ts"],
   "quoteProps": "as-needed",
+  "bracketSameLine": false,
   "singleAttributePerLine": false,
   "sortImports": {
     "newlinesBetween": false,
@@ -38,5 +40,20 @@
     "separateReturnsFromParam": false,
     "separateTagGroups": false
   },
-  "objectWrap": "preserve"
+  "objectWrap": "preserve",
+  "overrides": [
+    {
+      "files": ["*.jsonc", "*.json"],
+      "options": {
+        "trailingComma": "none"
+      }
+    },
+    {
+      "files": ["*.md"],
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2
+      }
+    }
+  ]
 }

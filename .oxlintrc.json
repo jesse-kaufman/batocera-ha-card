@@ -1,8 +1,21 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["import", "unicorn", "typescript", "vue", "jsdoc"],
-  "jsPlugins": ["@stylistic/eslint-plugin"],
-  "categories": {},
+  "plugins": ["import", "unicorn", "typescript", "vue", "jsdoc", "promise"],
+  "jsPlugins": [
+    "@stylistic/eslint-plugin",
+    {
+      "name": "jsdoc-js",
+      "specifier": "eslint-plugin-jsdoc"
+    },
+    {
+      "name": "unicorn-js",
+      "specifier": "eslint-plugin-unicorn"
+    }
+  ],
+  "categories": {
+    "correctness": "error",
+    "perf": "warn"
+  },
   "options": { "typeAware": true },
   "env": {
     "builtin": true,
@@ -17,17 +30,18 @@
     "**/coverage/**",
     "**/migrations/**",
     "**/*.js",
-    "backend/wwwroot/lib"
+    "backend/wwwroot/lib",
+    "**/src/api/schema.ts"
   ],
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",
     "getter-return": "error",
+    "id-denylist": ["warn", "e"], // Disallow 'e' as variable name
 
     // ---------------------------------------
     // IMPORT RULES
     // ---------------------------------------
-
     "import/namespace": "error",
     "import/default": "error",
     "import/no-named-as-default": "warn",
@@ -61,7 +75,6 @@
     ],
     "import/no-cycle": "warn",
     "import/no-mutable-exports": "warn",
-    "import/prefer-default-export": "off",
     "import/no-named-as-default-member": "off",
 
     // ---------------------------------------
@@ -86,6 +99,62 @@
     "jsdoc/require-throws-description": "off",
     "jsdoc/require-yields": "warn",
     "jsdoc/require-yields-description": "warn",
+    // JSDoc rules not yet in oxlint
+    "jsdoc-js/informative-docs": "warn",
+    "jsdoc-js/require-hyphen-before-param-description": ["warn", "never"],
+    "jsdoc-js/require-description-complete-sentence": [
+      "warn",
+      { "abbreviations": ["e.g.", "etc."] }
+    ],
+    "jsdoc-js/require-file-overview": [
+      "warn",
+      {
+        "tags": {
+          "file": {
+            "initialCommentsOnly": true,
+            "mustExist": true,
+            "preventDuplicates": true
+          }
+        }
+      }
+    ],
+    "jsdoc-js/require-jsdoc": [
+      "warn",
+      {
+        "publicOnly": false,
+        "require": {
+          "FunctionDeclaration": true,
+          "FunctionExpression": true,
+          "ArrowFunctionExpression": false,
+          "MethodDefinition": true,
+          "ClassDeclaration": true,
+          "ClassExpression": true
+        },
+        "checkConstructors": false,
+        "contexts": [
+          // Top-level function declarations
+          "FunctionDeclaration",
+
+          // Arrow and function expressions assigned to variables
+          "VariableDeclarator > ArrowFunctionExpression",
+          "VariableDeclarator > FunctionExpression",
+
+          // Exported functions and variables assigned to functions
+          "ExportNamedDeclaration > FunctionDeclaration",
+          "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression",
+          "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > FunctionExpression",
+          "ExportDefaultDeclaration > FunctionDeclaration",
+          "ExportDefaultDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression",
+          "ExportDefaultDeclaration > VariableDeclaration > VariableDeclarator > FunctionExpression",
+
+          // Class stuff
+          "PropertyDefinition",
+          "MethodDefinition",
+          "ClassDeclaration",
+          "ClassExpression"
+        ]
+      }
+    ],
 
     // ---------------------------------------
     // BEST PRACTICES
@@ -124,7 +193,7 @@
     "no-nonoctal-decimal-escape": "error",
     "no-obj-calls": "error",
     "no-prototype-builtins": "error",
-    "no-redeclare": "error",
+    //"no-redeclare": "error",
     "no-regex-spaces": "error",
     "no-self-assign": "error",
     "no-setter-return": "error",
@@ -235,18 +304,8 @@
     "no-var": "error",
     "sort-vars": "error",
     "vars-on-top": "error",
-    // "capitalized-comments": [
-    //   "warn",
-    //   "always",
-    //   {
-    //     "ignoreConsecutiveComments": true,
-    //     "ignoreInlineComments": true,
-    //     "ignorePattern": "prettier"
-    //   }
-    // ],
     "func-names": ["error", "as-needed"],
     "func-style": ["error", "expression"],
-
     "max-lines": [
       "warn",
       {
@@ -273,9 +332,7 @@
         "avoidExplicitReturnArrows": false
       }
     ],
-
     "require-await": "error",
-
     "operator-assignment": ["error", "always"],
     "prefer-arrow-callback": "error",
     "prefer-const": "error",
@@ -454,7 +511,40 @@
     "unicorn/switch-case-braces": ["error", "avoid"],
     "unicorn/explicit-length-check": "off",
     "unicorn/custom-error-definition": "error",
-    "unicorn/prefer-import-meta-properties": "error"
+    "unicorn/prefer-import-meta-properties": "error",
+    // Unicorn rules not yet natively supported by oxlint
+    "unicorn-js/no-incorrect-template-string-interpolation": ["warn"],
+    "unicorn-js/prefer-short-arrow-method": "warn",
+    "unicorn-js/consistent-class-member-order": "off",
+    "unicorn-js/no-return-array-push": "off",
+    "unicorn-js/iteration-fallback-style": ["warn", "fallback"],
+    "unicorn-js/consistent-boolean-name": [
+      "warn",
+      {
+        "checkMethods": "always",
+        "prefixes": {
+          "required": true,
+          "nullable": true,
+          "show": true,
+          "hide": true,
+          "include": true,
+          "use": true,
+          "matches": true,
+          "allow": true,
+          "prevent": true,
+          "enable": true,
+          "disable": true
+        }
+      }
+    ],
+    "unicorn-js/prefer-minimal-ternary": ["warn", { "checkVaryingBase": true }],
+    "unicorn-js/default-export-style": ["warn", { "functions": "separate" }],
+    "unicorn-js/prefer-simple-condition-first": "warn",
+    "unicorn-js/single-line-block-comment-style": ["warn", "single-line"],
+    "unicorn-js/consistent-destructuring": "warn",
+    "unicorn-js/better-regex": "warn", // Deprecated
+    "unicorn-js/no-unused-properties": "warn",
+    "unicorn-js/prefer-json-parse-buffer": "warn"
   },
 
   "overrides": [
@@ -486,6 +576,7 @@
         "jsdoc/require-throws-type": "off",
 
         // Apply core TypeScript rules to TS/Vue files
+        "typescript/strict-void-return": "error",
         "typescript/no-unnecessary-condition": "error",
         "typescript/prefer-optional-chain": "warn",
         "typescript/await-thenable": "error",
@@ -597,7 +688,7 @@
         "typescript/no-import-type-side-effects": "error",
         "typescript/consistent-generic-constructors": ["error", "constructor"],
         "typescript/consistent-indexed-object-style": ["error", "record"],
-        "typescript/prefer-readonly": "warn",
+        "typescript/prefer-readonly": "error",
         "typescript/promise-function-async": "error",
         "typescript/switch-exhaustiveness-check": "error",
         "typescript/consistent-type-exports": "error",
@@ -653,9 +744,9 @@
         "vue/valid-define-options": "error",
         "vue/valid-define-props": "error",
         "vue/valid-next-tick": "error",
-        "vue/component-definition-name-casing": "warn",
+        "vue/component-definition-name-casing": ["error", "PascalCase"],
         "vue/require-default-prop": "warn",
-        "vue/require-prop-types": "warn",
+        "vue/require-prop-types": "error",
         "vue/no-multiple-slot-args": "warn",
         "vue/no-this-in-before-route-enter": ["error"],
         "vue/next-tick-style": ["warn", "promise"],
@@ -669,7 +760,8 @@
             "skipBlankLines": true,
             "skipComments": true
           }
-        ]
+        ],
+        "jsdoc-js/require-file-overview": "off"
       }
     },
 
@@ -687,7 +779,6 @@
       ],
       "rules": {
         "no-magic-numbers": "off",
-        "import/prefer-default-export": "off",
         "typescript/prefer-nullish-coalescing": "off"
       }
     },
@@ -708,7 +799,7 @@
     // ---------------------------------------
 
     {
-      "files": ["**/composables/*", "**/stores/*"],
+      "files": ["**/composables/*", "**/stores/*", "**/*Store.ts"],
       "rules": {
         "max-lines-per-function": "off",
         "max-statements": "off",
@@ -723,7 +814,9 @@
 
     {
       "files": ["**/*.test.{js,ts}", "**/__tests__/**"],
+      "plugins": ["vitest"],
       "rules": {
+        "jsdoc-js/require-jsdoc": "off",
         "max-lines-per-function": "off",
         "no-magic-numbers": "off",
         "jsdoc/require-param": "off",
@@ -761,8 +854,7 @@
         "vitest/valid-expect-in-promise": ["warn"],
         "vitest/require-hook": ["warn"],
         "unicorn/no-useless-undefined": "off"
-      },
-      "plugins": ["vitest"]
+      }
     },
 
     // ---------------------------------------
@@ -771,10 +863,10 @@
 
     {
       "files": ["**/__tests__/**/components/**/*.{js,ts}"],
+      "plugins": ["vitest"],
       "rules": {
         "vitest/prefer-describe-function-title": "off"
-      },
-      "plugins": ["vitest"]
+      }
     },
 
     // ---------------------------------------
@@ -784,20 +876,16 @@
     {
       "files": ["**/*.js"],
       "rules": {
+        "no-unused-vars": "error",
+
         "jsdoc/require-param-type": "warn",
         "jsdoc/require-property-type": "warn",
         "jsdoc/require-throws-type": "warn",
         "jsdoc/require-yields-type": "warn",
-        "no-unused-vars": "error",
-        "import/extensions": [
-          "warn",
-          "ignorePackages",
-          {
-            "js": "always",
-            "ts": "never",
-            "vue": "always"
-          }
-        ]
+        // JSDoc rules not yet natively implemented in oxlint
+        "jsdoc-js/prefer-import-tag": ["warn", { "enableFixer": false }],
+        "jsdoc-js/check-types": "warn",
+        "jsdoc-js/check-values": "warn"
       }
     },
 
