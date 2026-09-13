@@ -1,7 +1,6 @@
 /** @file Game info model. */
 
-import { formatElapsedTime, formatLastSession } from "../utils/formattingUtils"
-import { normalizeNullableDate } from "../utils/stateUtils"
+import { formatDuration, formatElapsedTime } from "../utils/formattingUtils"
 import type { SystemStateSensorAttributes, SystemStateString } from "../types"
 
 /**
@@ -28,12 +27,13 @@ export class GameState {
   constructor(state: SystemStateString, attributes: SystemStateSensorAttributes) {
     this.selected = attributes.selected_game ?? "No game selected"
     this.current = attributes.current_game ?? "No game selected"
-    this.lastStart = normalizeNullableDate(attributes.last_game_start)
-    this.lastEnd = normalizeNullableDate(attributes.last_game_end)
-    this.lastSession = formatLastSession(attributes.last_game_start, attributes.last_game_end)
+    this.lastStart = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
+    this.lastEnd = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
+    this.lastSession = this.#formatLastSession()
     this.elapsedTime = this.#getFormattedElapsedTime(state)
     this.lastAchievement = attributes.last_achievement ?? null
-    this.lastAchievementAt = normalizeNullableDate(attributes.last_achievement_at)
+    this.lastAchievementAt =
+      attributes.last_achievement_at == null ? null : new Date(attributes.last_achievement_at)
   }
 
   /**
@@ -44,5 +44,23 @@ export class GameState {
    */
   #getFormattedElapsedTime(state: SystemStateString): string | null {
     return state === "Playing" && this.lastStart ? formatElapsedTime(this.lastStart) : null
+  }
+
+  /**
+   * Formats last session as human-readable string.
+   *
+   * @param lastStart Last game start time.
+   * @param lastEnd Last game end time.
+   * @returns Formatted last session string.
+   */
+  #formatLastSession(): string | null {
+    const start = this.lastStart
+    const end = this.lastEnd
+    if (start == null || end == null) return null
+
+    const when = end.toLocaleString()
+    if (Number.isNaN(start) || end < start) return when
+
+    return `${when} · ${formatDuration(end.getMilliseconds() - start.getMilliseconds())}`
   }
 }

@@ -25,27 +25,6 @@ export const formatDuration = (ms: number): string => {
 }
 
 /**
- * Formats last session as human-readable string.
- *
- * @param lastStart Last game start time.
- * @param lastEnd Last game end time.
- * @returns Formatted last session string.
- */
-export const formatLastSession = (
-  lastStart: string | undefined,
-  lastEnd: string | undefined
-): string | null => {
-  const start = Date.parse(lastStart ?? "")
-  const end = Date.parse(lastEnd ?? "")
-  if (Number.isNaN(end)) return null
-
-  const when = new Date(end).toLocaleString()
-  if (Number.isNaN(start) || end < start) return when
-
-  return `${when} · ${formatDuration(end - start)}`
-}
-
-/**
  * Gets elapsed time since `start` as a formatted string.
  *
  * @param start Start time as string.

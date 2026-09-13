@@ -1,8 +1,6 @@
 /** @file HomeAssistant card-related utility functions. */
 
-import { addCacheBust, isUrl } from "./urlUtils"
 import type { BatoceraCardConfig, HomeAssistant } from "../types"
-import type { HassEntityBase } from "home-assistant-js-websocket"
 
 /**
  * Validates card configuration.
@@ -14,21 +12,6 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
   if (config.entities == null) throw new Error("An `entities:` block is required")
   if (!config.entities.state) throw new Error("`entities.state:` is required")
   if (config.buttons == null) throw new Error("A `buttons:` block is required")
-}
-
-/**
- * Gets URL for picture to use in card.
- *
- * @param sensor Sensor to use for card picture.
- * @returns URL to use for card picture.
- */
-export const getCardPictureUrl = (sensor: HassEntityBase | null): string | null => {
-  if (!sensor) throw new Error("Sensor not defined")
-  const url = sensor.attributes.entity_picture ?? (isUrl(sensor.state) ? sensor.state : null)
-  console.log("entity_picture", sensor.attributes.entity_picture)
-  console.log(isUrl(sensor.state))
-  console.log("url", url)
-  return url == null ? null : addCacheBust(url, sensor.last_updated)
 }
 
 /**
