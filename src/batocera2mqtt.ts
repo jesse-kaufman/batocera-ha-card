@@ -20,7 +20,7 @@ import { formatElapsedTime, formatLastSession, toUpperFirst } from "./utils/form
 import {
   getImageEntityKey,
   normalizeControllerCount,
-  normalizeState,
+  normalizeSystemState,
   normalizeStateValue,
 } from "./utils/stateUtils"
 import cardCss from "./assets/styles/card.css"
@@ -180,8 +180,8 @@ export class BatoceraCard extends LitElement {
    *
    * @returns Normalized system state.
    */
-  private get _state(): SystemState {
-    return normalizeState(this._value("state"))
+  private get _systemState(): SystemState {
+    return normalizeSystemState(this._systemStateSensor()?.state ?? null)
   }
 
   /**
@@ -270,7 +270,7 @@ export class BatoceraCard extends LitElement {
     if (!this._hass || !this._config) return nothing
     const attributes = this._systemStateSensor()?.attributes
 
-    const systemState = toUpperFirst(this._state) as SystemState
+    const systemState = toUpperFirst(this._systemState) as SystemState
     const art = this._art(systemState)
     const currentGame = attributes?.current_game
     const systemName = attributes?.system_name

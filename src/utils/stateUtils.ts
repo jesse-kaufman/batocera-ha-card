@@ -18,7 +18,7 @@ export const normalizeStateValue = (sensor: BatoceraStateSensor | null): string 
  * @param state System state to normalize.
  * @returns Normalized system state.
  */
-export const normalizeState = (state: string | null): SystemState => {
+export const normalizeSystemState = (state: string | null): SystemState => {
   if (state == null) return "Off"
   return OFF_STATES.includes(state) ? "Off" : (state as SystemState)
 }
