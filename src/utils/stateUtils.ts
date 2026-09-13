@@ -1,7 +1,7 @@
 /** @file State-related utility functions. */
 
 import { OFF_STATES } from "../config"
-import type { BatoceraSensorEntityMap, BatoceraStateSensor, Controller, SystemState } from "../types"
+import type { SystemStateEntity, Controller, SystemStateString } from "../types"
 
 /**
  * Normalizes system state value by replacing "unknown", "unavailable" and empty string with `null`.
@@ -9,19 +9,25 @@ import type { BatoceraSensorEntityMap, BatoceraStateSensor, Controller, SystemSt
  * @param sensor Home Assistant sensor object.
  * @returns Normalized system state.
  */
-export const normalizeStateValue = (sensor: BatoceraStateSensor | null): string | null =>
+export const normalizeStateValue = (sensor: SystemStateEntity | null): string | null =>
   sensor?.state == null ? null : ["unknown", "unavailable", ""].includes(sensor.state) ? null : sensor.state
 
 /**
- * Normalizes system state by replacing `null` and values in `OFF_STATES` with "Off".
+ * Normalizes a nullable date.
  *
- * @param state System state to normalize.
- * @returns Normalized system state.
+ * @param value Value to normalize.
+ * @returns Value normalized to `Date` or `null`.
  */
-export const normalizeSystemState = (state: string | null): SystemState => {
-  if (state == null) return "Off"
-  return OFF_STATES.includes(state) ? "Off" : (state as SystemState)
-}
+export const normalizeNullableDate = (value: string | undefined): Date | null =>
+  value ? new Date(value) : null
+
+/**
+ * Normalizes nullable value.
+ *
+ * @param value Nullable value to normalize.
+ * @returns Normalized value.
+ */
+export const normalizeNullable = <T>(value: T | null): T | null => value ?? null
 
 /**
  * Normalizes controller count to a valid number.
@@ -39,17 +45,4 @@ export const normalizeControllerCount = (
 ): number => {
   const count = Number(controllerCount)
   return Number.isFinite(count) ? count : Object.keys(controllers).length
-}
-
-/**
- * Returns entity key for image to use for card pictures based on system state.
- *
- * @param state System state to lookup.
- * @returns Image entity key based on state.
- */
-export const getImageEntityKey = (state: SystemState): keyof BatoceraSensorEntityMap => {
-  if (state === "Playing") return "image"
-  if (state === "Idle") return "system_logo"
-  console.log("image")
-  return "image"
 }

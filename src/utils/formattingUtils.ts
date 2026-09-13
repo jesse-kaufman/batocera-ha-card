@@ -29,24 +29,19 @@ export const formatDuration = (ms: number): string => {
  *
  * @param lastStart Last game start time.
  * @param lastEnd Last game end time.
- * @param language Locale information from Home Assistant.
  * @returns Formatted last session string.
  */
 export const formatLastSession = (
   lastStart: string | undefined,
-  lastEnd: string | undefined,
-  language: string | undefined
+  lastEnd: string | undefined
 ): string | null => {
   const start = Date.parse(lastStart ?? "")
   const end = Date.parse(lastEnd ?? "")
   if (Number.isNaN(end)) return null
-  const when = new Date(end).toLocaleString(language, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
+
+  const when = new Date(end).toLocaleString()
   if (Number.isNaN(start) || end < start) return when
+
   return `${when} · ${formatDuration(end - start)}`
 }
 
@@ -56,7 +51,7 @@ export const formatLastSession = (
  * @param start Start time as string.
  * @returns Formatted elapsed time since `gameStart`.
  */
-export const formatElapsedTime = (start: string | null): string | null => {
-  const t = Date.parse(start ?? "")
+export const formatElapsedTime = (start: Date | string | null): string | null => {
+  const t = start instanceof Date ? start.getMilliseconds() : Date.parse(start ?? "")
   return Number.isNaN(t) ? null : formatDuration(Date.now() - t)
 }

@@ -1,8 +1,8 @@
 /** @file HomeAssistant card-related utility functions. */
 
-import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { addCacheBust, isUrl } from "./urlUtils"
-import type { BatoceraCardConfig, BatoceraStateSensor, HomeAssistant, SystemState } from "../types"
+import type { BatoceraCardConfig, HomeAssistant } from "../types"
+import type { HassEntityBase } from "home-assistant-js-websocket"
 
 /**
  * Validates card configuration.
@@ -22,25 +22,13 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
  * @param sensor Sensor to use for card picture.
  * @returns URL to use for card picture.
  */
-export const getCardPictureUrl = (sensor: BatoceraStateSensor | null): string | null => {
+export const getCardPictureUrl = (sensor: HassEntityBase | null): string | null => {
   if (!sensor) throw new Error("Sensor not defined")
   const url = sensor.attributes.entity_picture ?? (isUrl(sensor.state) ? sensor.state : null)
   console.log("entity_picture", sensor.attributes.entity_picture)
   console.log(isUrl(sensor.state))
   console.log("url", url)
   return url == null ? null : addCacheBust(url, sensor.last_updated)
-}
-
-/**
- * Gets Material Design icon for given system state.
- *
- * @param state System state for lookup.
- * @returns Material Design icon as a path string.
- */
-export const getStateIcon = (state: SystemState): string => {
-  if (state === "Playing") return mdiPlay
-  if (state === "Rebooting") return mdiRestart
-  return mdiSetTopBox
 }
 
 /**

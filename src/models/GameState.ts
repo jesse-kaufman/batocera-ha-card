@@ -1,0 +1,48 @@
+/** @file Game info model. */
+
+import { formatElapsedTime, formatLastSession } from "../utils/formattingUtils"
+import { normalizeNullableDate } from "../utils/stateUtils"
+import type { SystemStateSensorAttributes, SystemStateString } from "../types"
+
+/**
+ * Holds game state information.
+ */
+export class GameState {
+  /** Name of game being played or selected on the game list. */
+  public selected: string
+  /** Name of game being played. */
+  public current: string
+  /** Last game start time. */
+  public lastStart: Date | null
+  /** Last game end time. */
+  public lastEnd: Date | null
+  /** Last gaming session information. */
+  public lastSession: string | null
+  /** Elapsed time if currently playing. */
+  public elapsedTime: string | null
+  /** Last achievement time. */
+  public lastAchievementAt: Date | null
+  /** Last achievement data. */
+  public lastAchievement: string | null
+
+  constructor(state: SystemStateString, attributes: SystemStateSensorAttributes) {
+    this.selected = attributes.selected_game ?? "No game selected"
+    this.current = attributes.current_game ?? "No game selected"
+    this.lastStart = normalizeNullableDate(attributes.last_game_start)
+    this.lastEnd = normalizeNullableDate(attributes.last_game_end)
+    this.lastSession = formatLastSession(attributes.last_game_start, attributes.last_game_end)
+    this.elapsedTime = this.#getFormattedElapsedTime(state)
+    this.lastAchievement = attributes.last_achievement ?? null
+    this.lastAchievementAt = normalizeNullableDate(attributes.last_achievement_at)
+  }
+
+  /**
+   * Gets formatted elapsed game play time for card state.
+   *
+   * @param state Batocera system state.
+   * @returns Formatted elapsed time or null if no game playing.
+   */
+  #getFormattedElapsedTime(state: SystemStateString): string | null {
+    return state === "Playing" && this.lastStart ? formatElapsedTime(this.lastStart) : null
+  }
+}

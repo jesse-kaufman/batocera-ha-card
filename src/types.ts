@@ -32,12 +32,18 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   current_game?: string
   selected_game?: string
   system_name?: string
+  system_icon?: string
   system_id?: string
   last_game_start?: string
   last_game_end?: string
+  last_achievement?: string
+  last_achievement_at?: string
+  last_settings_change?: string
+  last_control_mapping_change?: string
+  screensaver: boolean
 }
 
-export interface BatoceraStateSensor extends HassEntityBase {
+export interface SystemStateEntity extends HassEntityBase {
   attributes: SystemStateSensorAttributes
 }
 
@@ -53,21 +59,15 @@ export interface BatoceraButtonEntityMap {
 
 export interface BatoceraSensorEntityMap {
   state: string
-  game?: string
-  system?: string
-  image?: string
-  system_logo?: string
-  controllers?: string
-  achievements?: string
-  game_start?: string
-  game_end?: string
+  image: string
+  system_logo: string
 }
 
 export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
 
-export type SensorKey = keyof BatoceraSensorEntityMap
+export type SensorConfigKey = keyof BatoceraSensorEntityMap
 
-export type ButtonKey = keyof BatoceraButtonEntityMap
+export type ButtonConfigKey = keyof BatoceraButtonEntityMap
 
 export interface BatoceraCardConfig {
   type: string
@@ -76,4 +76,4 @@ export interface BatoceraCardConfig {
   buttons?: BatoceraButtonEntityMap
 }
 
-export type SystemState = "Playing" | "Idle" | "Rebooting" | "Off"
+export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Off"
