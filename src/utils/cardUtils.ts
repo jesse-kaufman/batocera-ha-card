@@ -2,7 +2,7 @@
 
 import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { addCacheBust, isUrl } from "./urlUtils"
-import type { BatoceraCardConfig, BatoceraSensor, HomeAssistant, SystemState } from "../types"
+import type { BatoceraCardConfig, BatoceraStateSensor, HomeAssistant, SystemState } from "../types"
 
 /**
  * Validates card configuration.
@@ -22,7 +22,7 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
  * @param sensor Sensor to use for card picture.
  * @returns URL to use for card picture.
  */
-export const getCardPictureUrl = (sensor: BatoceraSensor | null): string | null => {
+export const getCardPictureUrl = (sensor: BatoceraStateSensor | null): string | null => {
   if (!sensor) throw new Error("Sensor not defined")
   const url = sensor.attributes.entity_picture ?? (isUrl(sensor.state) ? sensor.state : null)
   console.log("entity_picture", sensor.attributes.entity_picture)

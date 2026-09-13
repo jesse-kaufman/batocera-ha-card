@@ -28,7 +28,7 @@ import commonCss from "./assets/styles/common.css"
 import dialogCss from "./assets/styles/dialog.css"
 import type {
   BatoceraCardConfig,
-  BatoceraSensor,
+  BatoceraStateSensor,
   SystemState,
   SensorKey,
   HomeAssistant,
@@ -36,6 +36,7 @@ import type {
   Controller,
   ButtonKey,
 } from "./types"
+import type { HassEntityBase } from "home-assistant-js-websocket"
 
 declare const __VERSION__: string
 
@@ -150,9 +151,18 @@ export class BatoceraCard extends LitElement {
    * @param key Sensor configuration key to look up.
    * @returns Sensor object or undefined if not found.
    */
-  private _stateObj(key: SensorKey): BatoceraSensor | null {
+  private _stateObj(key: SensorKey): HassEntityBase | null {
     const id = this._config?.entities?.[key]
     return id == null ? null : (this._hass?.states[id] ?? null)
+  }
+
+  /**
+   * Gets system state sensor.
+   *
+   * @returns System state sensor object.
+   */
+  private _systemStateSensor(): BatoceraStateSensor | null {
+    return this._stateObj("state")
   }
 
   /**
@@ -190,7 +200,7 @@ export class BatoceraCard extends LitElement {
    * @returns Map of connected controllers.
    */
   private _controllers(): Controller {
-    return this._stateObj("state")?.attributes.connected_controllers ?? {}
+    return this._systemStateSensor()?.attributes.connected_controllers ?? {}
   }
 
   /**
@@ -199,7 +209,7 @@ export class BatoceraCard extends LitElement {
    * @returns Controller count.
    */
   private _controllerCount(): number {
-    const count = this._stateObj("state")?.attributes.controller_count
+    const count = this._systemStateSensor()?.attributes.controller_count
     return normalizeControllerCount(count, this._controllers())
   }
 
@@ -218,7 +228,7 @@ export class BatoceraCard extends LitElement {
    * @returns Last session information.
    */
   private _lastSession(): string | null {
-    const attributes = this._stateObj("state")?.attributes
+    const attributes = this._systemStateSensor()?.attributes
 
     return formatLastSession(
       attributes?.last_game_start,
@@ -258,7 +268,7 @@ export class BatoceraCard extends LitElement {
   // oxlint-disable-next-line complexity max-lines-per-function
   protected render(): TemplateResult | typeof nothing {
     if (!this._hass || !this._config) return nothing
-    const attributes = this._stateObj("state")?.attributes
+    const attributes = this._systemStateSensor()?.attributes
 
     const systemState = toUpperFirst(this._state) as SystemState
     const art = this._art(systemState)

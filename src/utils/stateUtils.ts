@@ -1,7 +1,7 @@
 /** @file State-related utility functions. */
 
 import { OFF_STATES } from "../config"
-import type { BatoceraSensorEntityMap, BatoceraSensor, Controller, SystemState } from "../types"
+import type { BatoceraSensorEntityMap, BatoceraStateSensor, Controller, SystemState } from "../types"
 
 /**
  * Normalizes system state value by replacing "unknown", "unavailable" and empty string with `null`.
@@ -9,7 +9,7 @@ import type { BatoceraSensorEntityMap, BatoceraSensor, Controller, SystemState }
  * @param sensor Home Assistant sensor object.
  * @returns Normalized system state.
  */
-export const normalizeStateValue = (sensor: BatoceraSensor | null): string | null =>
+export const normalizeStateValue = (sensor: BatoceraStateSensor | null): string | null =>
   sensor?.state == null ? null : ["unknown", "unavailable", ""].includes(sensor.state) ? null : sensor.state
 
 /**

@@ -26,7 +26,7 @@ export interface CustomCard {
 
 export type Controller = Record<string, string>
 
-export interface BatoceraSensorAttributes extends HassEntityAttributeBase {
+export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   connected_controllers?: Controller
   controller_count?: number
   current_game?: string
@@ -37,12 +37,12 @@ export interface BatoceraSensorAttributes extends HassEntityAttributeBase {
   last_game_end?: string
 }
 
-export interface BatoceraSensor extends HassEntityBase {
-  attributes: BatoceraSensorAttributes
+export interface BatoceraStateSensor extends HassEntityBase {
+  attributes: SystemStateSensorAttributes
 }
 
 export interface BatoceraButton extends HassEntityBase {
-  attributes: BatoceraSensorAttributes
+  attributes: SystemStateSensorAttributes
 }
 
 export interface BatoceraButtonEntityMap {
