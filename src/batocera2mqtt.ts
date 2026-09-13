@@ -75,7 +75,7 @@ export class BatoceraCard extends LitElement {
   /** List entities being watched for state changes. */
   private _watched: string[] = []
   /** Holds interval timer ID for connected callback. */
-  private _callbackTimer?: number
+  private _callbackTimer?: ReturnType<typeof setInterval>
 
   /** Home Assistant card size. */
   private readonly cardSize = CARD_SIZE
