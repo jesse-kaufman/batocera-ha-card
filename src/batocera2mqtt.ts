@@ -205,7 +205,7 @@ export class BatoceraCard extends LitElement {
               : nothing}
 
             <div class="top-row">
-              <ha-badge class="${system.state.toLowerCase()}">
+              <ha-badge class="${system.state.toLowerCase()}" .label=${game.elapsedTime}>
                 <ha-svg-icon class="mode-icon" slot="icon" .path=${system.stateIcon}></ha-svg-icon>
                 ${system.state}
               </ha-badge>
@@ -220,11 +220,6 @@ export class BatoceraCard extends LitElement {
                 <span class="sub">${subtitle}</span>
                 <span class="title">${title === "Unknown" ? "No game selected" : title}</span>
               </div>
-              ${game.elapsedTime
-                ? html`
-                    <span class="elapsed">${game.elapsedTime}</span>
-                  `
-                : nothing}
             </div>
           </div>
         </div>
