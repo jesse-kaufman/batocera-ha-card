@@ -11,6 +11,7 @@ import { CardState } from "./models/CardState"
 import { runAction, validateConfig } from "./utils/cardUtils"
 import cardCss from "./assets/styles/card.css"
 import commonCss from "./assets/styles/common.css"
+import dialogCss from "./assets/styles/dialog.css"
 import type {
   BatoceraCardConfig,
   SystemStateEntity,
@@ -67,7 +68,7 @@ export class BatoceraCard extends LitElement {
   /** Home Assistant card size. */
   readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
-  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}`)
+  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
 
   /**
    * Initializes `this._config` and `this._watched`.

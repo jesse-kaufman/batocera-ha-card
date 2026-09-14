@@ -12,7 +12,6 @@ import {
 } from "@mdi/js"
 import { html, LitElement, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { property } from "lit/decorators.js"
-import dialogCss from "../assets/styles/dialog.css"
 import type { CardState } from "../models/CardState"
 import type { BatoceraButtonEntityMap, BatoceraButtonAction } from "../types"
 
@@ -22,11 +21,6 @@ import type { BatoceraButtonEntityMap, BatoceraButtonAction } from "../types"
 export class MoreInfoComponent extends LitElement {
   /** State sensor object. */
   @property({ attribute: false }) public cardState!: CardState
-
-  /**
-   * Additional styles for more info dialog.
-   */
-  public static readonly styles = unsafeCSS(`${dialogCss}\n`)
 
   /**
    * Creates render root.
