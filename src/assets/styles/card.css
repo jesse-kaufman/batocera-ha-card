@@ -103,7 +103,7 @@
     justify-content: space-between;
     gap: var(--ha-space-2);
     padding: var(--ha-space-7) var(--ha-space-3) var(--ha-space-2);
-    background: linear-gradient(transparent, var(--batocera-scrim));
+    background: linear-gradient(transparent, var(--batocera-scrim) 50%);
     color: var(--white-color);
     text-align: left;
 
