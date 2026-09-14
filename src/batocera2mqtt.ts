@@ -194,12 +194,15 @@ export class BatoceraCard extends LitElement {
 
     return html`
       <ha-card class="card">
-        <div class=${system.state.toLowerCase()} @click=${() => this._openMoreInfo()}>
+        <div
+          class="${system.state.toLowerCase()} ${system.id?.toLowerCase()}"
+          @click=${() => this._openMoreInfo()}
+        >
           <div class="contents">
             ${pictureUrl
               ? html`
                   <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                  <img class="art" src=${pictureUrl} alt="" />
+                  <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
                 `
               : nothing}
 
