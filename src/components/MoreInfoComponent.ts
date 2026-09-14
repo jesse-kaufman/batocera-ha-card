@@ -111,10 +111,6 @@ export class MoreInfoComponent extends LitElement {
           </ha-list-base>
         </ha-card>
       </div>
-      <ha-dialog-footer slot="footer">
-        <ha-button data-dialog="close" appearance="plain" slot="secondaryAction">Cancel</ha-button>
-        <ha-button data-dialog="close" slot="primaryAction">Submit</ha-button>
-      </ha-dialog-footer>
     `
   }
 }
