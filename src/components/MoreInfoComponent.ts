@@ -10,26 +10,42 @@ import {
   mdiRestart,
   mdiTrophyAward,
 } from "@mdi/js"
-import { html, LitElement, type TemplateResult } from "lit"
+import { html, LitElement, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { property } from "lit/decorators.js"
-import type { SystemStateEntity } from "../types"
+import dialogCss from "../assets/styles/dialog.css"
+import type { CardState } from "../models/CardState"
+import type { BatoceraButtonEntityMap, BatoceraButtonAction } from "../types"
 
 /**
  * More info dialog component.
  */
-class BatoceraMoreInfo extends LitElement {
+export class MoreInfoComponent extends LitElement {
   /** State sensor object. */
-  @property({ attribute: false }) public stateObj!: SystemStateEntity
+  @property({ attribute: false }) public cardState!: CardState
+
+  /**
+   * Additional styles for more info dialog.
+   */
+  public static readonly styles = unsafeCSS(`${dialogCss}\n`)
+
+  /**
+   * Creates render root.
+   *
+   * @returns Render root node.
+   */
+  public createRenderRoot(): typeof this {
+    return this
+  }
 
   /**
    * Dispatches `button-press` event for given button action.
    *
    * @param action Action for pressed button.
    */
-  #onButtonPress(action: string): void {
+  #onButtonPress(action: keyof BatoceraButtonEntityMap): void {
     this.dispatchEvent(
-      new CustomEvent("button-press", {
-        detail: { action },
+      new CustomEvent<BatoceraButtonAction>("button-press", {
+        detail: action,
         bubbles: true,
         composed: true,
       })
@@ -43,7 +59,8 @@ class BatoceraMoreInfo extends LitElement {
    */
   // oxlint-disable-next-line class-methods-use-this max-lines-per-function
   public render(): TemplateResult {
-    const { attributes } = this.stateObj
+    console.log("styles", MoreInfoComponent.styles)
+    const { system, game } = this.cardState
     return html`
       <div class="card-content">
         <ha-control-button-group class="actions">
@@ -63,45 +80,40 @@ class BatoceraMoreInfo extends LitElement {
 
         <ha-card class="details">
           <ha-list-base aria-label="Device info">
-            <ha-list-item-base headline="Current game" supporting-text="${currentGame ?? "No game"}">
+            <ha-list-item-base headline="Current game" supporting-text="${game.current}">
               <ha-svg-icon slot="start" .path=${mdiGamepad}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base headline="Selected game" supporting-text="${systemName}">
+            <ha-list-item-base headline="Selected game" supporting-text="${game.current}">
               <ha-svg-icon slot="start" .path=${mdiConsole}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base
-              headline="Connected controllers"
-              supporting-text="${Object.values(this.stateObj._controllers()).join(", ") ||
-              "No controllers connected"}"
-            >
+            <ha-list-item-base headline="Connected controllers" supporting-text="${system.controllerList}">
               <ha-svg-icon slot="start" .path=${mdiControllerClassic}></ha-svg-icon>
             </ha-list-item-base>
             <ha-list-item-base
               headline="Last game start"
-              supporting-text="${attributes.last_game_start
-                ? new Date(attributes.last_game_start).toLocaleString()
-                : "unknown"}"
+              supporting-text="${game.lastStart?.toLocaleString() ?? "unknown"}"
             >
               <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
             </ha-list-item-base>
             <ha-list-item-base
               headline="Last game start"
-              supporting-text="${attributes.last_game_end
-                ? new Date(attributes.last_game_end).toLocaleString()
-                : "unknown"}"
+              supporting-text="${game.lastStart?.toLocaleString() ?? "unknown"}"
             >
               <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
             </ha-list-item-base>
-            ${systemState !== "Playing" && this._lastSession()
+            ${system.state !== "Playing" && game.lastSession
               ? html`
-                  <ha-list-item-base headline="Last gaming session" supporting-text="${this._lastSession()}">
+                  <ha-list-item-base headline="Last gaming session" supporting-text="${game.lastSession}">
                     <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
                   </ha-list-item-base>
                 `
               : nothing}
-            ${this._value("achievements")
+            ${game.lastAchievement && game.lastAchievementAt
               ? html`
-                  <ha-list-item-base headline="Achievements" supporting-text="${this._value("achievements")}">
+                  <ha-list-item-base
+                    headline="Achievements"
+                    supporting-text="${game.lastAchievementAt.toLocaleString()}"
+                  >
                     <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
                   </ha-list-item-base>
                 `
@@ -116,4 +128,3 @@ class BatoceraMoreInfo extends LitElement {
     `
   }
 }
-customElements.define("b2m-more-info", BatoceraMoreInfo)

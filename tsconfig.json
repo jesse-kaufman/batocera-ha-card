@@ -13,5 +13,5 @@
     "experimentalDecorators": true,
     "useDefineForClassFields": false
   },
-  "include": ["src", "css.d.ts"]
+  "include": ["src", "src/assets/styles/css.d.ts"]
 }

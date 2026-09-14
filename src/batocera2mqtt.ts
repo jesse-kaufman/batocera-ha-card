@@ -2,24 +2,15 @@
 
 // oxlint-disable max-lines
 
-import {
-  mdiClock,
-  mdiClose,
-  mdiConsole,
-  mdiControllerClassic,
-  mdiGamepad,
-  mdiPower,
-  mdiRestart,
-  mdiTrophyAward,
-} from "@mdi/js"
+import { mdiControllerClassic } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
+import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
 import { CardState } from "./models/CardState"
 import { runAction, validateConfig } from "./utils/cardUtils"
 import cardCss from "./assets/styles/card.css"
 import commonCss from "./assets/styles/common.css"
-import dialogCss from "./assets/styles/dialog.css"
 import type {
   BatoceraCardConfig,
   SystemStateEntity,
@@ -27,6 +18,7 @@ import type {
   HomeAssistant,
   CustomCard,
   ButtonConfigKey,
+  BatoceraButtonAction,
 } from "./types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
@@ -53,6 +45,8 @@ globalThis.customCards ??= [] as CustomCard[]
 
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
 
+customElements.define("b2m-more-info", MoreInfoComponent)
+
 /**
  * Batocera2MQTT card class.
  */
@@ -73,7 +67,7 @@ export class BatoceraCard extends LitElement {
   /** Home Assistant card size. */
   readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
-  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}\n${dialogCss}`)
+  public static readonly styles = unsafeCSS(`${commonCss}\n${cardCss}`)
 
   /**
    * Initializes `this._config` and `this._watched`.
@@ -176,7 +170,8 @@ export class BatoceraCard extends LitElement {
    *
    * @param buttonKey Configuration key of button pressed.
    */
-  private _runAction(buttonKey: ButtonConfigKey): void {
+  #runAction(buttonKey: ButtonConfigKey): void {
+    console.log(buttonKey)
     runAction(this.#hass, this._config?.buttons?.[buttonKey])
   }
 
@@ -189,12 +184,13 @@ export class BatoceraCard extends LitElement {
   protected render(): TemplateResult | typeof nothing {
     if (!this.#hass || !this._config) return nothing
 
-    const { title, subtitle, pictureUrl, game, system } = new CardState(
+    const cardState = new CardState(
       this.#getSystemStateSensor() ?? ({} as SystemStateEntity),
       this._config.name,
       this.#getEntityByKey("image"),
       this.#getEntityByKey("system_logo")
     )
+    const { title, subtitle, pictureUrl, game, system } = cardState
 
     return html`
       <ha-card>
@@ -239,69 +235,10 @@ export class BatoceraCard extends LitElement {
         header-title="${title}"
         header-subtitle="${subtitle}"
       >
-        <div class="card-content">
-          <ha-control-button-group class="actions">
-            <ha-control-button class="quit" @click=${() => this._runAction("quit")}>
-              <ha-svg-icon .path=${mdiClose}></ha-svg-icon>
-              <div>Quit Game</div>
-            </ha-control-button>
-            <ha-control-button class="shutdown" @click=${() => this._runAction("shutdown")}>
-              <ha-svg-icon .path=${mdiPower}></ha-svg-icon>
-              <div>Shutdown</div>
-            </ha-control-button>
-            <ha-control-button class="reboot" @click=${() => this._runAction("reboot")}>
-              <ha-svg-icon .path=${mdiRestart}></ha-svg-icon>
-              <div>Restart</div>
-            </ha-control-button>
-          </ha-control-button-group>
-
-          <ha-card class="details">
-            <ha-list-base aria-label="Device info">
-              <ha-list-item-base headline="Current game" supporting-text="${game.current}">
-                <ha-svg-icon slot="start" .path=${mdiGamepad}></ha-svg-icon>
-              </ha-list-item-base>
-              <ha-list-item-base headline="Selected game" supporting-text="${system.name}">
-                <ha-svg-icon slot="start" .path=${mdiConsole}></ha-svg-icon>
-              </ha-list-item-base>
-              <ha-list-item-base headline="Connected controllers" supporting-text="${system.controllerList}">
-                <ha-svg-icon slot="start" .path=${mdiControllerClassic}></ha-svg-icon>
-              </ha-list-item-base>
-              <ha-list-item-base
-                headline="Last game start"
-                supporting-text="${game.lastStart?.toLocaleString() ?? "unknown"}"
-              >
-                <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
-              </ha-list-item-base>
-              <ha-list-item-base
-                headline="Last game start"
-                supporting-text="${game.lastEnd?.toLocaleString() ?? "unknown"}"
-              >
-                <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
-              </ha-list-item-base>
-              ${system.state !== "Playing" && game.lastSession
-                ? html`
-                    <ha-list-item-base headline="Last gaming session" supporting-text="${game.lastSession}">
-                      <ha-svg-icon slot="start" .path=${mdiClock}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing}
-              ${game.lastAchievement && game.lastAchievementAt
-                ? html`
-                    <ha-list-item-base
-                      headline="Achievements"
-                      supporting-text="${game.lastAchievement} ${game.lastAchievementAt}"
-                    >
-                      <ha-svg-icon slot="start" .path=${mdiTrophyAward}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing}
-            </ha-list-base>
-          </ha-card>
-        </div>
-        <ha-dialog-footer slot="footer">
-          <ha-button data-dialog="close" appearance="plain" slot="secondaryAction">Cancel</ha-button>
-          <ha-button data-dialog="close" slot="primaryAction">Submit</ha-button>
-        </ha-dialog-footer>
+        <b2m-more-info
+          .cardState=${cardState}
+          @button-press=${(event: CustomEvent<BatoceraButtonAction>) => this.#runAction(event.detail)}
+        ></b2m-more-info>
       </ha-dialog>
     `
   }

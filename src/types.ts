@@ -69,6 +69,12 @@ export type SensorConfigKey = keyof BatoceraSensorEntityMap
 
 export type ButtonConfigKey = keyof BatoceraButtonEntityMap
 
+export interface ButtonPressEvent {
+  detail: { action: BatoceraButtonAction }
+  bubbles: boolean
+  composed: boolean
+}
+
 export interface BatoceraCardConfig {
   type: string
   name?: string
