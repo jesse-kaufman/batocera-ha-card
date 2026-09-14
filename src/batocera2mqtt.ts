@@ -194,8 +194,8 @@ export class BatoceraCard extends LitElement {
     const { title, subtitle, pictureUrl, game, system } = cardState
 
     return html`
-      <ha-card>
-        <button class="card ${system.state.toLowerCase()}" @click=${() => this._openMoreInfo()}>
+      <ha-card class="card">
+        <div class=${system.state.toLowerCase()} @click=${() => this._openMoreInfo()}>
           <div class="contents">
             ${pictureUrl
               ? html`
@@ -227,7 +227,7 @@ export class BatoceraCard extends LitElement {
                 : nothing}
             </div>
           </div>
-        </button>
+        </div>
       </ha-card>
 
       <ha-dialog
