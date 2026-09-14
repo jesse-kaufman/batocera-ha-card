@@ -1,30 +1,3 @@
-.actions {
-  --control-button-group-thickness: var(--ha-space-20);
-  --control-button-group-spacing: 20px;
-
-  ha-control-button {
-    --mdc-icon-size: 32px;
-    --control-button-border-radius: var(--ha-border-radius-xl);
-    flex-direction: column;
-  }
-}
-
-.details {
-  margin-top: var(--ha-space-10);
-}
-
-.shutdown {
-  --control-button-icon-color: var(--error-color);
-  --control-button-background-color: var(--error-color);
-  --control-button-background-opacity: 0.05;
-}
-
-.quit {
-  --control-button-icon-color: var(--warning-color);
-  --control-button-background-color: var(--warning-color);
-  --control-button-background-opacity: 0.05;
-}
-
 .card {
   display: block;
   width: 100%;
