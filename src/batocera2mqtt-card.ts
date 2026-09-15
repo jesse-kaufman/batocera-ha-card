@@ -199,12 +199,14 @@ export class BatoceraCard extends LitElement {
           @click=${() => this._openMoreInfo()}
         >
           <div class="contents">
-            ${pictureUrl
-              ? html`
-                  <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                  <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
-                `
-              : nothing}
+            ${
+              pictureUrl
+                ? html`
+                    <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
+                    <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
+                  `
+                : nothing
+            }
 
             <div class="top-row">
               <ha-badge class="${system.state.toLowerCase()}" .label=${game.elapsedTime}>
