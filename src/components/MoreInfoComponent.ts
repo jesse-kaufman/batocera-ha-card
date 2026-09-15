@@ -91,23 +91,27 @@ export class MoreInfoComponent extends LitElement {
             >
               <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
             </ha-list-item-base>
-            ${system.state !== "Playing" && game.lastSession
-              ? html`
-                  <ha-list-item-base headline="Last gaming session" supporting-text="${game.lastSession}">
-                    <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
-                  </ha-list-item-base>
-                `
-              : nothing}
-            ${game.lastAchievement && game.lastAchievementAt
-              ? html`
-                  <ha-list-item-base
-                    headline="Achievements"
-                    supporting-text="${game.lastAchievementAt.toLocaleString()}"
-                  >
-                    <ha-svg-icon slot="start" .path=${icons.mdiTrophyAward}></ha-svg-icon>
-                  </ha-list-item-base>
-                `
-              : nothing}
+            ${
+              system.state !== "Playing" && game.lastSession
+                ? html`
+                    <ha-list-item-base headline="Last gaming session" supporting-text="${game.lastSession}">
+                      <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
+                    </ha-list-item-base>
+                  `
+                : nothing
+            }
+            ${
+              game.lastAchievement && game.lastAchievementAt
+                ? html`
+                    <ha-list-item-base
+                      headline="Achievements"
+                      supporting-text="${game.lastAchievementAt.toLocaleString()}"
+                    >
+                      <ha-svg-icon slot="start" .path=${icons.mdiTrophyAward}></ha-svg-icon>
+                    </ha-list-item-base>
+                  `
+                : nothing
+            }
           </ha-list-base>
         </ha-card>
       </div>
