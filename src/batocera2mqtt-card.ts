@@ -154,14 +154,14 @@ export class BatoceraCard extends LitElement {
   /**
    * Opens more info dialog.
    */
-  private _openMoreInfo(): void {
+  #openMoreInfo(): void {
     this._moreInfoOpen = true
   }
 
   /**
    * Closes more info dialog.
    */
-  private _closeMoreInfo(): void {
+  #closeMoreInfo(): void {
     this._moreInfoOpen = false
   }
 
@@ -196,7 +196,7 @@ export class BatoceraCard extends LitElement {
       <ha-card class="card">
         <div
           class="${system.state.toLowerCase()} ${system.id?.toLowerCase()}"
-          @click=${() => this._openMoreInfo()}
+          @click=${() => this.#openMoreInfo()}
         >
           <div class="contents">
             ${
@@ -230,7 +230,7 @@ export class BatoceraCard extends LitElement {
       </ha-card>
 
       <ha-dialog
-        @closed=${() => this._closeMoreInfo()}
+        @closed=${() => this.#closeMoreInfo()}
         .open=${this._moreInfoOpen}
         header-title="${title}"
         header-subtitle="${subtitle}"
