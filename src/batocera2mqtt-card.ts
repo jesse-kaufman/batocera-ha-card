@@ -198,33 +198,57 @@ export class BatoceraCard extends LitElement {
           class="${system.state.toLowerCase()} ${system.id?.toLowerCase()}"
           @click=${() => this.#openMoreInfo()}
         >
-          <div class="contents">
-            ${
-              pictureUrl
-                ? html`
-                    <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                    <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
-                  `
-                : nothing
-            }
-
-            <div class="top-row">
-              <ha-badge class="${system.state.toLowerCase()}" .label=${game.elapsedTime}>
-                <ha-svg-icon class="mode-icon" slot="icon" .path=${system.stateIcon}></ha-svg-icon>
-                ${system.state}
-              </ha-badge>
-              <ha-badge>
-                <ha-svg-icon class="controller-icon" slot="icon" .path=${mdiControllerClassic}></ha-svg-icon>
-                ${system.controllerCount}
-              </ha-badge>
+          <div class="bezel">
+            <div class="screen">
+              <div class="state">INSERT COIN</div>
+              ${
+                pictureUrl
+                  ? html`
+                      <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
+                      <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
+                    `
+                  : nothing
+              }
+              <div class="grill"></div>
             </div>
+          </div>
 
-            <div class="scrim">
-              <div class="titles">
-                <span class="sub">${subtitle}</span>
-                <span class="title">${title === "Unknown" ? "No game selected" : title}</span>
+          <div class="primary-info">
+            <div class="game-info">
+              <div class="title">${title === "Unknown" ? "Batocera" : title}</div>
+              <div class="subtitle">Idle 6 min · no system selected</div>
+            </div>
+            <div class="controllers">
+              <div class="controller on">
+                <div class="indicator"></div>
+                <div class="label">P1</div>
+              </div>
+              <div class="controller">
+                <div class="indicator"></div>
+                <div class="label">P2</div>
+              </div>
+              <div class="controller">
+                <div class="indicator"></div>
+                <div class="label">P3</div>
+              </div>
+              <div class="controller">
+                <div class="indicator"></div>
+                <div class="label">P4</div>
               </div>
             </div>
+          </div>
+
+          <div class="footer">
+            <div class="speaker">
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+              <div class="slot"></div>
+            </div>
+            <div class="system-info">BATOCERA 41 · 12d UP</div>
+            <div class="power-indicator"></div>
           </div>
         </div>
       </ha-card>
