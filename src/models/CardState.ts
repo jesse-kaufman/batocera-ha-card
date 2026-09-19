@@ -59,7 +59,8 @@ export class CardState {
    * @returns Secondary title for card.
    */
   #getCardSubtitle(): string {
-    return this.system.state === "Playing" ? (this.system.name ?? "Unknown system") : "In menus"
+    if (this.system.state === "Playing") return this.system.name ?? "Unknown system"
+    return this.system.name == null ? "Collection" : "Game system"
   }
 
   /**
