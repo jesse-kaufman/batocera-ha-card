@@ -10,6 +10,8 @@ import type { HassEntityBase } from "home-assistant-js-websocket"
  * Batocera2MQTT card state.
  */
 export class CardState {
+  /** Text for card state. */
+  public stateText: string
   /** Text for card title. */
   public title: string
   /** Text for card subtitle. */
@@ -36,9 +38,22 @@ export class CardState {
 
     this.system = new SystemState(state, attributes)
     this.game = new GameState(this.system.state, attributes)
+    this.stateText = this.#getCardState()
     this.title = this.#getCardTitle(configName)
     this.subtitle = this.#getCardSubtitle()
     this.pictureUrl = this.#getCardPictureUrl(currentGameImageEntity, systemLogoEntity)
+  }
+
+  /**
+   * Gets card state text.
+   *
+   * @returns Card state text.
+   */
+  #getCardState(): string {
+    if (this.system.state === "Off") return "INSERT COIN"
+    if (this.system.state === "Playing") return ""
+    if (this.game.selected === GameState.NoGameSelected) return "SELECT SYSTEM"
+    return "SELECT GAME"
   }
 
   /**

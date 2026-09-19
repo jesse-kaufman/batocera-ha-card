@@ -190,7 +190,7 @@ export class BatoceraCard extends LitElement {
       this.#getEntityByKey("image"),
       this.#getEntityByKey("system_logo")
     )
-    const { title, subtitle, pictureUrl, game, system } = cardState
+    const { stateText, title, subtitle, pictureUrl, game, system } = cardState
 
     return html`
       <ha-card class="card">
@@ -200,7 +200,7 @@ export class BatoceraCard extends LitElement {
         >
           <div class="bezel">
             <div class="screen">
-              <div class="state">INSERT COIN</div>
+              <div class="state">${stateText}</div>
               ${
                 pictureUrl
                   ? html`
