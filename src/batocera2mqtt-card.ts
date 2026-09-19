@@ -2,7 +2,6 @@
 
 // oxlint-disable max-lines
 
-import { mdiControllerClassic } from "@mdi/js"
 import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
