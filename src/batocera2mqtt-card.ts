@@ -216,7 +216,7 @@ export class BatoceraCard extends LitElement {
           <div class="primary-info">
             <div class="game-info">
               <div class="title">${title === "Unknown" ? "Batocera" : title}</div>
-              <div class="subtitle">Idle 6 min · no system selected</div>
+              <div class="subtitle">${subtitle}</div>
             </div>
             <div class="controllers">
               <div class="controller on">
