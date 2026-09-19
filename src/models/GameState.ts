@@ -24,9 +24,14 @@ export class GameState {
   /** Last achievement data. */
   public lastAchievement: string | null
 
+  /** No game selected text. */
+  public static NoGameSelected = "No game selected"
+  /** No game playing text. */
+  public static NoGamePlaying = "No game playing"
+
   constructor(state: SystemStateString, attributes: SystemStateSensorAttributes) {
-    this.selected = attributes.selected_game ?? "No game selected"
-    this.current = attributes.current_game ?? "No game playing"
+    this.selected = attributes.selected_game ?? GameState.NoGameSelected
+    this.current = attributes.current_game ?? GameState.NoGamePlaying
     this.lastStart = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
     this.lastEnd = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
     this.lastSession = this.#formatLastSession()
