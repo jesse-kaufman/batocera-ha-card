@@ -26,7 +26,7 @@ export class GameState {
 
   constructor(state: SystemStateString, attributes: SystemStateSensorAttributes) {
     this.selected = attributes.selected_game ?? "No game selected"
-    this.current = attributes.current_game ?? "No game selected"
+    this.current = attributes.current_game ?? "No game playing"
     this.lastStart = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
     this.lastEnd = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
     this.lastSession = this.#formatLastSession()
