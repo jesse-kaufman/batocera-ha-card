@@ -170,7 +170,6 @@ export class BatoceraCard extends LitElement {
    * @param buttonKey Configuration key of button pressed.
    */
   #runAction(buttonKey: ButtonConfigKey): void {
-    console.log(buttonKey)
     runAction(this.#hass, this._config?.buttons?.[buttonKey])
   }
 
@@ -189,7 +188,7 @@ export class BatoceraCard extends LitElement {
       this.#getEntityByKey("image"),
       this.#getEntityByKey("system_logo")
     )
-    const { stateText, title, subtitle, pictureUrl, game, system } = cardState
+    const { stateText, title, subtitle, pictureUrl, system } = cardState
 
     return html`
       <ha-card class="card">
