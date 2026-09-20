@@ -218,19 +218,19 @@ export class BatoceraCard extends LitElement {
               <div class="subtitle">${subtitle}</div>
             </div>
             <div class="controllers">
-              <div class="controller on">
+              <div class="controller ${system.controllerIndexes.includes("1") ? "on" : ""}">
                 <div class="indicator"></div>
                 <div class="label">P1</div>
               </div>
-              <div class="controller">
+              <div class="controller ${system.controllerIndexes.includes("2") ? "on" : ""}">
                 <div class="indicator"></div>
                 <div class="label">P2</div>
               </div>
-              <div class="controller">
+              <div class="controller ${system.controllerIndexes.includes("3") ? "on" : ""}">
                 <div class="indicator"></div>
                 <div class="label">P3</div>
               </div>
-              <div class="controller">
+              <div class="controller ${system.controllerIndexes.includes("4") ? "on" : ""}">
                 <div class="indicator"></div>
                 <div class="label">P4</div>
               </div>

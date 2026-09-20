@@ -19,6 +19,8 @@ export class SystemState {
   public name: string | null
   /** Gaming system icon. */
   public icon: string | null
+  /** Indexes of connected controllers. */
+  public controllerIndexes: string[]
   /** Mapping of connected controllers. */
   public controllers: Controller
   /** Comma-separated list of connected controllers. */
@@ -36,6 +38,14 @@ export class SystemState {
     this.controllers = attributes.connected_controllers ?? {}
     this.controllerCount = this.#normalizeControllerCount(attributes.controller_count)
     this.controllerList = Object.values(this.controllers).join(", ")
+    this.controllerIndexes = this.#getConnectedControllers()
+  }
+
+  /**
+   * @returns Indexes of connected controllers.
+   */
+  #getConnectedControllers(): string[] {
+    return Object.keys(this.controllers).map((c) => (Number(c.replace("/dev/input/js", "")) + 1).toString())
   }
 
   /**
