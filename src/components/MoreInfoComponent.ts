@@ -67,7 +67,7 @@ export class MoreInfoComponent extends LitElement {
             <ha-list-item-base headline="Current game" supporting-text="${game.current}">
               <ha-svg-icon slot="start" .path=${icons.mdiGamepad}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base headline="Selected game" supporting-text="${game.current}">
+            <ha-list-item-base headline="Selected game" supporting-text="${game.selected}">
               <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
             </ha-list-item-base>
             <ha-list-item-base headline="Selected system" supporting-text="${system.name}">
