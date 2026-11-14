@@ -17,8 +17,6 @@ export class SystemState {
   public id: string | null
   /** Gaming system name. */
   public name: string | null
-  /** Gaming system icon. */
-  public icon: string | null
   /** Indexes of connected controllers. */
   public controllerIndexes: string[]
   /** Mapping of connected controllers. */
@@ -33,7 +31,6 @@ export class SystemState {
     this.stateIcon = this.#getStateIcon()
     this.id = attributes.system_id ?? null
     this.name = attributes.system_name ?? null
-    this.icon = attributes.system_icon ?? null
 
     this.controllers = attributes.connected_controllers ?? {}
     this.controllerCount = this.#normalizeControllerCount(attributes.controller_count)

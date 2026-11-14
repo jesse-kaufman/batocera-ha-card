@@ -32,7 +32,6 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   current_game?: string
   selected_game?: string
   system_name?: string
-  system_icon?: string
   system_id?: string
   last_game_start?: string
   last_game_end?: string

@@ -73,9 +73,6 @@ export class MoreInfoComponent extends LitElement {
             <ha-list-item-base headline="Selected system" supporting-text="${system.name}">
               <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base headline="Selected system icon" supporting-text="${system.icon}">
-              <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
-            </ha-list-item-base>
             <ha-list-item-base headline="Connected controllers" supporting-text="${system.controllerList}">
               <ha-svg-icon slot="start" .path=${icons.mdiControllerClassic}></ha-svg-icon>
             </ha-list-item-base>
