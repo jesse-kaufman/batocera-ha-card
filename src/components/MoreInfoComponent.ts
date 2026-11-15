@@ -135,11 +135,12 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders action buttons that have an entity, or nothing when none do.
+   * Renders action buttons that have an entity, or nothing when none do or the system is off.
    *
    * @returns Action buttons template, or nothing.
    */
   #renderButtons(): TemplateResult | typeof nothing {
+    if (this.cardState.system.state === "Off") return nothing
     const available = BUTTONS.filter(({ action }) => this.buttons?.[action] != null)
     if (available.length === 0) return nothing
 
