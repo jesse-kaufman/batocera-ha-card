@@ -120,3 +120,35 @@ export interface BatoceraCardConfig {
 }
 
 export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Sleeping" | "Off"
+
+/** Entity selector field in an `ha-form` schema. */
+export interface EntityField {
+  name: string
+  required?: boolean
+  selector: { entity: { filter?: { domain: string | string[] } } }
+}
+
+/** Text field in an `ha-form` schema. */
+export interface TextField {
+  name: string
+  selector: { text: Record<string, never> }
+}
+
+/** Collapsible section in an `ha-form` schema; its fields are stored under `name` in the config. */
+export interface ExpandableSection {
+  type: "expandable"
+  name: string
+  title: string
+  icon?: string
+  schema: EntityField[]
+}
+
+export type SchemaItem = EntityField | TextField | ExpandableSection
+
+/** Visual editor definition returned from `getConfigForm()`. */
+export interface ConfigForm {
+  schema: SchemaItem[]
+  computeLabel(item: { name: string }): string | undefined
+  computeHelper(item: { name: string }): string | undefined
+  assertConfig(config: BatoceraCardConfig): void
+}

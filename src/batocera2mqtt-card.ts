@@ -8,6 +8,7 @@ import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
 import { CardState } from "./models/CardState"
 import { runAction, notify, validateConfig } from "./utils/cardUtils"
+import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
@@ -19,6 +20,7 @@ import type {
   CustomCard,
   ButtonConfigKey,
   BatoceraButtonAction,
+  ConfigForm,
   ImageEntities,
   ResolvedEntityIds,
   StatsEntities,
@@ -44,6 +46,7 @@ globalThis.customCards ??= [] as CustomCard[]
   type: "batocera-card",
   name: "Batocera",
   description: "Now playing, controllers and power actions for a Batocera box",
+  preview: true,
 })
 
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
@@ -75,6 +78,25 @@ export class BatoceraCard extends LitElement {
   readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
   public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}`)
+
+  /**
+   * Gets the visual editor definition.
+   *
+   * @returns Visual editor schema, labels, and validation.
+   */
+  public static getConfigForm(): ConfigForm {
+    return getConfigForm()
+  }
+
+  /**
+   * Gets the config used when the card is added from the card picker.
+   *
+   * @param hass Home Assistant instance.
+   * @returns Card config with the Batocera sensor pre-filled when one is found.
+   */
+  public static getStubConfig(hass: HomeAssistant): Omit<BatoceraCardConfig, "type"> {
+    return getStubConfig(hass)
+  }
 
   /**
    * Initializes `this._config` and `this._watched`.
