@@ -67,8 +67,8 @@ export class GameState {
     if (start == null || end == null) return null
 
     const when = end.toLocaleString()
-    if (Number.isNaN(start) || end < start) return when
+    if (Number.isNaN(start.getTime()) || end < start) return when
 
-    return `${when} · ${formatDuration(end.getMilliseconds() - start.getMilliseconds())}`
+    return `${when} · ${formatDuration(end.getTime() - start.getTime())}`
   }
 }
