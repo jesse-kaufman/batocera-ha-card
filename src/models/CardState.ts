@@ -118,7 +118,8 @@ export class CardState {
   }
 
   /**
-   * Gets secondary title to display on card. Collections get none, as they aren't a platform.
+   * Gets secondary title to display on card. Collections get none, as they aren't a platform, except a
+   * custom collection under the cursor in the collections group, which is labelled as one.
    *
    * @returns Secondary title for card, or an empty string for none.
    */
@@ -128,6 +129,7 @@ export class CardState {
     if (this.system.state === "Screensaver" && this.game.screensaver) {
       return this.platform.screensaverName ?? "Unknown platform"
     }
+    if (this.system.state === "Idle" && this.platform.selectedCustomCollection) return "Custom Collection"
     if (this.platform.isCollection) return ""
     if (this.#isBrowsingPlatformGames()) return this.platform.name ?? ""
     return this.platform.name == null ? "Collection" : ""
