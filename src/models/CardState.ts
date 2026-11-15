@@ -97,6 +97,8 @@ export class CardState {
     if (this.system.isPowerState) return configName
     if (this.system.state === "Playing" && this.game.current) return this.game.current
     if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
+    const { selectedCustomCollection } = this.platform
+    if (this.system.state === "Idle" && selectedCustomCollection) return selectedCustomCollection
     return this.platform.name ?? configName
   }
 

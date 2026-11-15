@@ -46,6 +46,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   controller_count?: number
   current_game?: string
   selected_game?: string
+  /** Custom collection under the cursor while browsing the "collections" group. */
+  selected_custom_collection?: string
   platform_name?: string
   platform_id?: string
   /** E.g. "console", "port", "auto collection", "custom collection". */
