@@ -134,6 +134,7 @@ const hasStagedChanges = (): boolean => {
   try {
     execSync("git diff --cached --quiet")
     return false
+    // oxlint-disable-next-line preserve-caught-error
   } catch {
     return true
   }
