@@ -107,28 +107,21 @@
   border-radius: var(--ha-border-radius-sm, 4px);
 }
 
-/* 5 · collection title, styled like the state text, over a dimmed cover */
+/* 5 · collections: the logo above center, with the collection's name just below it, over its bottom edge */
 .collection .cover-wrap {
-  translate: 0 -10px;
+  /* ~40% of the screen's height, centered ~44% down; keep in step with the title below */
+  inset: 23% 0 35%;
 }
 .collection .blur {
   opacity: 0.2;
 }
-.collection .cover {
-  height: 90%;
-  opacity: 0.3;
-}
 .collection-title {
   position: absolute;
-  inset: 0;
+  /* centered ~64% down, over the logo's bottom edge; a wrapped title grows evenly around that line */
+  inset: 64% 0 auto;
+  translate: 0 -50%;
   z-index: 2;
-  display: flex;
-  /* sits in the lower part of the screen, its bottom ~18% of the height up; padding percentages are of the
-     width, and the screen is 4:3, so 13.5% of the width ≈ 18% of the height */
-  align-items: flex-end;
-  justify-content: center;
   padding-inline: 8%;
-  padding-block-end: 13.5%;
   text-align: center;
   text-wrap: balance;
   font-family: var(--screen-font);
