@@ -78,7 +78,8 @@ export class CardState {
    * @returns Card state text.
    */
   #getCardState(): string {
-    if (this.system.state === "Off") return "GAME OVER"
+    // burned into the screen from showing it all day, so it stays when off
+    if (this.system.state === "Off") return "INSERT COIN"
     if (this.system.state === "Sleeping") return "SLEEP"
     if (this.system.state === "Rebooting") return "REBOOTING"
     if (this.system.state === "Screensaver") return "INSERT COIN"
@@ -138,8 +139,9 @@ export class CardState {
   /**
    * Returns the image entity to display based on system state: the current game cover while playing, the
    * selected game cover (or the platform logo when no game is selected or it isn't configured) while idle,
-   * the configured screensaver image during the screensaver, the default image when off or asleep
-   * (Batocera2MQTT resets every image to it on shutdown and sleep), and no image otherwise. An entity that
+   * the configured screensaver image during the screensaver, the default image when asleep (Batocera2MQTT
+   * resets every image to it on shutdown and sleep), and no image otherwise; when off, the screen shows
+   * burn-in instead. An entity that
    * has no image yet is skipped, falling back to the platform logo where there is one.
    *
    * @param images Image entities from the card config.
@@ -150,7 +152,7 @@ export class CardState {
     if (this.system.state === "Screensaver") {
       return CardState.#firstWithImage(images.screensaver_image, images.current_platform_logo)
     }
-    if (this.system.state === "Off" || this.system.state === "Sleeping") {
+    if (this.system.state === "Sleeping") {
       return CardState.#firstWithImage(images.current_game_cover, images.current_platform_logo)
     }
     if (this.system.state !== "Idle") return null

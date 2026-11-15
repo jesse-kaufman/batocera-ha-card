@@ -62,6 +62,32 @@ registerFonts()
 const grid = unsafeHTML(gridSvg)
 
 /**
+ * Cover shapes burned into the screen when off, as width / height, and how worn in each is (how often that
+ * shape was on screen): box art, discs, cartridges and the default image.
+ */
+const BURN_IN_COVERS: { ratio: string; wear: number }[] = [
+  { ratio: "3 / 4", wear: 1 },
+  { ratio: "5 / 7", wear: 0.8 },
+  { ratio: "7 / 10", wear: 0.6 },
+  { ratio: "1", wear: 0.7 },
+  { ratio: "4 / 3", wear: 0.5 },
+  { ratio: "11 / 8", wear: 0.35 },
+  { ratio: "16 / 9", wear: 0.25 },
+]
+
+/** Burn-in shown where the cover would be when off: ghosts of covers and platform logos shown all day. */
+const burnIn = html`
+  <div class="cover-wrap burn-in" aria-hidden="true">
+    <div class="ghost ghost-logo"></div>
+    ${BURN_IN_COVERS.map(
+      ({ ratio, wear }) => html`
+        <div class="ghost ghost-cover" style="--ratio: ${ratio}; --wear: ${wear}"></div>
+      `
+    )}
+  </div>
+`
+
+/**
  * Batocera2MQTT card class.
  */
 @customElement("batocera-card")
@@ -299,6 +325,7 @@ export class BatoceraCard extends LitElement {
               <div class="ceil grid">${grid}</div>
               <div class="floor grid">${grid}</div>
               <div class="horizon"></div>
+              ${system.state === "Off" ? burnIn : nothing}
               ${
                 pictureUrl
                   ? html`

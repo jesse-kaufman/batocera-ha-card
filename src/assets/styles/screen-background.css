@@ -135,3 +135,34 @@
   color: var(--yellow-text);
   text-shadow: 0 0 1.25em var(--yellow-text);
 }
+
+/* 6 · burn-in when off: faint ghosts of the covers and logos shown all day. They're stacked in the cover's
+   place, so the middle, which every shape covered, is the most worn; the screen's grayscale keeps them neutral */
+.burn-in {
+  /* over the off overlay, which would hide them */
+  z-index: 3;
+  filter: blur(0.6px);
+}
+.ghost {
+  grid-area: 1 / 1;
+  height: 95%;
+  max-width: 100%;
+  border-radius: var(--ha-border-radius-sm, 4px);
+}
+/* covers: an edge worn in more than the fill, as the edge never moved */
+.ghost-cover {
+  aspect-ratio: var(--ratio);
+  /* game covers sit a little lower than logos (see .cover-wrap.game-cover) */
+  translate: 0 6px;
+  background: rgb(255 255 255 / calc(var(--wear) * 0.007));
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / calc(var(--wear) * 0.025));
+  filter: blur(6px);
+}
+/* platform logos: wide, short and centered, worn in as a soft smear rather than a box */
+.ghost-logo {
+  width: 80%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.013);
+  filter: blur(12px);
+}
