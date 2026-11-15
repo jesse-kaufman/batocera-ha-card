@@ -392,8 +392,7 @@ export class BatoceraCard extends LitElement {
       <ha-dialog
         @closed=${() => this.#closeMoreInfo()}
         .open=${this._moreInfoOpen}
-        header-title="${title}"
-        header-subtitle="${subtitle}"
+        header-title="${this._config.name ?? "Batocera"}"
       >
         <b2m-more-info
           .cardState=${cardState}

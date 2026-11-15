@@ -2,19 +2,8 @@
 
 import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { OFF_STATES } from "../config"
-import { formatUptime, toUpperFirst } from "../utils/formattingUtils"
+import { formatUptime, toDate, toUpperFirst } from "../utils/formattingUtils"
 import type { Controller, SystemStateSensorAttributes, SystemStateString } from "../types"
-
-/**
- * Parses an optional timestamp attribute.
- *
- * @param value Timestamp string, or undefined.
- * @returns Date, or null if missing or invalid.
- */
-const toDate = (value: string | undefined): Date | null => {
-  const date = value == null ? null : new Date(value)
-  return date == null || Number.isNaN(date.getTime()) ? null : date
-}
 
 /**
  * Holds Batocera system state information: power/activity state, connected controllers, host details, and
@@ -37,6 +26,8 @@ export class SystemState {
   public version: string | null
   /** Hardware model, or null if unknown. */
   public model: string | null
+  /** Host details from `batocera-info` (CPU, kernel, display, etc.), keyed by snake_case label. */
+  public hostInfo: Record<string, string>
   /** When the host booted, or null if unknown. */
   public bootTime: Date | null
   /** Last settings change, or null if none. */
@@ -55,6 +46,7 @@ export class SystemState {
 
     this.version = attributes.host?.version ?? null
     this.model = attributes.host?.info?.model ?? null
+    this.hostInfo = attributes.host?.info ?? {}
     this.bootTime = toDate(attributes.host?.boot_time)
     this.lastSettingsChange = toDate(attributes.last_settings_change)
     this.lastControlMappingChange = toDate(attributes.last_control_mapping_change)

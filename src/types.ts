@@ -52,6 +52,26 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   platform_id?: string
   /** E.g. "console", "port", "auto collection", "custom collection". */
   platform_hardware_type?: string
+  platform_manufacturer?: string
+  platform_release_year?: number
+  rom_path?: string
+  rom_filename?: string
+  // Details of the selected game (also the running game while playing).
+  game_description?: string
+  game_genre?: string
+  game_developer?: string
+  game_publisher?: string
+  game_family?: string
+  game_players?: string
+  /** Date only, e.g. "1993-11-12". */
+  game_release_date?: string
+  /** Rating from 0 to 1; missing when unrated. */
+  game_rating?: number
+  game_favorite?: boolean
+  game_play_count?: number
+  game_last_played?: string
+  /** Total time played, in seconds. */
+  game_play_time?: number
   last_game_start?: string
   last_game_end?: string
   last_achievement?: string

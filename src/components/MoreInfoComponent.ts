@@ -1,8 +1,12 @@
-/** @file More info dialog. */
+/** @file More info dialog: art hero, actions, and tabs for game, activity, performance and system details. */
+
+// oxlint-disable max-lines
 
 import { html, LitElement, nothing, type TemplateResult } from "lit"
-import { property } from "lit/decorators.js"
+import { property, state } from "lit/decorators.js"
 import { icons } from "../icons"
+import { GameState, type GameDetails } from "../models/GameState"
+import { formatDay, formatDayTime, formatSeconds, keyToLabel, toUpperFirst } from "../utils/formattingUtils"
 import type { CardState } from "../models/CardState"
 import type {
   BatoceraButtonAction,
@@ -14,12 +18,70 @@ import type {
 } from "../types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
+type Tab = "game" | "activity" | "performance" | "system"
+
+/** Tabs, in display order. */
+const TABS: { value: Tab; label: string; icon: string }[] = [
+  { value: "game", label: "Game", icon: icons.mdiGamepadVariantOutline },
+  { value: "activity", label: "Activity", icon: icons.mdiTimelineClockOutline },
+  { value: "performance", label: "Performance", icon: icons.mdiSpeedometer },
+  { value: "system", label: "System", icon: icons.mdiDesktopTowerMonitor },
+]
+
 /** Label and icon for each action button, in display order; the action is also its CSS class. */
 const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] = [
-  { action: "quit", label: "Quit Game", icon: icons.mdiClose },
-  { action: "shutdown", label: "Shutdown", icon: icons.mdiPower },
+  { action: "quit", label: "Quit", icon: icons.mdiCloseCircleOutline },
   { action: "reboot", label: "Restart", icon: icons.mdiRestart },
+  { action: "shutdown", label: "Shutdown", icon: icons.mdiPower },
 ]
+
+/** Host info keys shown elsewhere, left out of the host details list. */
+const SHOWN_HOST_KEYS = new Set(["model"])
+
+/** Prefix of host info keys about the display (e.g. `display_resolution`), shown in their own section. */
+const DISPLAY_PREFIX = "display_"
+
+/**
+ * Whether a host info entry is about the display.
+ *
+ * @param entry Host info key and value.
+ * @returns True for display entries.
+ */
+const isDisplayEntry = (entry: [string, string]): boolean => entry[0].startsWith(DISPLAY_PREFIX)
+
+const STAR_COUNT = 5
+const MS_PER_SECOND = 1000
+/** Temperature (°C) the meter is full at, and those it turns amber and red at. */
+const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
+
+/** Label and value; facts without a value aren't shown. */
+type Fact = [label: string, value: string | null]
+
+/** Status shown on the hero's chip; the tone sets the dot's color. */
+interface Status {
+  text: string
+  tone: "on" | "standby" | "off"
+}
+
+/** Event on the activity timeline. */
+interface ActivityEvent {
+  icon: string
+  label: string
+  value: string
+  supporting: string | null
+}
+
+/** Meter on the performance tab. */
+interface Meter {
+  label: string
+  icon: string
+  value: string
+  /** How full the bar is (0–100), or null for no bar. */
+  percent: number | null
+  supporting?: string | null
+  /** Bar color: "warning" or "error"; defaults to the primary color. */
+  tone?: "warning" | "error" | "success"
+}
 
 /**
  * More info dialog component.
@@ -33,6 +95,9 @@ export class MoreInfoComponent extends LitElement {
   @property({ attribute: false }) public accessor stats: StatsEntities | undefined
   /** Button entity IDs; buttons without one are not shown. */
   @property({ attribute: false }) public accessor buttons: ResolvedEntityIds["buttons"] | undefined
+
+  /** Selected tab. */
+  @state() private accessor _tab: Tab = "game"
 
   /**
    * Creates render root.
@@ -59,6 +124,18 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Whether a button can't be used in the current state: quit only while playing, power buttons only while
+   * the system is on.
+   *
+   * @param action Button's action.
+   * @returns True when the button is disabled.
+   */
+  #isButtonDisabled(action: BatoceraButtonAction): boolean {
+    const { system } = this.cardState
+    return action === "quit" ? system.state !== "Playing" : system.isPowerState
+  }
+
+  /**
    * Formats an entity's state with Home Assistant's formatter (units, precision, locale), falling back to
    * the raw state.
    *
@@ -70,68 +147,63 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Gets supporting text for the memory used sensor: percent used and free memory.
+   * Gets the hero's status: what the system is doing, and a tone for its dot.
    *
-   * @param entity Memory used entity.
-   * @returns Supporting text.
+   * @returns Status.
    */
-  #memoryText(entity: MemoryUsedEntity): string {
-    const available = Number(entity.attributes.available_mb)
-    const used = this.#formatState(entity)
-    return Number.isFinite(available) ? `${used} used · ${Math.round(available)} MB free` : `${used} used`
+  #getStatus(): Status {
+    const { system, game } = this.cardState
+    if (system.state === "Off") return { text: "Off", tone: "off" }
+    if (system.state === "Sleeping" || system.state === "Rebooting") {
+      return { text: system.state, tone: "standby" }
+    }
+    if (system.state === "Playing") return { text: "Now playing", tone: "on" }
+    if (system.state === "Screensaver") return { text: "Screensaver", tone: "on" }
+    return { text: game.selected === GameState.NoGameSelected ? "Browsing" : "Selected game", tone: "on" }
   }
 
   /**
-   * Gets supporting text for the data partition free space sensor: free space out of total.
+   * Renders the hero: the picture blurred behind a status chip, the cover, and the card's title and
+   * subtitle.
    *
-   * @param entity Data partition free space entity.
-   * @returns Supporting text.
+   * @returns Hero template.
    */
-  #diskText(entity: DataFreeSpaceEntity): string {
-    const total = Number(entity.attributes.total_gib)
-    const free = this.#formatState(entity)
-    return Number.isFinite(total) ? `${free} free of ${total.toFixed(1)} GiB` : `${free} free`
-  }
-
-  /**
-   * Renders a list row for an entity, or nothing when the entity isn't configured.
-   *
-   * @param entity Entity to render, or null when not configured.
-   * @param headline Row headline.
-   * @param icon Icon path.
-   * @param format Formats the entity for the supporting text; defaults to its formatted state.
-   * @returns Row template, or nothing.
-   */
-  // oxlint-disable-next-line class-methods-use-this
-  #entityRow<T extends HassEntityBase>(
-    entity: T | null | undefined,
-    headline: string,
-    icon: string,
-    format: (entity: T) => string = (stateObj) => this.#formatState(stateObj)
-  ): TemplateResult | typeof nothing {
-    if (entity == null) return nothing
+  #renderHero(): TemplateResult {
+    const { title, subtitle, pictureUrl } = this.cardState
+    const status = this.#getStatus()
     return html`
-      <ha-list-item-base headline=${headline} supporting-text=${format(entity)}>
-        <ha-svg-icon slot="start" .path=${icon}></ha-svg-icon>
-      </ha-list-item-base>
-    `
-  }
-
-  /**
-   * Renders a list row with fixed text, or nothing when there is no text.
-   *
-   * @param text Supporting text, or null.
-   * @param headline Row headline.
-   * @param icon Icon path.
-   * @returns Row template, or nothing.
-   */
-  // oxlint-disable-next-line class-methods-use-this
-  #textRow(text: string | null, headline: string, icon: string): TemplateResult | typeof nothing {
-    if (text == null) return nothing
-    return html`
-      <ha-list-item-base headline=${headline} supporting-text=${text}>
-        <ha-svg-icon slot="start" .path=${icon}></ha-svg-icon>
-      </ha-list-item-base>
+      <div class="hero">
+        ${
+          pictureUrl
+            ? html`
+                <img class="hero-art" src=${pictureUrl} alt="" aria-hidden="true" />
+              `
+            : nothing
+        }
+        <div class="status-chip tone-${status.tone}">
+          <span class="status-dot"></span>
+          ${status.text}
+        </div>
+        <div class="hero-body">
+          ${
+            pictureUrl
+              ? html`
+                  <img class="hero-cover" src=${pictureUrl} alt="" />
+                `
+              : nothing
+          }
+          <div class="hero-text">
+            <div class="hero-title">${title === "Unknown" ? "Batocera" : title}</div>
+            ${
+              subtitle
+                ? html`
+                    <div class="hero-subtitle">${subtitle}</div>
+                  `
+                : nothing
+            }
+          </div>
+        </div>
+      </div>
     `
   }
 
@@ -145,74 +217,586 @@ export class MoreInfoComponent extends LitElement {
     if (available.length === 0) return nothing
 
     return html`
-      <ha-control-button-group class="actions">
-        ${available.map(
-          ({ action, label, icon }) => html`
-            <ha-control-button class=${action} @click=${() => this.#onButtonPress(action)}>
-              <ha-svg-icon .path=${icon}></ha-svg-icon>
-              <div>${label}</div>
+      <div class="actions">
+        ${available.map(({ action, label, icon }) => {
+          const disabled = this.#isButtonDisabled(action)
+          return html`
+            <ha-control-button
+              class=${action}
+              .disabled=${disabled}
+              label=${label}
+              @click=${() => {
+                if (!disabled) this.#onButtonPress(action)
+              }}
+            >
+              <span class="action-content">
+                <ha-svg-icon .path=${icon}></ha-svg-icon>
+                ${label}
+              </span>
             </ha-control-button>
           `
+        })}
+      </div>
+    `
+  }
+
+  /**
+   * Renders the tab bar.
+   *
+   * @returns Tab bar template.
+   */
+  #renderTabs(): TemplateResult {
+    return html`
+      <div class="tabs" role="tablist" aria-label="Details">
+        ${TABS.map(
+          ({ value, label, icon }) => html`
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              aria-selected=${value === this._tab ? "true" : "false"}
+              @click=${() => {
+                this._tab = value
+              }}
+            >
+              <ha-svg-icon .path=${icon}></ha-svg-icon>
+              <span>${label}</span>
+            </button>
+          `
         )}
-      </ha-control-button-group>
+      </div>
     `
   }
 
   /**
-   * Gets host text: hardware model and Batocera version, leaving out parts that are unknown.
+   * Renders a grid of labelled values, leaving out those without a value.
    *
-   * @returns Host text, or null when both are unknown.
+   * @param facts Labels and values.
+   * @returns Facts template, or nothing when no fact has a value.
    */
-  #hostText(): string | null {
-    const { model, version } = this.cardState.system
-    const parts = [model, version == null ? null : `Batocera ${version}`].filter((part) => part != null)
-    return parts.length === 0 ? null : parts.join(" · ")
-  }
-
-  /**
-   * Renders the system section (host and stats), or nothing when there is nothing to show.
-   *
-   * @returns System template, or nothing.
-   */
-  #renderSystem(): TemplateResult | typeof nothing {
-    const host = this.#hostText()
-    const { cpu_load, memory_used, data_free_space, temperature } = this.stats ?? {}
-    if (host == null && ![cpu_load, memory_used, data_free_space, temperature].some(Boolean)) return nothing
-
+  // oxlint-disable-next-line class-methods-use-this
+  #renderFacts(facts: Fact[]): TemplateResult | typeof nothing {
+    const shown = facts.filter((fact): fact is [string, string] => fact[1] != null)
+    if (shown.length === 0) return nothing
     return html`
-      <ha-card class="details" header="System">
-        <ha-list-base aria-label="System">
-          ${this.#textRow(host, "Host", icons.mdiInformationOutline)}
-          ${this.#entityRow(cpu_load, "CPU load", icons.mdiCpu64Bit)}
-          ${this.#entityRow(temperature, "Temperature", icons.mdiThermometer)}
-          ${this.#entityRow(memory_used, "Memory", icons.mdiMemory, (stateObj) => this.#memoryText(stateObj))}
-          ${this.#entityRow(data_free_space, "Data partition", icons.mdiHarddisk, (stateObj) => this.#diskText(stateObj))}
-        </ha-list-base>
-      </ha-card>
+      <dl class="facts">
+        ${shown.map(
+          ([label, value]) => html`
+            <div class="fact">
+              <dt>${label}</dt>
+              <dd>${value}</dd>
+            </div>
+          `
+        )}
+      </dl>
     `
   }
 
   /**
-   * Renders the collapsed diagnostics section, or nothing when there are no settings changes to show.
+   * Renders a list of labelled values, one per row, leaving out those without a value.
    *
-   * @returns Diagnostics template, or nothing.
+   * @param heading Section heading.
+   * @param rows Labels and values.
+   * @returns List template, or nothing when no row has a value.
    */
-  #renderDiagnostics(): TemplateResult | typeof nothing {
-    const { lastSettingsChange, lastControlMappingChange } = this.cardState.system
-    if (lastSettingsChange == null && lastControlMappingChange == null) return nothing
-
+  // oxlint-disable-next-line class-methods-use-this
+  #renderInfoList(heading: string, rows: Fact[]): TemplateResult | typeof nothing {
+    const shown = rows.filter((row): row is [string, string] => row[1] != null)
+    if (shown.length === 0) return nothing
     return html`
-      <ha-expansion-panel class="details" header="Diagnostics" outlined>
-        <ha-list-base aria-label="Diagnostics">
-          ${this.#textRow(lastSettingsChange?.toLocaleString() ?? null, "Last settings change", icons.mdiCog)}
-          ${this.#textRow(
-            lastControlMappingChange?.toLocaleString() ?? null,
-            "Last control mapping change",
-            icons.mdiControllerClassic
+      <section class="section">
+        <h3 class="section-heading">${heading}</h3>
+        <dl class="info-list">
+          ${shown.map(
+            ([label, value]) => html`
+              <div class="info-row">
+                <dt>${label}</dt>
+                <dd>${value}</dd>
+              </div>
+            `
           )}
-        </ha-list-base>
+        </dl>
+      </section>
+    `
+  }
+
+  /**
+   * Renders the message shown when a tab has nothing to show.
+   *
+   * @param text Message.
+   * @returns Message template.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderEmpty(text: string): TemplateResult {
+    return html`
+      <div class="empty">${text}</div>
+    `
+  }
+
+  /**
+   * Gets star icons for a rating, rounded to the nearest half star.
+   *
+   * @param rating Rating from 0 to 1.
+   * @returns Icon path for each star.
+   */
+  static #starIcons(rating: number): string[] {
+    const halves = Math.round(rating * STAR_COUNT * 2)
+    return Array.from({ length: STAR_COUNT }, (_, index) => {
+      const filled = halves - index * 2
+      if (filled >= 2) return icons.mdiStar
+      return filled === 1 ? icons.mdiStarHalfFull : icons.mdiStarOutline
+    })
+  }
+
+  /**
+   * Renders the game's rating and favorite flag, or nothing when it's unrated and not a favorite.
+   *
+   * @param details Game details.
+   * @returns Rating template, or nothing.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderRating(details: GameDetails): TemplateResult | typeof nothing {
+    const { rating, favorite } = details
+    if (rating == null && !favorite) return nothing
+    const percent = rating == null ? null : Math.round(rating * 100)
+
+    return html`
+      <div class="rating-row">
+        ${
+          percent == null || rating == null
+            ? nothing
+            : html`
+                <span class="rating" role="img" aria-label="Rated ${percent} %">
+                  ${MoreInfoComponent.#starIcons(rating).map(
+                    (path) => html`
+                      <ha-svg-icon .path=${path}></ha-svg-icon>
+                    `
+                  )}
+                  <span class="rating-value" aria-hidden="true">${percent} %</span>
+                </span>
+              `
+        }
+        ${
+          favorite
+            ? html`
+                <span class="favorite">
+                  <ha-svg-icon .path=${icons.mdiHeart}></ha-svg-icon>
+                  Favorite
+                </span>
+              `
+            : nothing
+        }
+      </div>
+    `
+  }
+
+  /**
+   * Renders a tile with an icon, a value and its label, or nothing when there's no value.
+   *
+   * @param value Value, or null.
+   * @param label Label under the value.
+   * @param icon Icon path.
+   * @returns Tile template, or nothing.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderTile(value: string | null, label: string, icon: string): TemplateResult | typeof nothing {
+    if (value == null) return nothing
+    return html`
+      <div class="tile">
+        <div class="tile-icon"><ha-svg-icon .path=${icon}></ha-svg-icon></div>
+        <div class="tile-text">
+          <div class="tile-value">${value}</div>
+          <div class="tile-label">${label}</div>
+        </div>
+      </div>
+    `
+  }
+
+  /**
+   * Renders play count, total play time and last played tiles, or nothing when all are unknown.
+   *
+   * @param details Game details.
+   * @returns Tiles template, or nothing.
+   */
+  #renderTiles(details: GameDetails): TemplateResult | typeof nothing {
+    const { playCount, playTime, lastPlayed } = details
+    if (playCount == null && playTime == null && lastPlayed == null) return nothing
+    return html`
+      <div class="tiles">
+        ${this.#renderTile(playCount?.toString() ?? null, "Play count", icons.mdiCounter)}
+        ${this.#renderTile(
+          playTime == null ? null : formatSeconds(playTime),
+          "Total play time",
+          icons.mdiTimerSandComplete
+        )}
+        ${this.#renderTile(lastPlayed == null ? null : formatDay(lastPlayed), "Last played", icons.mdiHistory)}
+      </div>
+    `
+  }
+
+  /**
+   * Renders the game's description in a collapsed panel, or nothing when it has none.
+   *
+   * @param details Game details.
+   * @returns Description template, or nothing.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderDescription(details: GameDetails): TemplateResult | typeof nothing {
+    if (!details.description) return nothing
+    return html`
+      <ha-expansion-panel class="description">
+        <div slot="header" class="description-header">
+          <ha-svg-icon .path=${icons.mdiTextBoxOutline}></ha-svg-icon>
+          Description
+        </div>
+        <p class="description-text">${details.description}</p>
       </ha-expansion-panel>
     `
+  }
+
+  /**
+   * Renders the game tab: rating, play stats, details of the game and its platform, and description.
+   *
+   * @returns Game tab template.
+   */
+  // oxlint-disable-next-line complexity
+  #renderGame(): TemplateResult {
+    const { game, platform } = this.cardState
+    const { details } = game
+    const hasGame = game.selected !== GameState.NoGameSelected
+
+    const gameFacts: Fact[] = hasGame
+      ? [
+          ["Genre", details.genre],
+          ["Developer", details.developer],
+          ["Publisher", details.publisher],
+          ["Series", details.family],
+          [
+            "Released",
+            // date only, stored at midnight UTC: format in UTC so it isn't shown as the day before
+            details.releaseDate?.toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" }) ??
+              null,
+          ],
+          ["Players", details.players],
+        ]
+      : []
+    const platformFacts: Fact[] = [
+      ["Platform", platform.name],
+      ["Manufacturer", platform.manufacturer],
+      ["Platform released", platform.releaseYear?.toString() ?? null],
+      ["Type", platform.hardwareType == null ? null : toUpperFirst(platform.hardwareType)],
+    ]
+
+    const parts = [
+      hasGame ? this.#renderRating(details) : nothing,
+      hasGame ? this.#renderTiles(details) : nothing,
+      this.#renderFacts([...gameFacts, ...platformFacts]),
+      hasGame ? this.#renderDescription(details) : nothing,
+    ]
+    if (parts.every((part) => part === nothing)) return this.#renderEmpty("No game or platform selected")
+    return html`
+      ${parts}
+    `
+  }
+
+  /**
+   * Renders an event on the activity timeline.
+   *
+   * @param event Event to render.
+   * @returns Event template.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderEvent(event: ActivityEvent): TemplateResult {
+    const { icon, label, value, supporting } = event
+    return html`
+      <li class="event">
+        <div class="event-icon"><ha-svg-icon .path=${icon}></ha-svg-icon></div>
+        <div class="event-text">
+          <div class="event-label">${label}</div>
+          <div class="event-value">${value}</div>
+          ${
+            supporting
+              ? html`
+                  <div class="event-supporting">${supporting}</div>
+                `
+              : nothing
+          }
+        </div>
+      </li>
+    `
+  }
+
+  /**
+   * Gets the activity timeline's events: last game start, last session, last achievement, and the
+   * screensaver's game, leaving out those that haven't happened.
+   *
+   * @returns Events, newest kinds first.
+   */
+  // oxlint-disable-next-line complexity max-lines-per-function
+  #getEvents(): ActivityEvent[] {
+    const { system, game, platform } = this.cardState
+    const isPlaying = system.state === "Playing"
+    const events: ActivityEvent[] = []
+
+    if (game.lastStart) {
+      events.push({
+        icon: icons.mdiPlayCircleOutline,
+        label: "Last game start",
+        value: formatDayTime(game.lastStart),
+        supporting: isPlaying ? [game.current, game.elapsedTime].filter(Boolean).join(" · ") : null,
+      })
+    }
+    if (!isPlaying && game.lastEnd) {
+      const { lastStart, lastEnd } = game
+      const length =
+        lastStart != null && lastEnd >= lastStart
+          ? formatSeconds((lastEnd.getTime() - lastStart.getTime()) / MS_PER_SECOND)
+          : null
+      events.push({
+        icon: icons.mdiStopCircleOutline,
+        label: "Last session",
+        value: `Ended ${formatDayTime(lastEnd)}`,
+        supporting: length,
+      })
+    }
+    if (game.lastAchievement) {
+      events.push({
+        icon: icons.mdiTrophyOutline,
+        label: "Last achievement",
+        value: game.lastAchievement,
+        supporting: game.lastAchievementAt ? formatDayTime(game.lastAchievementAt) : null,
+      })
+    }
+    if (game.screensaver) {
+      events.push({
+        icon: icons.mdiMonitorShimmer,
+        label: "Screensaver",
+        value: game.screensaver,
+        supporting: [platform.screensaverName, system.state === "Screensaver" ? "showing now" : null]
+          .filter(Boolean)
+          .join(" · "),
+      })
+    }
+    return events
+  }
+
+  /**
+   * Renders the activity tab: a timeline of recent events.
+   *
+   * @returns Activity tab template.
+   */
+  #renderActivity(): TemplateResult {
+    const events = this.#getEvents()
+    if (events.length === 0) return this.#renderEmpty("No activity yet")
+    return html`
+      <ol class="timeline">
+        ${events.map((event) => this.#renderEvent(event))}
+      </ol>
+    `
+  }
+
+  /**
+   * Renders a meter: label, value and a bar, with optional supporting text.
+   *
+   * @param meter Meter to render.
+   * @returns Meter template.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderMeter(meter: Meter): TemplateResult {
+    const { label, icon, value, percent, supporting, tone } = meter
+    const width = percent == null || !Number.isFinite(percent) ? null : Math.min(Math.max(percent, 0), 100)
+    return html`
+      <div class="meter ${tone ?? ""}">
+        <ha-svg-icon class="meter-icon" .path=${icon}></ha-svg-icon>
+        <div class="meter-body">
+          <div class="meter-header">
+            <span>${label}</span>
+            <span class="meter-value">${value}</span>
+          </div>
+          ${
+            width == null
+              ? nothing
+              : html`
+                  <div class="meter-track"><div class="meter-fill" style="width: ${width}%"></div></div>
+                `
+          }
+          ${
+            supporting
+              ? html`
+                  <div class="meter-supporting">${supporting}</div>
+                `
+              : nothing
+          }
+        </div>
+      </div>
+    `
+  }
+
+  /**
+   * Gets the memory meter: percent used, and free memory out of total.
+   *
+   * @param entity Memory used entity.
+   * @returns Meter.
+   */
+  #memoryMeter(entity: MemoryUsedEntity): Meter {
+    const { available_mb: available, total_mb: total } = entity.attributes
+    const free =
+      available == null
+        ? null
+        : `${Math.round(available)} MB free${total == null ? "" : ` of ${Math.round(total)} MB`}`
+    return {
+      label: "Memory",
+      icon: icons.mdiMemory,
+      value: `${this.#formatState(entity)} used`,
+      percent: Number(entity.state),
+      supporting: free,
+    }
+  }
+
+  /**
+   * Gets the data partition meter: percent used, and free space out of total.
+   *
+   * @param entity Data partition free space entity.
+   * @returns Meter.
+   */
+  #diskMeter(entity: DataFreeSpaceEntity): Meter {
+    const { total_gib: total, used_percent: used } = entity.attributes
+    const free = this.#formatState(entity)
+    return {
+      label: "Data partition",
+      icon: icons.mdiHarddisk,
+      value: used == null ? `${free} free` : `${Math.round(used)} % used`,
+      percent: used ?? null,
+      supporting: used == null ? null : `${free} free${total == null ? "" : ` of ${total.toFixed(1)} GiB`}`,
+    }
+  }
+
+  /**
+   * Gets the temperature meter, amber when warm and red when hot.
+   *
+   * @param entity Temperature entity.
+   * @returns Meter.
+   */
+  #temperatureMeter(entity: HassEntityBase): Meter {
+    const celsius = Number(entity.state)
+    let tone: Meter["tone"] = "success"
+    if (celsius >= TEMPERATURE.hot) tone = "error"
+    else if (celsius >= TEMPERATURE.warm) tone = "warning"
+    return {
+      label: "Temperature",
+      icon: icons.mdiThermometer,
+      value: this.#formatState(entity),
+      percent: (celsius / TEMPERATURE.max) * 100,
+      tone,
+    }
+  }
+
+  /**
+   * Renders the performance tab: CPU load, temperature, memory and data partition meters.
+   *
+   * @returns Performance tab template.
+   */
+  #renderPerformance(): TemplateResult {
+    const { cpu_load, temperature, memory_used, data_free_space } = this.stats ?? {}
+    const meters: Meter[] = [
+      ...(cpu_load
+        ? [
+            {
+              label: "CPU load",
+              icon: icons.mdiCpu64Bit,
+              value: this.#formatState(cpu_load),
+              percent: Number(cpu_load.state),
+            },
+          ]
+        : []),
+      ...(temperature ? [this.#temperatureMeter(temperature)] : []),
+      ...(memory_used ? [this.#memoryMeter(memory_used)] : []),
+      ...(data_free_space ? [this.#diskMeter(data_free_space)] : []),
+    ]
+    if (meters.length === 0) return this.#renderEmpty("No system stats found")
+    return html`
+      <div class="meters">${meters.map((meter) => this.#renderMeter(meter))}</div>
+    `
+  }
+
+  /**
+   * Renders the connected controllers, by player, or nothing when none are connected.
+   *
+   * @returns Controllers template, or nothing.
+   */
+  #renderControllers(): TemplateResult | typeof nothing {
+    const { controllers, controllerCount } = this.cardState.system
+    const entries = Object.entries(controllers)
+    if (entries.length === 0) return nothing
+    return html`
+      <section class="section">
+        <h3 class="section-heading">Controllers · ${controllerCount}</h3>
+        <ul class="controller-list">
+          ${entries.map(
+            ([device, name]) => html`
+              <li>
+                <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
+                <span class="controller-name">${name}</span>
+                <span class="controller-player">P${Number(device.replace("/dev/input/js", "")) + 1}</span>
+              </li>
+            `
+          )}
+        </ul>
+      </section>
+    `
+  }
+
+  /**
+   * Renders the system tab: host, controllers, host details from `batocera-info`, and diagnostics.
+   *
+   * @returns System tab template.
+   */
+  #renderSystem(): TemplateResult {
+    const { system, game } = this.cardState
+    const hostEntries = Object.entries(system.hostInfo).filter(([key]) => !SHOWN_HOST_KEYS.has(key))
+    const hostDetails: Fact[] = hostEntries
+      .filter((entry) => !isDisplayEntry(entry))
+      .map(([key, value]) => [keyToLabel(key), value])
+    // labelled without the prefix, as the section heading says it: "Resolution", "Refresh rate"
+    const displayDetails: Fact[] = hostEntries
+      .filter((entry) => isDisplayEntry(entry))
+      .map(([key, value]) => [keyToLabel(key.slice(DISPLAY_PREFIX.length)), value])
+
+    const parts = [
+      this.#renderInfoList("Host", [
+        ["Model", system.model],
+        ["Batocera", system.version],
+        ["Uptime", system.uptime],
+        ["Booted", system.bootTime ? formatDayTime(system.bootTime) : null],
+      ]),
+      this.#renderControllers(),
+      this.#renderInfoList("Details", hostDetails),
+      this.#renderInfoList("Display", displayDetails),
+      this.#renderInfoList("Diagnostics", [
+        ["ROM", game.details.romPath],
+        ["Last settings change", system.lastSettingsChange ? formatDayTime(system.lastSettingsChange) : null],
+        [
+          "Last control mapping change",
+          system.lastControlMappingChange ? formatDayTime(system.lastControlMappingChange) : null,
+        ],
+      ]),
+    ]
+    if (parts.every((part) => part === nothing)) return this.#renderEmpty("No system details found")
+    return html`
+      ${parts}
+    `
+  }
+
+  /**
+   * Renders the selected tab's content.
+   *
+   * @returns Tab content template.
+   */
+  #renderTab(): TemplateResult {
+    if (this._tab === "activity") return this.#renderActivity()
+    if (this._tab === "performance") return this.#renderPerformance()
+    if (this._tab === "system") return this.#renderSystem()
+    return this.#renderGame()
   }
 
   /**
@@ -220,58 +804,11 @@ export class MoreInfoComponent extends LitElement {
    *
    * @returns Component template.
    */
-  // oxlint-disable-next-line class-methods-use-this max-lines-per-function
   public override render(): TemplateResult {
-    const { system, platform, game } = this.cardState
     return html`
-      <div class="card-content">
-        ${this.#renderButtons()}
-
-        <ha-card class="details">
-          <ha-list-base aria-label="Device info">
-            <ha-list-item-base headline="Current game" supporting-text="${game.current}">
-              <ha-svg-icon slot="start" .path=${icons.mdiGamepad}></ha-svg-icon>
-            </ha-list-item-base>
-            <ha-list-item-base headline="Selected game" supporting-text="${game.selected}">
-              <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
-            </ha-list-item-base>
-            <ha-list-item-base headline="Selected platform" supporting-text="${platform.name}">
-              <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
-            </ha-list-item-base>
-            <ha-list-item-base headline="Connected controllers" supporting-text="${system.controllerList}">
-              <ha-svg-icon slot="start" .path=${icons.mdiControllerClassic}></ha-svg-icon>
-            </ha-list-item-base>
-            <ha-list-item-base
-              headline="Last game start"
-              supporting-text="${game.lastStart?.toLocaleString() ?? "unknown"}"
-            >
-              <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
-            </ha-list-item-base>
-            ${
-              system.state !== "Playing" && game.lastSession
-                ? html`
-                    <ha-list-item-base headline="Last gaming session" supporting-text="${game.lastSession}">
-                      <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing
-            }
-            ${
-              game.lastAchievement && game.lastAchievementAt
-                ? html`
-                    <ha-list-item-base
-                      headline="Achievements"
-                      supporting-text="${game.lastAchievementAt.toLocaleString()}"
-                    >
-                      <ha-svg-icon slot="start" .path=${icons.mdiTrophyAward}></ha-svg-icon>
-                    </ha-list-item-base>
-                  `
-                : nothing
-            }
-          </ha-list-base>
-        </ha-card>
-
-        ${this.#renderSystem()} ${this.#renderDiagnostics()}
+      <div class="more-info">
+        ${this.#renderHero()} ${this.#renderButtons()} ${this.#renderTabs()}
+        <div class="tab-content" role="tabpanel">${this.#renderTab()}</div>
       </div>
     `
   }

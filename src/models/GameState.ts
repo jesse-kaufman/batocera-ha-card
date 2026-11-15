@@ -1,7 +1,28 @@
 /** @file Game info model. */
 
-import { formatDuration, formatElapsedTime } from "../utils/formattingUtils"
+import { formatDuration, formatElapsedTime, toDate } from "../utils/formattingUtils"
 import type { SystemStateSensorAttributes, SystemStateString } from "../types"
+
+/** Details of the selected game (also the running game while playing); null where unknown. */
+export interface GameDetails {
+  genre: string | null
+  developer: string | null
+  publisher: string | null
+  /** Series the game belongs to. */
+  family: string | null
+  players: string | null
+  /** Release date, at midnight UTC. */
+  releaseDate: Date | null
+  /** Rating from 0 to 1, or null when unrated. */
+  rating: number | null
+  favorite: boolean
+  playCount: number | null
+  /** Total time played, in seconds. */
+  playTime: number | null
+  lastPlayed: Date | null
+  description: string | null
+  romPath: string | null
+}
 
 /**
  * Holds game state information.
@@ -25,6 +46,8 @@ export class GameState {
   public lastAchievement: string | null
   /** Name of game shown by the screensaver. */
   public screensaver: string | null
+  /** Details of the selected game (also the running game while playing). */
+  public details: GameDetails
 
   /** No game selected text. */
   public static NoGameSelected = "No game selected"
@@ -42,6 +65,32 @@ export class GameState {
     this.screensaver = attributes.screensaver_game ?? null
     this.lastAchievementAt =
       attributes.last_achievement_at == null ? null : new Date(attributes.last_achievement_at)
+    this.details = GameState.#getDetails(attributes)
+  }
+
+  /**
+   * Gets details of the selected game from the main sensor's attributes.
+   *
+   * @param attributes Main sensor attributes.
+   * @returns Game details.
+   */
+  // oxlint-disable-next-line complexity
+  static #getDetails(attributes: SystemStateSensorAttributes): GameDetails {
+    return {
+      genre: attributes.game_genre ?? null,
+      developer: attributes.game_developer ?? null,
+      publisher: attributes.game_publisher ?? null,
+      family: attributes.game_family ?? null,
+      players: attributes.game_players ?? null,
+      releaseDate: toDate(attributes.game_release_date),
+      rating: attributes.game_rating ?? null,
+      favorite: attributes.game_favorite ?? false,
+      playCount: attributes.game_play_count ?? null,
+      playTime: attributes.game_play_time ?? null,
+      lastPlayed: toDate(attributes.game_last_played),
+      description: attributes.game_description ?? null,
+      romPath: attributes.rom_path ?? null,
+    }
   }
 
   /**
