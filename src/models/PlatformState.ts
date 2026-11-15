@@ -13,10 +13,13 @@ export class PlatformState {
   public name: string | null
   /** Name of the platform of the game shown by the screensaver. */
   public screensaverName: string | null
+  /** Whether the selected "platform" is a collection (e.g. favorites, last played) rather than a real one. */
+  public isCollection: boolean
 
   constructor(attributes: SystemStateSensorAttributes) {
     this.id = attributes.platform_id ?? null
     this.name = attributes.platform_name ?? null
     this.screensaverName = attributes.screensaver_platform ?? null
+    this.isCollection = attributes.platform_hardware_type?.endsWith("collection") ?? false
   }
 }

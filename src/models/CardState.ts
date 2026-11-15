@@ -88,9 +88,9 @@ export class CardState {
   }
 
   /**
-   * Gets secondary title to display on card.
+   * Gets secondary title to display on card. Collections get none, as they aren't a platform.
    *
-   * @returns Secondary title for card.
+   * @returns Secondary title for card, or an empty string for none.
    */
   #getCardSubtitle(): string {
     if (this.system.isPowerState) return this.system.state
@@ -98,6 +98,7 @@ export class CardState {
     if (this.system.state === "Screensaver" && this.game.screensaver) {
       return this.platform.screensaverName ?? "Unknown platform"
     }
+    if (this.platform.isCollection) return ""
     return this.platform.name == null ? "Collection" : "Platform"
   }
 

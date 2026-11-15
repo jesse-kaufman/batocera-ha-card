@@ -141,6 +141,8 @@ ha-card.card {
   .subtitle {
     font-size: var(--ha-font-size-s);
     line-height: 1.2em;
+    /* keeps its line when empty (e.g. collections), so the card height doesn't change */
+    min-height: 1.2em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

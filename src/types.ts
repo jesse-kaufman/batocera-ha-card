@@ -48,6 +48,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   selected_game?: string
   platform_name?: string
   platform_id?: string
+  /** E.g. "console", "port", "auto collection", "custom collection". */
+  platform_hardware_type?: string
   last_game_start?: string
   last_game_end?: string
   last_achievement?: string
