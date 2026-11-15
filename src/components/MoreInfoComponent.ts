@@ -82,12 +82,6 @@ export class MoreInfoComponent extends LitElement {
             >
               <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base
-              headline="Last game start"
-              supporting-text="${game.lastStart?.toLocaleString() ?? "unknown"}"
-            >
-              <ha-svg-icon slot="start" .path=${icons.mdiClock}></ha-svg-icon>
-            </ha-list-item-base>
             ${
               system.state !== "Playing" && game.lastSession
                 ? html`
