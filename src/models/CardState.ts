@@ -3,7 +3,7 @@
 import { addCacheBust, isUrl } from "../utils/urlUtils"
 import { GameState } from "./GameState"
 import { SystemState } from "./SystemState"
-import type { SystemStateEntity } from "../types"
+import type { ImageEntities, SystemStateEntity } from "../types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
 /**
@@ -27,12 +27,11 @@ export class CardState {
   constructor(
     systemStateEntity: SystemStateEntity | null,
     configName: string | undefined,
-    currentGameImageEntity: HassEntityBase | null,
-    systemLogoEntity: HassEntityBase | null
+    images: ImageEntities
   ) {
     if (!systemStateEntity) throw new Error("State sensor object is undefined")
-    if (!currentGameImageEntity) throw new Error("Current game image entity object is undefined")
-    if (!systemLogoEntity) throw new Error("System logo entity object is undefined")
+    if (!images.current_game_cover) throw new Error("Current game image entity object is undefined")
+    if (!images.current_system_logo) throw new Error("System logo entity object is undefined")
 
     const { state, attributes } = systemStateEntity
 
@@ -41,7 +40,7 @@ export class CardState {
     this.stateText = this.#getCardState()
     this.title = this.#getCardTitle(configName)
     this.subtitle = this.#getCardSubtitle()
-    this.pictureUrl = this.#getCardPictureUrl(currentGameImageEntity, systemLogoEntity)
+    this.pictureUrl = CardState.#getPictureUrl(this.#getPictureEntity(images))
   }
 
   /**
@@ -79,37 +78,31 @@ export class CardState {
   }
 
   /**
-   * Returns the image entity to display based on system state.
+   * Returns the image entity to display based on system state: the current game cover while playing, the
+   * selected game cover (or the system logo when no game is selected or it isn't configured) while idle, the
+   * configured screensaver image during the screensaver, and no image otherwise.
    *
-   * @param currentGameImageEntity Entity for current game image.
-   * @param systemLogoEntity Entity for system logo.
-   * @returns Image entity.
+   * @param images Image entities from the card config.
+   * @returns Image entity, or null for no image.
    */
-  #getPictureEntity(
-    currentGameImageEntity: HassEntityBase,
-    systemLogoEntity: HassEntityBase
-  ): HassEntityBase {
-    if (this.system.state === "Playing") return currentGameImageEntity
-    if (this.system.state === "Idle") return systemLogoEntity
-    return currentGameImageEntity
+  #getPictureEntity(images: ImageEntities): HassEntityBase | null {
+    if (this.system.state === "Playing") return images.current_game_cover
+    if (this.system.state === "Screensaver") return images.screensaver_image
+    if (this.system.state !== "Idle") return null
+
+    const isGameSelected = this.game.selected !== GameState.NoGameSelected
+    return (isGameSelected ? images.selected_game_cover : null) ?? images.current_system_logo
   }
 
   /**
-   * Gets URL for picture to display in card.
+   * Gets URL for an image entity's picture, cache-busted by its last update.
    *
-   * @param currentGameImageEntity Entity for current game image.
-   * @param systemLogoEntity Entity for system logo.
-   * @returns URL to picture for card.
+   * @param entity Image entity, or null for no image.
+   * @returns URL to picture, or null for no image.
    */
-  #getCardPictureUrl(
-    currentGameImageEntity: HassEntityBase,
-    systemLogoEntity: HassEntityBase
-  ): string | null {
-    const sensor = this.#getPictureEntity(currentGameImageEntity, systemLogoEntity)
-    const url = sensor.attributes.entity_picture ?? (isUrl(sensor.state) ? sensor.state : null)
-    console.log("entity_picture", sensor.attributes.entity_picture)
-    console.log(isUrl(sensor.state))
-    console.log("url", url)
-    return url == null ? null : addCacheBust(url, sensor.last_updated)
+  static #getPictureUrl(entity: HassEntityBase | null): string | null {
+    if (entity == null) return null
+    const url = entity.attributes.entity_picture ?? (isUrl(entity.state) ? entity.state : null)
+    return url == null ? null : addCacheBust(url, entity.last_updated)
   }
 }

@@ -17,8 +17,10 @@ entities:
   state: sensor.batocera_state
   game: sensor.batocera_current_game
   system: sensor.batocera_current_system
-  image: image.batocera_game_image
-  system_logo: image.batocera_system_logo
+  current_game_cover: image.batocera_current_game_cover
+  current_system_logo: image.batocera_selected_system_logo
+  selected_game_cover: image.batocera_selected_game_cover # optional; shown when idle with a game selected
+  screensaver_image: image.batocera_screensaver_game_cover # optional; or image.batocera_screensaver_system_logo
   controllers: sensor.batocera_controllers
   achievements: sensor.batocera_achievements
   game_start: sensor.batocera_last_game_start

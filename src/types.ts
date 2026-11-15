@@ -60,6 +60,8 @@ export interface BatoceraSensorEntityMap {
   state: string
   current_game_cover: string
   current_system_logo: string
+  selected_game_cover?: string
+  screensaver_image?: string
 }
 
 export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
@@ -67,6 +69,11 @@ export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMa
 export type SensorConfigKey = keyof BatoceraSensorEntityMap
 
 export type ButtonConfigKey = keyof BatoceraButtonEntityMap
+
+export type ImageConfigKey = Exclude<SensorConfigKey, "state">
+
+/** Image entities from the card config, by config key; null when not configured or not found. */
+export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
 
 export interface ButtonPressEvent {
   detail: { action: BatoceraButtonAction }
@@ -81,4 +88,4 @@ export interface BatoceraCardConfig {
   buttons?: BatoceraButtonEntityMap
 }
 
-export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Off"
+export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Off"
