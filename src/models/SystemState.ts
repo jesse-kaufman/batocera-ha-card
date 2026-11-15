@@ -2,11 +2,23 @@
 
 import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { OFF_STATES } from "../config"
-import { toUpperFirst } from "../utils/formattingUtils"
+import { formatUptime, toUpperFirst } from "../utils/formattingUtils"
 import type { Controller, SystemStateSensorAttributes, SystemStateString } from "../types"
 
 /**
- * Holds Batocera system state information: power/activity state and connected controllers.
+ * Parses an optional timestamp attribute.
+ *
+ * @param value Timestamp string, or undefined.
+ * @returns Date, or null if missing or invalid.
+ */
+const toDate = (value: string | undefined): Date | null => {
+  const date = value == null ? null : new Date(value)
+  return date == null || Number.isNaN(date.getTime()) ? null : date
+}
+
+/**
+ * Holds Batocera system state information: power/activity state, connected controllers, host details, and
+ * settings changes.
  */
 export class SystemState {
   /** Batocera system state. */
@@ -21,6 +33,16 @@ export class SystemState {
   public controllerList: string
   /** Number of controllers connected. */
   public controllerCount: number
+  /** Batocera version, or null if unknown. */
+  public version: string | null
+  /** Hardware model, or null if unknown. */
+  public model: string | null
+  /** When the host booted, or null if unknown. */
+  public bootTime: Date | null
+  /** Last settings change, or null if none. */
+  public lastSettingsChange: Date | null
+  /** Last control mapping change, or null if none. */
+  public lastControlMappingChange: Date | null
 
   constructor(state: string, attributes: SystemStateSensorAttributes) {
     this.state = SystemState.#normalizeSystemState(state)
@@ -30,13 +52,35 @@ export class SystemState {
     this.controllerCount = this.#normalizeControllerCount(attributes.controller_count)
     this.controllerList = Object.values(this.controllers).join(", ")
     this.controllerIndexes = this.#getConnectedControllers()
+
+    this.version = attributes.host?.version ?? null
+    this.model = attributes.host?.info?.model ?? null
+    this.bootTime = toDate(attributes.host?.boot_time)
+    this.lastSettingsChange = toDate(attributes.last_settings_change)
+    this.lastControlMappingChange = toDate(attributes.last_control_mapping_change)
   }
 
   /**
-   * @returns Indexes of connected controllers.
+   * Gets uptime, or null when the system is off or the boot time is unknown.
+   *
+   * @returns Formatted uptime (e.g. "12d"), or null.
+   */
+  public get uptime(): string | null {
+    return this.state === "Off" ? null : formatUptime(this.bootTime)
+  }
+
+  /**
+   * Gets player numbers (1-based) of connected controllers. Without a controller mapping (e.g. when the count
+   * comes from an override entity), the first `controllerCount` players are used.
+   *
+   * @returns Player numbers of connected controllers.
    */
   #getConnectedControllers(): string[] {
-    return Object.keys(this.controllers).map((c) => (Number(c.replace("/dev/input/js", "")) + 1).toString())
+    const devices = Object.keys(this.controllers)
+    if (devices.length === 0) {
+      return Array.from({ length: this.controllerCount }, (_, index) => (index + 1).toString())
+    }
+    return devices.map((c) => (Number(c.replace("/dev/input/js", "")) + 1).toString())
   }
 
   /**

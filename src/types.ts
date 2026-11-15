@@ -4,8 +4,15 @@ import type { HassEntity, HassEntityAttributeBase, HassEntityBase } from "home-a
 
 export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
 
+/** Entity registry entry as exposed on `hass.entities` (display subset). */
+export interface EntityRegistryDisplayEntry {
+  entity_id: string
+  device_id?: string | null
+}
+
 export interface HomeAssistant {
   states: Record<string, HassEntity>
+  entities?: Record<string, EntityRegistryDisplayEntry>
   locale?: { language: string }
   themes?: { darkMode: boolean }
   callService(
@@ -27,6 +34,13 @@ export interface CustomCard {
 
 export type Controller = Record<string, string>
 
+/** Static host details (`host` attribute on the main sensor). */
+export interface HostAttributes {
+  version?: string
+  boot_time?: string
+  info?: Record<string, string> & { model?: string }
+}
+
 export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   connected_controllers?: Controller
   controller_count?: number
@@ -43,42 +57,15 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   screensaver: boolean
   screensaver_game?: string
   screensaver_platform?: string
+  host?: HostAttributes
 }
 
 export interface SystemStateEntity extends HassEntityBase {
   attributes: SystemStateSensorAttributes
 }
 
-export interface BatoceraButton extends HassEntityBase {
-  attributes: SystemStateSensorAttributes
-}
-
-export interface BatoceraButtonEntityMap {
-  quit: string
-  shutdown: string
-  reboot: string
-}
-
-export interface BatoceraSensorEntityMap {
-  state: string
-  current_game_cover: string
-  current_platform_logo: string
-  selected_game_cover?: string
-  screensaver_image?: string
-  cpu_load?: string
-  memory_used?: string
-  data_free_space?: string
-  temperature?: string
-  host?: string
-  settings_changed?: string
-  controls_changed?: string
-}
-
-export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
-
-export type SensorConfigKey = keyof BatoceraSensorEntityMap
-
-export type ButtonConfigKey = keyof BatoceraButtonEntityMap
+/** Overrides for values otherwise read from the main sensor's attributes; read from the entity's state. */
+export type BasicConfigKey = "current_game" | "selected_game" | "platform" | "controller_count"
 
 export type ImageConfigKey =
   | "current_game_cover"
@@ -86,14 +73,23 @@ export type ImageConfigKey =
   | "selected_game_cover"
   | "screensaver_image"
 
-export type StatsConfigKey =
-  | "cpu_load"
-  | "memory_used"
-  | "data_free_space"
-  | "temperature"
-  | "host"
-  | "settings_changed"
-  | "controls_changed"
+export type StatsConfigKey = "cpu_load" | "memory_used" | "data_free_space" | "temperature"
+
+export type EntityConfigKey = BasicConfigKey | ImageConfigKey | StatsConfigKey
+
+export type ButtonConfigKey = BatoceraButtonAction
+
+/** Entity IDs from `entities:` in the card config; all optional. */
+export type BatoceraEntityOverrides = Partial<Record<EntityConfigKey, string>>
+
+/** Entity IDs from `buttons:` in the card config (`button.*` or `script.*`); all optional. */
+export type BatoceraButtonOverrides = Partial<Record<ButtonConfigKey, string>>
+
+/** Entity IDs resolved from overrides and the main sensor's device; null when not found. */
+export interface ResolvedEntityIds {
+  entities: Record<EntityConfigKey, string | null>
+  buttons: Record<ButtonConfigKey, string | null>
+}
 
 export interface MemoryUsedEntity extends HassEntityBase {
   attributes: HassEntityAttributeBase & { available_mb?: number; total_mb?: number }
@@ -103,29 +99,24 @@ export interface DataFreeSpaceEntity extends HassEntityBase {
   attributes: HassEntityAttributeBase & { total_gib?: number; used_percent?: number }
 }
 
-/** System stats entities from the card config, by config key; null when not configured or not found. */
-export type StatsEntities = Record<
-  Exclude<StatsConfigKey, "memory_used" | "data_free_space">,
-  HassEntityBase | null
-> & {
+/** System stats entities, by config key; null when not configured or not found. */
+export interface StatsEntities {
+  cpu_load: HassEntityBase | null
   memory_used: MemoryUsedEntity | null
   data_free_space: DataFreeSpaceEntity | null
+  temperature: HassEntityBase | null
 }
 
-/** Image entities from the card config, by config key; null when not configured or not found. */
+/** Image entities, by config key; null when not configured or not found. */
 export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
-
-export interface ButtonPressEvent {
-  detail: { action: BatoceraButtonAction }
-  bubbles: boolean
-  composed: boolean
-}
 
 export interface BatoceraCardConfig {
   type: string
   name?: string
-  entities?: BatoceraSensorEntityMap
-  buttons?: BatoceraButtonEntityMap
+  /** Main Batocera sensor. */
+  entity: string
+  entities?: BatoceraEntityOverrides
+  buttons?: BatoceraButtonOverrides
 }
 
 export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Sleeping" | "Off"

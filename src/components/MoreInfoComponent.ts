@@ -5,25 +5,21 @@ import { property } from "lit/decorators.js"
 import { icons } from "../icons"
 import type { CardState } from "../models/CardState"
 import type {
-  BatoceraButtonEntityMap,
   BatoceraButtonAction,
   DataFreeSpaceEntity,
   HomeAssistant,
   MemoryUsedEntity,
+  ResolvedEntityIds,
   StatsEntities,
 } from "../types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
-/**
- * Formats a timestamp entity's state as a local date and time, falling back to the raw state.
- *
- * @param entity Entity whose state is a timestamp.
- * @returns Formatted timestamp.
- */
-const formatTimestamp = (entity: HassEntityBase): string => {
-  const date = new Date(entity.state)
-  return Number.isNaN(date.getTime()) ? entity.state : date.toLocaleString()
-}
+/** Label and icon for each action button, in display order; the action is also its CSS class. */
+const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] = [
+  { action: "quit", label: "Quit Game", icon: icons.mdiClose },
+  { action: "shutdown", label: "Shutdown", icon: icons.mdiPower },
+  { action: "reboot", label: "Restart", icon: icons.mdiRestart },
+]
 
 /**
  * More info dialog component.
@@ -35,6 +31,8 @@ export class MoreInfoComponent extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant
   /** System stats entities; null entries are not shown. */
   @property({ attribute: false }) public stats?: StatsEntities
+  /** Button entity IDs; buttons without one are not shown. */
+  @property({ attribute: false }) public buttons?: ResolvedEntityIds["buttons"]
 
   /**
    * Creates render root.
@@ -50,7 +48,7 @@ export class MoreInfoComponent extends LitElement {
    *
    * @param action Action for pressed button.
    */
-  #onButtonPress(action: keyof BatoceraButtonEntityMap): void {
+  #onButtonPress(action: BatoceraButtonAction): void {
     this.dispatchEvent(
       new CustomEvent<BatoceraButtonAction>("button-press", {
         detail: action,
@@ -119,20 +117,71 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the system stats section, or nothing when no stats entities are configured.
+   * Renders a list row with fixed text, or nothing when there is no text.
    *
-   * @returns System stats template, or nothing.
+   * @param text Supporting text, or null.
+   * @param headline Row headline.
+   * @param icon Icon path.
+   * @returns Row template, or nothing.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #textRow(text: string | null, headline: string, icon: string): TemplateResult | typeof nothing {
+    if (text == null) return nothing
+    return html`
+      <ha-list-item-base headline=${headline} supporting-text=${text}>
+        <ha-svg-icon slot="start" .path=${icon}></ha-svg-icon>
+      </ha-list-item-base>
+    `
+  }
+
+  /**
+   * Renders action buttons that have an entity, or nothing when none do.
+   *
+   * @returns Action buttons template, or nothing.
+   */
+  #renderButtons(): TemplateResult | typeof nothing {
+    const available = BUTTONS.filter(({ action }) => this.buttons?.[action] != null)
+    if (available.length === 0) return nothing
+
+    return html`
+      <ha-control-button-group class="actions">
+        ${available.map(
+          ({ action, label, icon }) => html`
+            <ha-control-button class=${action} @click=${() => this.#onButtonPress(action)}>
+              <ha-svg-icon .path=${icon}></ha-svg-icon>
+              <div>${label}</div>
+            </ha-control-button>
+          `
+        )}
+      </ha-control-button-group>
+    `
+  }
+
+  /**
+   * Gets host text: hardware model and Batocera version, leaving out parts that are unknown.
+   *
+   * @returns Host text, or null when both are unknown.
+   */
+  #hostText(): string | null {
+    const { model, version } = this.cardState.system
+    const parts = [model, version == null ? null : `Batocera ${version}`].filter((part) => part != null)
+    return parts.length === 0 ? null : parts.join(" · ")
+  }
+
+  /**
+   * Renders the system section (host and stats), or nothing when there is nothing to show.
+   *
+   * @returns System template, or nothing.
    */
   #renderSystem(): TemplateResult | typeof nothing {
-    const { stats } = this
-    if (stats == null) return nothing
-    const { cpu_load, memory_used, data_free_space, temperature, host } = stats
-    if (![cpu_load, memory_used, data_free_space, temperature, host].some(Boolean)) return nothing
+    const host = this.#hostText()
+    const { cpu_load, memory_used, data_free_space, temperature } = this.stats ?? {}
+    if (host == null && ![cpu_load, memory_used, data_free_space, temperature].some(Boolean)) return nothing
 
     return html`
       <ha-card class="details" header="System">
         <ha-list-base aria-label="System">
-          ${this.#entityRow(host, "Host", icons.mdiInformationOutline)}
+          ${this.#textRow(host, "Host", icons.mdiInformationOutline)}
           ${this.#entityRow(cpu_load, "CPU load", icons.mdiCpu64Bit)}
           ${this.#entityRow(temperature, "Temperature", icons.mdiThermometer)}
           ${this.#entityRow(memory_used, "Memory", icons.mdiMemory, (stateObj) => this.#memoryText(stateObj))}
@@ -143,24 +192,22 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the collapsed diagnostics section, or nothing when no diagnostics entities are configured.
+   * Renders the collapsed diagnostics section, or nothing when there are no settings changes to show.
    *
    * @returns Diagnostics template, or nothing.
    */
   #renderDiagnostics(): TemplateResult | typeof nothing {
-    const settings = this.stats?.settings_changed
-    const controls = this.stats?.controls_changed
-    if (settings == null && controls == null) return nothing
+    const { lastSettingsChange, lastControlMappingChange } = this.cardState.system
+    if (lastSettingsChange == null && lastControlMappingChange == null) return nothing
 
     return html`
       <ha-expansion-panel class="details" header="Diagnostics" outlined>
         <ha-list-base aria-label="Diagnostics">
-          ${this.#entityRow(settings, "Last settings change", icons.mdiCog, formatTimestamp)}
-          ${this.#entityRow(
-            controls,
+          ${this.#textRow(lastSettingsChange?.toLocaleString() ?? null, "Last settings change", icons.mdiCog)}
+          ${this.#textRow(
+            lastControlMappingChange?.toLocaleString() ?? null,
             "Last control mapping change",
-            icons.mdiControllerClassic,
-            formatTimestamp
+            icons.mdiControllerClassic
           )}
         </ha-list-base>
       </ha-expansion-panel>
@@ -177,20 +224,7 @@ export class MoreInfoComponent extends LitElement {
     const { system, platform, game } = this.cardState
     return html`
       <div class="card-content">
-        <ha-control-button-group class="actions">
-          <ha-control-button class="quit" @click=${() => this.#onButtonPress("quit")}>
-            <ha-svg-icon .path=${icons.mdiClose}></ha-svg-icon>
-            <div>Quit Game</div>
-          </ha-control-button>
-          <ha-control-button class="shutdown" @click=${() => this.#onButtonPress("shutdown")}>
-            <ha-svg-icon .path=${icons.mdiPower}></ha-svg-icon>
-            <div>Shutdown</div>
-          </ha-control-button>
-          <ha-control-button class="reboot" @click=${() => this.#onButtonPress("reboot")}>
-            <ha-svg-icon .path=${icons.mdiRestart}></ha-svg-icon>
-            <div>Restart</div>
-          </ha-control-button>
-        </ha-control-button-group>
+        ${this.#renderButtons()}
 
         <ha-card class="details">
           <ha-list-base aria-label="Device info">

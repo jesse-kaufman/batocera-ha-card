@@ -10,40 +10,46 @@ Lovelace resource itself — don't add it a second time by hand.
 
 ## Configuration
 
+With Batocera2MQTT, only the main sensor is needed. Images, system stats, and the quit/shutdown/reboot buttons
+are found on the same device:
+
+```yaml
+type: custom:batocera-card
+entity: sensor.batocera
+```
+
+Everything else is optional. `entities:` and `buttons:` override what the card would otherwise use, so the
+card also works with other integrations, or with Batocera2MQTT entities that have been renamed:
+
 ```yaml
 type: custom:batocera-card
 name: Batocera
+entity: sensor.batocera
 entities:
-  state: sensor.batocera_state
-  game: sensor.batocera_current_game
-  system: sensor.batocera_current_system
-  current_game_cover: image.batocera_current_game_cover
-  current_platform_logo: image.batocera_selected_platform_logo
-  selected_game_cover: image.batocera_selected_game_cover # optional; shown when idle with a game selected
-  screensaver_image: image.batocera_screensaver_game_cover # optional; or image.batocera_screensaver_platform_logo
-  controllers: sensor.batocera_controllers
-  achievements: sensor.batocera_achievements
-  game_start: sensor.batocera_last_game_start
-  game_end: sensor.batocera_last_game_end
-actions:
-  - name: Stop game
-    icon: close
-    confirm: false
-    service: button.press
-    data: { entity_id: button.batocera_stop_game }
-  - name: Reboot
-    icon: restart
-    service: button.press
-    data: { entity_id: button.batocera_reboot }
-  - name: Shut down
-    icon: power
-    danger: true
-    service: button.press
-    data: { entity_id: button.batocera_shutdown }
+  # Basics: read from the entity's state instead of the main sensor's attributes
+  current_game: sensor.my_current_game
+  selected_game: sensor.my_selected_game
+  platform: sensor.my_platform
+  controller_count: sensor.my_controller_count # lights P1-Pn when controller details aren't available
+  # Images
+  current_game_cover: image.my_current_game_cover
+  current_platform_logo: image.my_platform_logo
+  selected_game_cover: image.my_selected_game_cover # shown when idle with a game selected
+  screensaver_image: image.my_screensaver_image
+  # System stats (more info dialog)
+  cpu_load: sensor.my_cpu_load
+  memory_used: sensor.my_memory_used
+  data_free_space: sensor.my_data_free_space
+  temperature: sensor.my_temperature
+buttons: # button.* entities are pressed; script.* entities are run
+  quit: button.my_quit_game
+  shutdown: script.my_shutdown
+  reboot: button.my_reboot
 ```
 
-Only `entities.state` is required. Icons: `close`, `restart`, `power`, `gamepad`, `trophy`. Actions confirm by
-default (tap arms, second tap fires, 3s timeout); `confirm: false` opts out.
+Batocera2MQTT entities are matched by entity ID suffix (`*_cpu_load`, `*_quit`, …), so automatic lookup only
+works while they keep the IDs Batocera2MQTT gives them. Buttons that can't be found are hidden. Host details,
+settings changes, and the footer's version and uptime come from the main sensor's attributes.
 
 ## Development
 

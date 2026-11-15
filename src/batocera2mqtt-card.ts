@@ -8,16 +8,19 @@ import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
 import { CardState } from "./models/CardState"
 import { runAction, validateConfig } from "./utils/cardUtils"
+import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
 import type {
   BatoceraCardConfig,
   SystemStateEntity,
-  SensorConfigKey,
+  EntityConfigKey,
   HomeAssistant,
   CustomCard,
   ButtonConfigKey,
   BatoceraButtonAction,
+  ImageEntities,
+  ResolvedEntityIds,
   StatsEntities,
 } from "./types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
@@ -61,6 +64,10 @@ export class BatoceraCard extends LitElement {
   #hass?: HomeAssistant
   /** List entities being watched for state changes. */
   #watched: string[] = []
+  /** Entity IDs resolved from config overrides and the main sensor's device. */
+  #resolved: ResolvedEntityIds | undefined
+  /** Entity registry `#resolved` was resolved from; resolved again when it changes. */
+  #resolvedFrom: HomeAssistant["entities"] | undefined
   /** Holds interval timer ID for connected callback. */
   #callbackTimer?: ReturnType<typeof setInterval>
 
@@ -77,9 +84,8 @@ export class BatoceraCard extends LitElement {
   public setConfig(config: BatoceraCardConfig): void {
     validateConfig(config)
     this._config = { name: "Batocera", ...config }
-    this.#watched = Object.values(this._config.entities ?? []).filter(
-      (id): id is string => typeof id === "string" && id.length > 0
-    )
+    this.#resolved = undefined
+    if (this.#hass) this.#resolve(this.#hass)
   }
 
   /**
@@ -91,7 +97,13 @@ export class BatoceraCard extends LitElement {
     if (hass == null) throw new Error("hass object is undefined")
     const prev = this.#hass
     this.#hass = hass
-    if (!prev || this.#watched.some((id) => prev.states[id] !== hass.states[id])) {
+    const previousResolved = this.#resolved
+    this.#resolve(hass)
+    if (
+      !prev ||
+      this.#resolved !== previousResolved ||
+      this.#watched.some((id) => prev.states[id] !== hass.states[id])
+    ) {
       this.requestUpdate()
     }
   }
@@ -132,23 +144,41 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Resolves entity IDs when first needed and whenever the entity registry changes, and updates the list of
+   * watched entities.
+   *
+   * @param hass Home Assistant instance.
+   */
+  #resolve(hass: HomeAssistant): void {
+    if (!this._config || (this.#resolved && this.#resolvedFrom === hass.entities)) return
+    this.#resolved = resolveEntityIds(hass, this._config)
+    this.#resolvedFrom = hass.entities
+    this.#watched = [this._config.entity, ...listEntityIds(this.#resolved)]
+  }
+
+  /**
    * Gets HomeAssistant entity object based on configuration key.
    *
    * @param key Configuration key to look up.
-   * @returns Entity object or undefined if not found.
+   * @returns Entity object or null if not configured or found.
    */
-  #getEntityByKey(key: SensorConfigKey): HassEntityBase | null {
-    const id = this._config?.entities?.[key]
+  #getEntityByKey(key: EntityConfigKey): HassEntityBase | null {
+    const id = this.#resolved?.entities[key]
     return id == null ? null : (this.#hass?.states[id] ?? null)
   }
 
   /**
-   * Gets system state sensor.
+   * Gets image entities for the card picture.
    *
-   * @returns System state sensor object.
+   * @returns Image entities by config key.
    */
-  #getSystemStateSensor(): SystemStateEntity | null {
-    return this.#getEntityByKey("state") as SystemStateEntity
+  #getImageEntities(): ImageEntities {
+    return {
+      current_game_cover: this.#getEntityByKey("current_game_cover"),
+      current_platform_logo: this.#getEntityByKey("current_platform_logo"),
+      selected_game_cover: this.#getEntityByKey("selected_game_cover"),
+      screensaver_image: this.#getEntityByKey("screensaver_image"),
+    }
   }
 
   /**
@@ -162,9 +192,6 @@ export class BatoceraCard extends LitElement {
       memory_used: this.#getEntityByKey("memory_used"),
       data_free_space: this.#getEntityByKey("data_free_space"),
       temperature: this.#getEntityByKey("temperature"),
-      host: this.#getEntityByKey("host"),
-      settings_changed: this.#getEntityByKey("settings_changed"),
-      controls_changed: this.#getEntityByKey("controls_changed"),
     }
   }
 
@@ -188,7 +215,7 @@ export class BatoceraCard extends LitElement {
    * @param buttonKey Configuration key of button pressed.
    */
   #runAction(buttonKey: ButtonConfigKey): void {
-    runAction(this.#hass, this._config?.buttons?.[buttonKey])
+    runAction(this.#hass, this.#resolved?.buttons[buttonKey])
   }
 
   /**
@@ -198,19 +225,21 @@ export class BatoceraCard extends LitElement {
    */
   // oxlint-disable-next-line complexity max-lines-per-function
   protected override render(): TemplateResult | typeof nothing {
-    if (!this.#hass || !this._config) return nothing
+    if (!this.#hass || !this._config || !this.#resolved) return nothing
+
+    const main = this.#hass.states[this._config.entity] as SystemStateEntity | undefined
+    if (main == null) {
+      return html`
+        <ha-card class="card"><div class="warning">Entity not found: ${this._config.entity}</div></ha-card>
+      `
+    }
 
     const cardState = new CardState(
-      this.#getSystemStateSensor() ?? ({} as SystemStateEntity),
+      applyOverrides(main, this.#resolved, this.#hass),
       this._config.name,
-      {
-        current_game_cover: this.#getEntityByKey("current_game_cover"),
-        current_platform_logo: this.#getEntityByKey("current_platform_logo"),
-        selected_game_cover: this.#getEntityByKey("selected_game_cover"),
-        screensaver_image: this.#getEntityByKey("screensaver_image"),
-      }
+      this.#getImageEntities()
     )
-    const { stateText, title, subtitle, pictureUrl, system, platform } = cardState
+    const { stateText, title, subtitle, pictureUrl, footerText, system, platform } = cardState
 
     return html`
       <ha-card class="card">
@@ -267,7 +296,7 @@ export class BatoceraCard extends LitElement {
               <div class="slot"></div>
               <div class="slot"></div>
             </div>
-            <div class="system-info">BATOCERA 41 · 12d UP</div>
+            <div class="system-info">${footerText}</div>
             <div class="power-indicator"></div>
           </div>
         </div>
@@ -283,6 +312,7 @@ export class BatoceraCard extends LitElement {
           .cardState=${cardState}
           .hass=${this.#hass}
           .stats=${this.#getStatsEntities()}
+          .buttons=${this.#resolved.buttons}
           @button-press=${(event: CustomEvent<BatoceraButtonAction>) => this.#runAction(event.detail)}
         ></b2m-more-info>
       </ha-dialog>

@@ -25,6 +25,24 @@ export const formatDuration = (ms: number): string => {
 }
 
 /**
+ * Formats uptime since a boot time in its largest unit: days, hours, or minutes.
+ *
+ * @param bootTime When the host booted.
+ * @returns Formatted uptime (e.g. "12d"), or null if `bootTime` is invalid or in the future.
+ */
+export const formatUptime = (bootTime: Date | null): string | null => {
+  const ms = bootTime == null ? Number.NaN : Date.now() - bootTime.getTime()
+  if (!Number.isFinite(ms) || ms < 0) return null
+  // oxlint-disable-next-line no-magic-numbers
+  const mins = Math.floor(ms / 60_000)
+  // oxlint-disable-next-line no-magic-numbers
+  if (mins >= 1440) return `${Math.floor(mins / 1440)}d`
+  // oxlint-disable-next-line no-magic-numbers
+  if (mins >= 60) return `${Math.floor(mins / 60)}h`
+  return `${mins}m`
+}
+
+/**
  * Gets elapsed time since `start` as a formatted string.
  *
  * @param start Start time as string.

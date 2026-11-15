@@ -19,6 +19,8 @@ export class CardState {
   public subtitle: string
   /** URL to picture to display in card. */
   public pictureUrl: string | null
+  /** Text for card footer (e.g. "BATOCERA 41 · 12d UP"). */
+  public footerText: string
 
   /** Game state information. */
   public game: GameState
@@ -33,8 +35,6 @@ export class CardState {
     images: ImageEntities
   ) {
     if (!systemStateEntity) throw new Error("State sensor object is undefined")
-    if (!images.current_game_cover) throw new Error("Current game image entity object is undefined")
-    if (!images.current_platform_logo) throw new Error("Platform logo entity object is undefined")
 
     const { state, attributes } = systemStateEntity
 
@@ -45,6 +45,18 @@ export class CardState {
     this.title = this.#getCardTitle(configName)
     this.subtitle = this.#getCardSubtitle()
     this.pictureUrl = CardState.#getPictureUrl(this.#getPictureEntity(images))
+    this.footerText = this.#getFooterText()
+  }
+
+  /**
+   * Gets card footer text: Batocera version and uptime, leaving out parts that are unknown.
+   *
+   * @returns Footer text.
+   */
+  #getFooterText(): string {
+    const { version, uptime } = this.system
+    const name = version == null ? "BATOCERA" : `BATOCERA ${version}`
+    return uptime == null ? name : `${name} · ${uptime} UP`
   }
 
   /**
