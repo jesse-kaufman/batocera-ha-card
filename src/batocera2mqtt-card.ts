@@ -185,7 +185,7 @@ export class BatoceraCard extends LitElement {
     const cardState = new CardState(
       this.#getSystemStateSensor() ?? ({} as SystemStateEntity),
       this._config.name,
-      this.#getEntityByKey("image"),
+      this.#getEntityByKey("current_game_cover"),
       this.#getEntityByKey("system_logo")
     )
     const { stateText, title, subtitle, pictureUrl, system } = cardState
