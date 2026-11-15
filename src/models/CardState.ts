@@ -21,6 +21,8 @@ export class CardState {
   public pictureUrl: string | null
   /** Text for card footer (e.g. "BATOCERA 41 · 12d UP"). */
   public footerText: string
+  /** Whether the picture comes from a game cover entity (cover art or the default image), not a platform logo. */
+  public isGameCover: boolean
   /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
   public showCollectionTitle: boolean
 
@@ -46,7 +48,12 @@ export class CardState {
     this.stateText = this.#getCardState()
     this.title = this.#getCardTitle(configName)
     this.subtitle = this.#getCardSubtitle()
-    this.pictureUrl = CardState.#getPictureUrl(this.#getPictureEntity(images))
+    const picture = this.#getPictureEntity(images)
+    this.pictureUrl = CardState.#getPictureUrl(picture)
+    // Includes the default image, which game cover entities hold when there's no cover or the box is off.
+    this.isGameCover =
+      picture != null &&
+      [images.current_game_cover, images.selected_game_cover, images.screensaver_image].includes(picture)
     this.footerText = this.#getFooterText()
     this.showCollectionTitle =
       this.system.state === "Idle" &&

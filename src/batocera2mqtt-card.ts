@@ -273,8 +273,17 @@ export class BatoceraCard extends LitElement {
       this._config.name,
       this.#getImageEntities()
     )
-    const { stateText, title, subtitle, pictureUrl, footerText, showCollectionTitle, system, platform } =
-      cardState
+    const {
+      stateText,
+      title,
+      subtitle,
+      pictureUrl,
+      footerText,
+      isGameCover,
+      showCollectionTitle,
+      system,
+      platform,
+    } = cardState
 
     return html`
       <ha-card class="card">
@@ -291,7 +300,7 @@ export class BatoceraCard extends LitElement {
               ${
                 pictureUrl
                   ? html`
-                      <div class="cover-wrap">
+                      <div class="cover-wrap ${isGameCover ? "game-cover" : ""}">
                         <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
                         <img class="cover" src=${pictureUrl} alt="" />
                       </div>

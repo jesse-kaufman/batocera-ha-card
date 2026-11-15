@@ -88,6 +88,11 @@
   grid-template: 100% / 100%;
   place-items: center;
 }
+/* game covers (and the default image in their place) sit a little lower; platform logos stay centered */
+.cover-wrap.game-cover {
+  /* translate, not margin: the box is pinned top and bottom, so a margin would shrink it instead of moving it */
+  translate: 0 6px;
+}
 /* the blurred glow and the cover share one grid cell, so the glow is the cover's size */
 .blur,
 .cover {
