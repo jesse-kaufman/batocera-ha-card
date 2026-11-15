@@ -102,6 +102,9 @@
 }
 
 /* 5 · collection title: synthwave chrome lettering over a dimmed cover */
+.collection .blur {
+  opacity: 0.2;
+}
 .collection .cover {
   height: 90%;
   opacity: 0.3;
