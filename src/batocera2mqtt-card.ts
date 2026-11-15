@@ -7,7 +7,7 @@ import { customElement, state } from "lit/decorators.js"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
 import { CardState } from "./models/CardState"
-import { runAction, validateConfig } from "./utils/cardUtils"
+import { runAction, notify, validateConfig } from "./utils/cardUtils"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
@@ -210,12 +210,16 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Runs action for given pressed button.
+   * Runs action for given pressed button, showing a toast if it fails.
    *
    * @param buttonKey Configuration key of button pressed.
    */
   #runAction(buttonKey: ButtonConfigKey): void {
-    runAction(this.#hass, this.#resolved?.buttons[buttonKey])
+    if (!this.#hass) return
+    runAction(this.#hass, this.#resolved?.buttons[buttonKey]).catch((err: unknown) => {
+      const reason = err instanceof Error ? err.message : String(err)
+      notify(this, `Couldn't ${buttonKey}: ${reason}`)
+    })
   }
 
   /**
