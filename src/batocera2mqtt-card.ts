@@ -310,7 +310,7 @@ export class BatoceraCard extends LitElement {
               ${
                 showCollectionTitle
                   ? html`
-                      <div class="collection-title"><span>${title}</span></div>
+                      <div class="collection-title">${title}</div>
                     `
                   : nothing
               }

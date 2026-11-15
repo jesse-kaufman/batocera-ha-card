@@ -106,7 +106,7 @@
   border-radius: var(--ha-border-radius-sm, 4px);
 }
 
-/* 5 · collection title: synthwave chrome lettering over a dimmed cover */
+/* 5 · collection title, styled like the state text, over a dimmed cover */
 .collection .cover-wrap {
   translate: 0 -10px;
 }
@@ -132,28 +132,11 @@
   text-wrap: balance;
   font-family: var(--ha-font-family-code, monospace);
   font-size: clamp(1rem, 9cqi, 2.6rem);
-  font-weight: 800;
   line-height: 1.05;
-  letter-spacing: 0.06em;
   text-transform: uppercase;
-  /* hard offset shadow, then a neon glow in the base color */
-  filter: drop-shadow(0.06em 0.06em 0 #05040a)
-    drop-shadow(0 0 0.35em color-mix(in oklch, var(--base) 80%, transparent));
-}
-/* chrome: bright sky above a hard horizon line, warm below; on the span so it spans the letters,
-   and cloned per line so a wrapped title gets the full effect on each line */
-.collection-title span {
-  background: linear-gradient(
-    #ffffff 0%,
-    #d9f4ff 38%,
-    color-mix(in oklch, var(--base) 55%, white) 48%,
-    #2a0d4a 50%,
-    #ff7ad9 62%,
-    #ffd36e 100%
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  /* same look as the state text ("INSERT COIN"): amber, bold, wide spacing, soft glow */
+  font-weight: var(--ha-font-weight-bold);
+  letter-spacing: 0.05em;
+  color: var(--yellow-text);
+  text-shadow: 0 0 1.25em var(--yellow-text);
 }
