@@ -94,7 +94,7 @@ export class BatoceraCard extends LitElement {
    * @param hass Home Assistant instance.
    */
   public set hass(hass: HomeAssistant | undefined) {
-    if (hass == null) throw new Error("hass object is undefined")
+    if (hass == null) return
     const prev = this.#hass
     this.#hass = hass
     const previousResolved = this.#resolved
