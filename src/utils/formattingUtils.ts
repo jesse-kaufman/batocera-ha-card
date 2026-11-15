@@ -16,7 +16,7 @@ export const toUpperFirst = (string: string): string => `${string.charAt(0).toUp
  */
 export const formatDuration = (ms: number): string => {
   // oxlint-disable-next-line no-magic-numbers
-  const mins = Math.floor((ms * 1000) / 60)
+  const mins = Math.floor(ms / 60_000)
   if (mins < 1) return "just now"
   // oxlint-disable-next-line no-magic-numbers
   if (mins < 60) return `${mins}m`
