@@ -14,9 +14,6 @@
     "watch:ha": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera2mqtt-card.js --watch=forever",
     "dev:file": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --watch=forever"
   },
-  "dependencies": {
-    "tsx": "^4.23.15"
-  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@mdi/js": "^7.4.47",
@@ -34,6 +31,7 @@
     "oxlint": "^1.73.0",
     "oxlint-tsgolint": "^7.0.2001",
     "tsgolint": "^0.0.1",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.64.0"
   }
