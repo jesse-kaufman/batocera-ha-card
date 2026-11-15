@@ -104,8 +104,9 @@ export class CardState {
   /**
    * Returns the image entity to display based on system state: the current game cover while playing, the
    * selected game cover (or the platform logo when no game is selected or it isn't configured) while idle,
-   * the configured screensaver image during the screensaver, and no image otherwise. An entity that has no
-   * image yet is skipped, falling back to the platform logo where there is one.
+   * the configured screensaver image during the screensaver, the default image when off (Batocera2MQTT
+   * resets every image to it on shutdown), and no image otherwise. An entity that has no image yet is
+   * skipped, falling back to the platform logo where there is one.
    *
    * @param images Image entities from the card config.
    * @returns Image entity, or null for no image.
@@ -114,6 +115,9 @@ export class CardState {
     if (this.system.state === "Playing") return CardState.#firstWithImage(images.current_game_cover)
     if (this.system.state === "Screensaver") {
       return CardState.#firstWithImage(images.screensaver_image, images.current_platform_logo)
+    }
+    if (this.system.state === "Off") {
+      return CardState.#firstWithImage(images.current_game_cover, images.current_platform_logo)
     }
     if (this.system.state !== "Idle") return null
 
