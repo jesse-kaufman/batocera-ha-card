@@ -49,8 +49,11 @@ ha-card.card {
   display: flex;
   /* lets text inside scale with the screen's width (cqi units) */
   container-type: inline-size;
-  /* state text size, scaled with the screen; resolved where used, against this container */
-  --state-font-size: clamp(0.7rem, 4.5cqi, 1.1rem);
+  /* pixel font for on-screen text; registered on the page by fonts.ts */
+  --screen-font: "Press Start 2P", var(--ha-font-family-code, monospace);
+  /* state text size, scaled with the screen; resolved where used, against this container. Press Start 2P's
+     glyphs fill the whole em, so it's set smaller than a regular font would be */
+  --state-font-size: clamp(0.5rem, 3.2cqi, 0.8rem);
 
   .off & {
     filter: grayscale(1);
@@ -97,8 +100,9 @@ ha-card.card {
   top: var(--ha-space-2);
   left: var(--ha-space-3);
   font-size: var(--state-font-size);
-  font-family: "JetBrains Mono", var(--ha-font-family-code);
-  font-weight: var(--ha-font-weight-bold);
+  font-family: var(--screen-font);
+  /* the pixel font has a single weight; bold would be faked and blur the pixels */
+  font-weight: normal;
   letter-spacing: 0.2em;
   color: var(--yellow-text);
   text-shadow: 0 0 1.25em var(--yellow-text);

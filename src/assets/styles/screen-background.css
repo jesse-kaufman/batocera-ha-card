@@ -80,7 +80,8 @@
 
 /* 4 · cover, centred between bands that keep it clear of the state text at the top */
 .cover-wrap {
-  /* same size as the state text, so 1lh below matches its line height */
+  /* same font and size as the state text, so 1lh below matches its line height */
+  font-family: var(--screen-font);
   font-size: var(--state-font-size);
   --text-band: calc(var(--ha-space-2) * 2 + 1lh);
   inset: var(--text-band) 0;
@@ -130,12 +131,13 @@
   padding-block-end: 13.5%;
   text-align: center;
   text-wrap: balance;
-  font-family: var(--ha-font-family-code, monospace);
-  font-size: clamp(1rem, 9cqi, 2.6rem);
+  font-family: var(--screen-font);
+  /* smaller than a regular font would be: Press Start 2P's glyphs are a full em wide */
+  font-size: clamp(0.75rem, 6cqi, 1.75rem);
   line-height: 1.05;
   text-transform: uppercase;
-  /* same look as the state text ("INSERT COIN"): amber, bold, wide spacing, soft glow */
-  font-weight: var(--ha-font-weight-bold);
+  /* same look as the state text ("INSERT COIN"): amber, pixel font, soft glow */
+  font-weight: normal;
   letter-spacing: 0.05em;
   color: var(--yellow-text);
   text-shadow: 0 0 1.25em var(--yellow-text);

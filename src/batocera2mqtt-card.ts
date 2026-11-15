@@ -8,6 +8,7 @@ import { unsafeHTML } from "lit/directives/unsafe-html.js"
 import gridSvg from "./assets/images/grid.svg"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
+import { registerFonts } from "./fonts"
 import { CardState } from "./models/CardState"
 import { runAction, notify, validateConfig } from "./utils/cardUtils"
 import { getConfigForm, getStubConfig } from "./utils/configForm"
@@ -55,6 +56,7 @@ globalThis.customCards ??= [] as CustomCard[]
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
 
 customElements.define("b2m-more-info", MoreInfoComponent)
+registerFonts()
 
 /** Grid SVG, parsed once and reused for the screen's ceiling and floor. */
 const grid = unsafeHTML(gridSvg)
