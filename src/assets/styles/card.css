@@ -110,7 +110,7 @@ ha-card.card {
 
   /* burned in from showing it all day: a faint, slightly soft imprint without the glow */
   .off & {
-    opacity: 0.14;
+    opacity: 0.17;
     animation: none;
     text-shadow: none;
     filter: blur(0.4px);
