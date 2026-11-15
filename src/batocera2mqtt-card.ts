@@ -66,7 +66,7 @@ export class BatoceraCard extends LitElement {
   /** Home Assistant card size. */
   readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
-  public static readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}`)
+  public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}`)
 
   /**
    * Initializes `this._config` and `this._watched`.
@@ -116,7 +116,7 @@ export class BatoceraCard extends LitElement {
   /**
    * Initializes connected callback and sets up callback interval timer.
    */
-  public connectedCallback(): void {
+  public override connectedCallback(): void {
     super.connectedCallback()
     // oxlint-disable-next-line no-magic-numbers
     this.#callbackTimer = globalThis.setInterval(() => this.requestUpdate(), 30_000)
@@ -125,7 +125,7 @@ export class BatoceraCard extends LitElement {
   /**
    * Clears connected callback and callback interval timer.
    */
-  public disconnectedCallback(): void {
+  public override disconnectedCallback(): void {
     super.disconnectedCallback()
     globalThis.clearInterval(this.#callbackTimer)
   }
@@ -179,7 +179,7 @@ export class BatoceraCard extends LitElement {
    * @returns Template for card.
    */
   // oxlint-disable-next-line complexity max-lines-per-function
-  protected render(): TemplateResult | typeof nothing {
+  protected override render(): TemplateResult | typeof nothing {
     if (!this.#hass || !this._config) return nothing
 
     const cardState = new CardState(

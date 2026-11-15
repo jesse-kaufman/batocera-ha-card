@@ -18,7 +18,7 @@ export class MoreInfoComponent extends LitElement {
    *
    * @returns Render root node.
    */
-  public createRenderRoot(): typeof this {
+  public override createRenderRoot(): typeof this {
     return this
   }
 
@@ -43,7 +43,7 @@ export class MoreInfoComponent extends LitElement {
    * @returns Component template.
    */
   // oxlint-disable-next-line class-methods-use-this max-lines-per-function
-  public render(): TemplateResult {
+  public override render(): TemplateResult {
     const { system, platform, game } = this.cardState
     return html`
       <div class="card-content">
