@@ -62,15 +62,28 @@ ha-card.card {
     z-index: 10;
   }
 
-  .off & .art,
-  .sleeping & .art {
+  .off & .overlay,
+  .sleeping & .overlay {
+    background: black;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    opacity: 0.6;
+    z-index: 2;
+  }
+
+  .off & .overlay {
+    opacity: 0.7;
+  }
+
+  .off & .cover,
+  .sleeping & .cover {
     filter: grayscale(0.7);
-    opacity: 0.45;
   }
   .off & .blur,
   .sleeping & .blur {
-    filter: grayscale(0.7) blur(24px);
-    opacity: 0.3;
+    filter: grayscale(0.7) blur(18px);
   }
 }
 
@@ -86,10 +99,10 @@ ha-card.card {
   letter-spacing: 0.2em;
   color: var(--yellow-text);
   text-shadow: 0 0 1.25em var(--yellow-text);
-  z-index: 1;
+  z-index: 3;
 
   .off & {
-    opacity: 0.15;
+    opacity: 0.2;
     animation: none;
   }
 
@@ -164,24 +177,10 @@ ha-card.card {
   }
 }
 
-.art,
 .blur {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #0f114570;
-}
-.blur {
-  object-fit: contain;
-  filter: blur(24px) saturate(1.4);
+  filter: blur(18px) saturate(1.4);
   transform: scale(1.15);
-  opacity: 0.65;
-}
-.art {
-  background-position: center center;
-  background-size: auto 100%;
-  background-repeat: no-repeat;
+  opacity: 0.3;
 }
 
 .footer {

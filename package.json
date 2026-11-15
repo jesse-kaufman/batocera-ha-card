@@ -9,10 +9,10 @@
     "bump": "node ./scripts/bump.ts",
     "lint": "npm run type && oxlint . && oxfmt --check .",
     "lint:fix": "npm run lint && oxlint . --fix && oxfmt .",
-    "build": "npm run check && esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera2mqtt-card.js",
-    "dev": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --servedir=dev",
-    "watch:ha": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera2mqtt-card.js --watch=forever",
-    "dev:file": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --watch=forever"
+    "build": "npm run check && esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --loader:.svg=text --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera2mqtt-card.js",
+    "dev": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --loader:.svg=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --servedir=dev",
+    "watch:ha": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --loader:.svg=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera2mqtt-card.js --watch=forever",
+    "dev:file": "esbuild src/batocera2mqtt-card.ts --bundle --loader:.css=text --loader:.svg=text --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=dev/bundle.js --watch=forever"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

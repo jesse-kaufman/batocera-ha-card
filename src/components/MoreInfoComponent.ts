@@ -102,6 +102,7 @@ export class MoreInfoComponent extends LitElement {
    * @param format Formats the entity for the supporting text; defaults to its formatted state.
    * @returns Row template, or nothing.
    */
+  // oxlint-disable-next-line class-methods-use-this
   #entityRow<T extends HassEntityBase>(
     entity: T | null | undefined,
     headline: string,
@@ -135,13 +136,11 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders action buttons that have an entity, or nothing when none do or the system is off, asleep or
-   * rebooting.
+   * Renders action buttons that have an entity, or nothing when none do.
    *
    * @returns Action buttons template, or nothing.
    */
   #renderButtons(): TemplateResult | typeof nothing {
-    if (this.cardState.system.isPowerState) return nothing
     const available = BUTTONS.filter(({ action }) => this.buttons?.[action] != null)
     if (available.length === 0) return nothing
 

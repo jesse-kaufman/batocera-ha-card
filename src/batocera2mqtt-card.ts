@@ -4,6 +4,8 @@
 
 import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
+import { unsafeHTML } from "lit/directives/unsafe-html.js"
+import gridSvg from "./assets/images/grid.svg"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE } from "./config"
 import { CardState } from "./models/CardState"
@@ -12,6 +14,7 @@ import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
+import screenBg from "./assets/styles/screen-background.css"
 import type {
   BatoceraCardConfig,
   SystemStateEntity,
@@ -53,6 +56,9 @@ console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff",
 
 customElements.define("b2m-more-info", MoreInfoComponent)
 
+/** Grid SVG, parsed once and reused for the screen's ceiling and floor. */
+const grid = unsafeHTML(gridSvg)
+
 /**
  * Batocera2MQTT card class.
  */
@@ -77,7 +83,7 @@ export class BatoceraCard extends LitElement {
   /** Home Assistant card size. */
   readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
-  public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}`)
+  public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}\n${screenBg}`)
 
   /**
    * Gets the visual editor definition.
@@ -277,15 +283,22 @@ export class BatoceraCard extends LitElement {
         >
           <div class="bezel">
             <div class="screen">
-              <div class="state">${stateText}</div>
+              <div class="bg"></div>
+              <div class="ceil grid">${grid}</div>
+              <div class="floor grid">${grid}</div>
+              <div class="horizon"></div>
               ${
                 pictureUrl
                   ? html`
-                      <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                      <div class="art" style="background-image: url('${pictureUrl}')" alt="" />
+                      <div class="cover-wrap">
+                        <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
+                        <img class="cover" src=${pictureUrl} alt="" />
+                      </div>
                     `
                   : nothing
               }
+              <div class="state">${stateText}</div>
+              <div class="overlay"></div>
               <div class="grill"></div>
             </div>
           </div>
