@@ -243,8 +243,3 @@ ha-card.card {
     opacity: 0.15;
   }
 }
-
-.warning {
-  padding: var(--ha-space-4, 16px);
-  color: var(--warning-color);
-}
