@@ -61,6 +61,16 @@ export class SystemState {
   }
 
   /**
+   * Whether the system is off, asleep or rebooting, when no game or platform details apply and it can't
+   * take actions.
+   *
+   * @returns True when the system is in a power state.
+   */
+  public get isPowerState(): boolean {
+    return this.state === "Off" || this.state === "Sleeping" || this.state === "Rebooting"
+  }
+
+  /**
    * Gets uptime, or null when the system is off or the boot time is unknown.
    *
    * @returns Formatted uptime (e.g. "12d"), or null.

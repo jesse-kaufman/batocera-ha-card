@@ -75,24 +75,13 @@ export class CardState {
   }
 
   /**
-   * Whether the system is off, asleep or rebooting, when no game or platform details apply.
-   *
-   * @returns True when the system is in a power state.
-   */
-  #isPowerState(): boolean {
-    return (
-      this.system.state === "Off" || this.system.state === "Sleeping" || this.system.state === "Rebooting"
-    )
-  }
-
-  /**
    * Gets primary title to display on card.
    *
    * @param configName Name from card config in YAML.
    * @returns Primary title for card.
    */
   #getCardTitle(configName = "Batocera"): string {
-    if (this.#isPowerState()) return configName
+    if (this.system.isPowerState) return configName
     if (this.system.state === "Playing" && this.game.current) return this.game.current
     if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
     return this.platform.name ?? configName
@@ -104,7 +93,7 @@ export class CardState {
    * @returns Secondary title for card.
    */
   #getCardSubtitle(): string {
-    if (this.#isPowerState()) return this.system.state
+    if (this.system.isPowerState) return this.system.state
     if (this.system.state === "Playing") return this.platform.name ?? "Unknown platform"
     if (this.system.state === "Screensaver" && this.game.screensaver) {
       return this.platform.screensaverName ?? "Unknown platform"
