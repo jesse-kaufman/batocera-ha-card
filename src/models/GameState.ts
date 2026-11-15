@@ -23,6 +23,8 @@ export class GameState {
   public lastAchievementAt: Date | null
   /** Last achievement data. */
   public lastAchievement: string | null
+  /** Name of game shown by the screensaver. */
+  public screensaver: string | null
 
   /** No game selected text. */
   public static NoGameSelected = "No game selected"
@@ -37,6 +39,7 @@ export class GameState {
     this.lastSession = this.#formatLastSession()
     this.elapsedTime = this.#getFormattedElapsedTime(state)
     this.lastAchievement = attributes.last_achievement ?? null
+    this.screensaver = attributes.screensaver_game ?? null
     this.lastAchievementAt =
       attributes.last_achievement_at == null ? null : new Date(attributes.last_achievement_at)
   }

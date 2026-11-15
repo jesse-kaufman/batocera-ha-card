@@ -40,6 +40,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   last_settings_change?: string
   last_control_mapping_change?: string
   screensaver: boolean
+  screensaver_game?: string
+  screensaver_system?: string
 }
 
 export interface SystemStateEntity extends HassEntityBase {
@@ -88,4 +90,4 @@ export interface BatoceraCardConfig {
   buttons?: BatoceraButtonEntityMap
 }
 
-export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Off"
+export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Sleeping" | "Off"

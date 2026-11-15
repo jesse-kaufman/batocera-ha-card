@@ -57,11 +57,13 @@ ha-card.card {
     z-index: 10;
   }
 
-  .card.off & .art {
+  .off & .art,
+  .sleeping & .art {
     filter: grayscale(0.7);
     opacity: 0.45;
   }
-  .card.off & .blur {
+  .off & .blur,
+  .sleeping & .blur {
     filter: grayscale(0.7) blur(24px);
     opacity: 0.3;
   }
@@ -81,7 +83,8 @@ ha-card.card {
   text-shadow: 0 0 1.25em var(--yellow-text);
   z-index: 1;
 
-  .card.off & {
+  .off &,
+  .sleeping & {
     opacity: 0.15;
     animation: none;
   }

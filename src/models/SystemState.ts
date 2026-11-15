@@ -17,6 +17,8 @@ export class SystemState {
   public id: string | null
   /** Gaming system name. */
   public name: string | null
+  /** Name of gaming system of the game shown by the screensaver. */
+  public screensaverName: string | null
   /** Indexes of connected controllers. */
   public controllerIndexes: string[]
   /** Mapping of connected controllers. */
@@ -31,6 +33,7 @@ export class SystemState {
     this.stateIcon = this.#getStateIcon()
     this.id = attributes.system_id ?? null
     this.name = attributes.system_name ?? null
+    this.screensaverName = attributes.screensaver_system ?? null
 
     this.controllers = attributes.connected_controllers ?? {}
     this.controllerCount = this.#normalizeControllerCount(attributes.controller_count)

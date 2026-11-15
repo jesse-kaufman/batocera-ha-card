@@ -49,10 +49,24 @@ export class CardState {
    * @returns Card state text.
    */
   #getCardState(): string {
-    if (this.system.state === "Off") return "INSERT COIN"
+    if (this.system.state === "Off") return "GAME OVER"
+    if (this.system.state === "Sleeping") return "SLEEP"
+    if (this.system.state === "Rebooting") return "REBOOTING"
+    if (this.system.state === "Screensaver") return "INSERT COIN"
     if (this.system.state === "Playing") return ""
     if (this.game.selected === GameState.NoGameSelected) return "SELECT SYSTEM"
     return "SELECT GAME"
+  }
+
+  /**
+   * Whether the system is off, asleep or rebooting, when no game or system details apply.
+   *
+   * @returns True when the system is in a power state.
+   */
+  #isPowerState(): boolean {
+    return (
+      this.system.state === "Off" || this.system.state === "Sleeping" || this.system.state === "Rebooting"
+    )
   }
 
   /**
@@ -61,10 +75,11 @@ export class CardState {
    * @param configName Name from card config in YAML.
    * @returns Primary title for card.
    */
-  #getCardTitle(configName: string | undefined): string {
-    return this.system.state === "Playing" && this.game.current
-      ? this.game.current
-      : (this.system.name ?? configName ?? "Batocera")
+  #getCardTitle(configName = "Batocera"): string {
+    if (this.#isPowerState()) return configName
+    if (this.system.state === "Playing" && this.game.current) return this.game.current
+    if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
+    return this.system.name ?? configName
   }
 
   /**
@@ -73,7 +88,11 @@ export class CardState {
    * @returns Secondary title for card.
    */
   #getCardSubtitle(): string {
+    if (this.#isPowerState()) return this.system.state
     if (this.system.state === "Playing") return this.system.name ?? "Unknown system"
+    if (this.system.state === "Screensaver" && this.game.screensaver) {
+      return this.system.screensaverName ?? "Unknown system"
+    }
     return this.system.name == null ? "Collection" : "Game system"
   }
 
