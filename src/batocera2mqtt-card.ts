@@ -59,9 +59,9 @@ customElements.define("b2m-more-info", MoreInfoComponent)
 @customElement("batocera-card")
 export class BatoceraCard extends LitElement {
   /** Home Assistant card configuration. */
-  @state() private _config?: BatoceraCardConfig
+  @state() private accessor _config: BatoceraCardConfig | undefined
   /** Controls visibility of more info dialog. */
-  @state() private _moreInfoOpen?: boolean = false
+  @state() private accessor _moreInfoOpen = false
 
   /** Home Assistant instance. */
   #hass?: HomeAssistant

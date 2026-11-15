@@ -16,7 +16,6 @@
     "noEmit": true,
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
-    "experimentalDecorators": true,
     "useDefineForClassFields": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,

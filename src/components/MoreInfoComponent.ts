@@ -26,13 +26,13 @@ const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] =
  */
 export class MoreInfoComponent extends LitElement {
   /** State sensor object. */
-  @property({ attribute: false }) public cardState!: CardState
+  @property({ attribute: false }) public accessor cardState!: CardState
   /** Home Assistant instance, for formatting entity states. */
-  @property({ attribute: false }) public hass?: HomeAssistant
+  @property({ attribute: false }) public accessor hass: HomeAssistant | undefined
   /** System stats entities; null entries are not shown. */
-  @property({ attribute: false }) public stats?: StatsEntities
+  @property({ attribute: false }) public accessor stats: StatsEntities | undefined
   /** Button entity IDs; buttons without one are not shown. */
-  @property({ attribute: false }) public buttons?: ResolvedEntityIds["buttons"]
+  @property({ attribute: false }) public accessor buttons: ResolvedEntityIds["buttons"] | undefined
 
   /**
    * Creates render root.
