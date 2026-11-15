@@ -21,6 +21,8 @@ export class CardState {
   public pictureUrl: string | null
   /** Text for card footer (e.g. "BATOCERA 41 · 12d UP"). */
   public footerText: string
+  /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
+  public showCollectionTitle: boolean
 
   /** Game state information. */
   public game: GameState
@@ -46,6 +48,10 @@ export class CardState {
     this.subtitle = this.#getCardSubtitle()
     this.pictureUrl = CardState.#getPictureUrl(this.#getPictureEntity(images))
     this.footerText = this.#getFooterText()
+    this.showCollectionTitle =
+      this.system.state === "Idle" &&
+      this.platform.isCollection &&
+      this.game.selected === GameState.NoGameSelected
   }
 
   /**

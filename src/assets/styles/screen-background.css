@@ -100,3 +100,49 @@
   z-index: 1;
   border-radius: var(--ha-border-radius-sm, 4px);
 }
+
+/* 5 · collection title: synthwave chrome lettering over a dimmed cover */
+.collection .cover {
+  height: 90%;
+  opacity: 0.3;
+}
+.collection-title {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  /* sits in the lower part of the screen, its bottom ~18% of the height up; padding percentages are of the
+     width, and the screen is 4:3, so 13.5% of the width ≈ 18% of the height */
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 8%;
+  padding-block-end: 13.5%;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--ha-font-family-code, monospace);
+  font-size: clamp(1rem, 9cqi, 2.6rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* hard offset shadow, then a neon glow in the base color */
+  filter: drop-shadow(0.06em 0.06em 0 #05040a)
+    drop-shadow(0 0 0.35em color-mix(in oklch, var(--base) 80%, transparent));
+}
+/* chrome: bright sky above a hard horizon line, warm below; on the span so it spans the letters,
+   and cloned per line so a wrapped title gets the full effect on each line */
+.collection-title span {
+  background: linear-gradient(
+    #ffffff 0%,
+    #d9f4ff 38%,
+    color-mix(in oklch, var(--base) 55%, white) 48%,
+    #2a0d4a 50%,
+    #ff7ad9 62%,
+    #ffd36e 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

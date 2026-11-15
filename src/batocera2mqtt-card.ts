@@ -273,12 +273,13 @@ export class BatoceraCard extends LitElement {
       this._config.name,
       this.#getImageEntities()
     )
-    const { stateText, title, subtitle, pictureUrl, footerText, system, platform } = cardState
+    const { stateText, title, subtitle, pictureUrl, footerText, showCollectionTitle, system, platform } =
+      cardState
 
     return html`
       <ha-card class="card">
         <div
-          class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()}"
+          class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()} ${showCollectionTitle ? "collection" : ""}"
           @click=${() => this.#openMoreInfo()}
         >
           <div class="bezel">
@@ -294,6 +295,13 @@ export class BatoceraCard extends LitElement {
                         <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
                         <img class="cover" src=${pictureUrl} alt="" />
                       </div>
+                    `
+                  : nothing
+              }
+              ${
+                showCollectionTitle
+                  ? html`
+                      <div class="collection-title"><span>${title}</span></div>
                     `
                   : nothing
               }
