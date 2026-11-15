@@ -30,12 +30,24 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
  *
  * @param hass Home Assistant object.
  * @param entityId Entity ID of button pressed.
- * @throws If the button isn't configured or its domain isn't supported.
+ * @throws If the button isn't configured, its domain isn't supported, or the service call fails.
  */
-export const runAction = (hass: HomeAssistant | undefined, entityId: string | null | undefined): void => {
-  if (entityId == null) throw new Error("Button not configured")
+export const runAction = async (hass: HomeAssistant, entityId: string | null | undefined): Promise<void> => {
+  if (entityId == null) throw new Error("Button isn't configured")
   const [domain = ""] = entityId.split(".")
   const service = BUTTON_SERVICES[domain]
-  if (service == null) throw new Error(`Unsupported button entity: ${entityId}`)
-  void hass?.callService(domain, service, { entity_id: entityId })
+  if (service == null) throw new Error(`Unsupported button entity: ${entityId} (use button.* or script.*)`)
+  await hass.callService(domain, service, { entity_id: entityId })
+}
+
+/**
+ * Shows a toast in Home Assistant's UI.
+ *
+ * @param element Element to fire the event from; must be connected to the page.
+ * @param message Message to show.
+ */
+export const notify = (element: HTMLElement, message: string): void => {
+  element.dispatchEvent(
+    new CustomEvent("hass-notification", { detail: { message }, bubbles: true, composed: true })
+  )
 }
