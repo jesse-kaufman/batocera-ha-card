@@ -99,18 +99,39 @@ export class CardState {
   /**
    * Returns the image entity to display based on system state: the current game cover while playing, the
    * selected game cover (or the system logo when no game is selected or it isn't configured) while idle, the
-   * configured screensaver image during the screensaver, and no image otherwise.
+   * configured screensaver image during the screensaver, and no image otherwise. An entity that has no image
+   * yet is skipped, falling back to the system logo where there is one.
    *
    * @param images Image entities from the card config.
    * @returns Image entity, or null for no image.
    */
   #getPictureEntity(images: ImageEntities): HassEntityBase | null {
-    if (this.system.state === "Playing") return images.current_game_cover
-    if (this.system.state === "Screensaver") return images.screensaver_image
+    if (this.system.state === "Playing") return CardState.#firstWithImage(images.current_game_cover)
+    if (this.system.state === "Screensaver") {
+      return CardState.#firstWithImage(images.screensaver_image, images.current_system_logo)
+    }
     if (this.system.state !== "Idle") return null
 
     const isGameSelected = this.game.selected !== GameState.NoGameSelected
-    return (isGameSelected ? images.selected_game_cover : null) ?? images.current_system_logo
+    return CardState.#firstWithImage(
+      isGameSelected ? images.selected_game_cover : null,
+      images.current_system_logo
+    )
+  }
+
+  /**
+   * Returns the first entity that has an image. An image entity that has never received one (e.g. before the
+   * first screensaver video) is `unknown`, and its picture URL would show as a broken image.
+   *
+   * @param entities Image entities in order of preference; null for ones not configured or not found.
+   * @returns First entity with an image, or null if none has one.
+   */
+  static #firstWithImage(...entities: (HassEntityBase | null)[]): HassEntityBase | null {
+    return (
+      entities.find(
+        (entity) => entity != null && entity.state !== "unknown" && entity.state !== "unavailable"
+      ) ?? null
+    )
   }
 
   /**
