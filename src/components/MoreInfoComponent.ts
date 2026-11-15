@@ -44,7 +44,7 @@ export class MoreInfoComponent extends LitElement {
    */
   // oxlint-disable-next-line class-methods-use-this max-lines-per-function
   public render(): TemplateResult {
-    const { system, game } = this.cardState
+    const { system, platform, game } = this.cardState
     return html`
       <div class="card-content">
         <ha-control-button-group class="actions">
@@ -70,7 +70,7 @@ export class MoreInfoComponent extends LitElement {
             <ha-list-item-base headline="Selected game" supporting-text="${game.selected}">
               <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
             </ha-list-item-base>
-            <ha-list-item-base headline="Selected system" supporting-text="${system.name}">
+            <ha-list-item-base headline="Selected platform" supporting-text="${platform.name}">
               <ha-svg-icon slot="start" .path=${icons.mdiConsole}></ha-svg-icon>
             </ha-list-item-base>
             <ha-list-item-base headline="Connected controllers" supporting-text="${system.controllerList}">

@@ -2,6 +2,7 @@
 
 import { addCacheBust, isUrl } from "../utils/urlUtils"
 import { GameState } from "./GameState"
+import { PlatformState } from "./PlatformState"
 import { SystemState } from "./SystemState"
 import type { ImageEntities, SystemStateEntity } from "../types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
@@ -21,8 +22,10 @@ export class CardState {
 
   /** Game state information. */
   public game: GameState
-  /** Game system state information. */
+  /** Batocera system state information. */
   public system: SystemState
+  /** Platform information. */
+  public platform: PlatformState
 
   constructor(
     systemStateEntity: SystemStateEntity | null,
@@ -31,11 +34,12 @@ export class CardState {
   ) {
     if (!systemStateEntity) throw new Error("State sensor object is undefined")
     if (!images.current_game_cover) throw new Error("Current game image entity object is undefined")
-    if (!images.current_system_logo) throw new Error("System logo entity object is undefined")
+    if (!images.current_platform_logo) throw new Error("Platform logo entity object is undefined")
 
     const { state, attributes } = systemStateEntity
 
     this.system = new SystemState(state, attributes)
+    this.platform = new PlatformState(attributes)
     this.game = new GameState(this.system.state, attributes)
     this.stateText = this.#getCardState()
     this.title = this.#getCardTitle(configName)
@@ -54,12 +58,12 @@ export class CardState {
     if (this.system.state === "Rebooting") return "REBOOTING"
     if (this.system.state === "Screensaver") return "INSERT COIN"
     if (this.system.state === "Playing") return ""
-    if (this.game.selected === GameState.NoGameSelected) return "SELECT SYSTEM"
+    if (this.game.selected === GameState.NoGameSelected) return "SELECT PLATFORM"
     return "SELECT GAME"
   }
 
   /**
-   * Whether the system is off, asleep or rebooting, when no game or system details apply.
+   * Whether the system is off, asleep or rebooting, when no game or platform details apply.
    *
    * @returns True when the system is in a power state.
    */
@@ -79,7 +83,7 @@ export class CardState {
     if (this.#isPowerState()) return configName
     if (this.system.state === "Playing" && this.game.current) return this.game.current
     if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
-    return this.system.name ?? configName
+    return this.platform.name ?? configName
   }
 
   /**
@@ -89,18 +93,18 @@ export class CardState {
    */
   #getCardSubtitle(): string {
     if (this.#isPowerState()) return this.system.state
-    if (this.system.state === "Playing") return this.system.name ?? "Unknown system"
+    if (this.system.state === "Playing") return this.platform.name ?? "Unknown platform"
     if (this.system.state === "Screensaver" && this.game.screensaver) {
-      return this.system.screensaverName ?? "Unknown system"
+      return this.platform.screensaverName ?? "Unknown platform"
     }
-    return this.system.name == null ? "Collection" : "Game system"
+    return this.platform.name == null ? "Collection" : "Platform"
   }
 
   /**
    * Returns the image entity to display based on system state: the current game cover while playing, the
-   * selected game cover (or the system logo when no game is selected or it isn't configured) while idle, the
-   * configured screensaver image during the screensaver, and no image otherwise. An entity that has no image
-   * yet is skipped, falling back to the system logo where there is one.
+   * selected game cover (or the platform logo when no game is selected or it isn't configured) while idle,
+   * the configured screensaver image during the screensaver, and no image otherwise. An entity that has no
+   * image yet is skipped, falling back to the platform logo where there is one.
    *
    * @param images Image entities from the card config.
    * @returns Image entity, or null for no image.
@@ -108,14 +112,14 @@ export class CardState {
   #getPictureEntity(images: ImageEntities): HassEntityBase | null {
     if (this.system.state === "Playing") return CardState.#firstWithImage(images.current_game_cover)
     if (this.system.state === "Screensaver") {
-      return CardState.#firstWithImage(images.screensaver_image, images.current_system_logo)
+      return CardState.#firstWithImage(images.screensaver_image, images.current_platform_logo)
     }
     if (this.system.state !== "Idle") return null
 
     const isGameSelected = this.game.selected !== GameState.NoGameSelected
     return CardState.#firstWithImage(
       isGameSelected ? images.selected_game_cover : null,
-      images.current_system_logo
+      images.current_platform_logo
     )
   }
 

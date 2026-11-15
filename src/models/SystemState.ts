@@ -1,4 +1,4 @@
-/** @file Game system state. */
+/** @file Batocera system state. */
 
 import { mdiPlay, mdiRestart, mdiSetTopBox } from "@mdi/js"
 import { OFF_STATES } from "../config"
@@ -6,19 +6,13 @@ import { toUpperFirst } from "../utils/formattingUtils"
 import type { Controller, SystemStateSensorAttributes, SystemStateString } from "../types"
 
 /**
- * Holds system state information.
+ * Holds Batocera system state information: power/activity state and connected controllers.
  */
 export class SystemState {
   /** Batocera system state. */
   public state: SystemStateString
   /** Batocera system state icon. */
   public stateIcon: string
-  /** Gaming system ID. */
-  public id: string | null
-  /** Gaming system name. */
-  public name: string | null
-  /** Name of gaming system of the game shown by the screensaver. */
-  public screensaverName: string | null
   /** Indexes of connected controllers. */
   public controllerIndexes: string[]
   /** Mapping of connected controllers. */
@@ -31,9 +25,6 @@ export class SystemState {
   constructor(state: string, attributes: SystemStateSensorAttributes) {
     this.state = SystemState.#normalizeSystemState(state)
     this.stateIcon = this.#getStateIcon()
-    this.id = attributes.system_id ?? null
-    this.name = attributes.system_name ?? null
-    this.screensaverName = attributes.screensaver_system ?? null
 
     this.controllers = attributes.connected_controllers ?? {}
     this.controllerCount = this.#normalizeControllerCount(attributes.controller_count)

@@ -187,17 +187,17 @@ export class BatoceraCard extends LitElement {
       this._config.name,
       {
         current_game_cover: this.#getEntityByKey("current_game_cover"),
-        current_system_logo: this.#getEntityByKey("current_system_logo"),
+        current_platform_logo: this.#getEntityByKey("current_platform_logo"),
         selected_game_cover: this.#getEntityByKey("selected_game_cover"),
         screensaver_image: this.#getEntityByKey("screensaver_image"),
       }
     )
-    const { stateText, title, subtitle, pictureUrl, system } = cardState
+    const { stateText, title, subtitle, pictureUrl, system, platform } = cardState
 
     return html`
       <ha-card class="card">
         <div
-          class="${system.state.toLowerCase()} ${system.id?.toLowerCase()}"
+          class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()}"
           @click=${() => this.#openMoreInfo()}
         >
           <div class="bezel">

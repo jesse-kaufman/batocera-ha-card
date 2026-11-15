@@ -31,8 +31,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   controller_count?: number
   current_game?: string
   selected_game?: string
-  system_name?: string
-  system_id?: string
+  platform_name?: string
+  platform_id?: string
   last_game_start?: string
   last_game_end?: string
   last_achievement?: string
@@ -41,7 +41,7 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   last_control_mapping_change?: string
   screensaver: boolean
   screensaver_game?: string
-  screensaver_system?: string
+  screensaver_platform?: string
 }
 
 export interface SystemStateEntity extends HassEntityBase {
@@ -61,7 +61,7 @@ export interface BatoceraButtonEntityMap {
 export interface BatoceraSensorEntityMap {
   state: string
   current_game_cover: string
-  current_system_logo: string
+  current_platform_logo: string
   selected_game_cover?: string
   screensaver_image?: string
 }
