@@ -18,6 +18,7 @@ import type {
   CustomCard,
   ButtonConfigKey,
   BatoceraButtonAction,
+  StatsEntities,
 } from "./types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
@@ -151,6 +152,23 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Gets system stats entities for the more info dialog.
+   *
+   * @returns System stats entities by config key.
+   */
+  #getStatsEntities(): StatsEntities {
+    return {
+      cpu_load: this.#getEntityByKey("cpu_load"),
+      memory_used: this.#getEntityByKey("memory_used"),
+      data_free_space: this.#getEntityByKey("data_free_space"),
+      temperature: this.#getEntityByKey("temperature"),
+      host: this.#getEntityByKey("host"),
+      settings_changed: this.#getEntityByKey("settings_changed"),
+      controls_changed: this.#getEntityByKey("controls_changed"),
+    }
+  }
+
+  /**
    * Opens more info dialog.
    */
   #openMoreInfo(): void {
@@ -263,6 +281,8 @@ export class BatoceraCard extends LitElement {
       >
         <b2m-more-info
           .cardState=${cardState}
+          .hass=${this.#hass}
+          .stats=${this.#getStatsEntities()}
           @button-press=${(event: CustomEvent<BatoceraButtonAction>) => this.#runAction(event.detail)}
         ></b2m-more-info>
       </ha-dialog>

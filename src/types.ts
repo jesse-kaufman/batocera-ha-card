@@ -15,6 +15,7 @@ export interface HomeAssistant {
     target?: Record<string, unknown>
   ): Promise<unknown>
   callWS<T>(msg: Record<string, unknown>): Promise<T>
+  formatEntityState?(stateObj: HassEntityBase, state?: string): string
 }
 
 export interface CustomCard {
@@ -64,6 +65,13 @@ export interface BatoceraSensorEntityMap {
   current_platform_logo: string
   selected_game_cover?: string
   screensaver_image?: string
+  cpu_load?: string
+  memory_used?: string
+  data_free_space?: string
+  temperature?: string
+  host?: string
+  settings_changed?: string
+  controls_changed?: string
 }
 
 export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
@@ -72,7 +80,37 @@ export type SensorConfigKey = keyof BatoceraSensorEntityMap
 
 export type ButtonConfigKey = keyof BatoceraButtonEntityMap
 
-export type ImageConfigKey = Exclude<SensorConfigKey, "state">
+export type ImageConfigKey =
+  | "current_game_cover"
+  | "current_platform_logo"
+  | "selected_game_cover"
+  | "screensaver_image"
+
+export type StatsConfigKey =
+  | "cpu_load"
+  | "memory_used"
+  | "data_free_space"
+  | "temperature"
+  | "host"
+  | "settings_changed"
+  | "controls_changed"
+
+export interface MemoryUsedEntity extends HassEntityBase {
+  attributes: HassEntityAttributeBase & { available_mb?: number; total_mb?: number }
+}
+
+export interface DataFreeSpaceEntity extends HassEntityBase {
+  attributes: HassEntityAttributeBase & { total_gib?: number; used_percent?: number }
+}
+
+/** System stats entities from the card config, by config key; null when not configured or not found. */
+export type StatsEntities = Record<
+  Exclude<StatsConfigKey, "memory_used" | "data_free_space">,
+  HassEntityBase | null
+> & {
+  memory_used: MemoryUsedEntity | null
+  data_free_space: DataFreeSpaceEntity | null
+}
 
 /** Image entities from the card config, by config key; null when not configured or not found. */
 export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
