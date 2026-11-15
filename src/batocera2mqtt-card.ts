@@ -230,7 +230,9 @@ export class BatoceraCard extends LitElement {
     const main = this.#hass.states[this._config.entity] as SystemStateEntity | undefined
     if (main == null) {
       return html`
-        <ha-card class="card"><div class="warning">Entity not found: ${this._config.entity}</div></ha-card>
+        <ha-card class="card">
+          <ha-alert alert-type="warning">Entity not available: ${this._config.entity}</ha-alert>
+        </ha-card>
       `
     }
 
