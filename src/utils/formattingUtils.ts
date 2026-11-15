@@ -31,6 +31,6 @@ export const formatDuration = (ms: number): string => {
  * @returns Formatted elapsed time since `gameStart`.
  */
 export const formatElapsedTime = (start: Date | string | null): string | null => {
-  const t = start instanceof Date ? start.getMilliseconds() : Date.parse(start ?? "")
+  const t = start instanceof Date ? start.getTime() : Date.parse(start ?? "")
   return Number.isNaN(t) ? null : formatDuration(Date.now() - t)
 }
