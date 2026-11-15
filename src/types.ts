@@ -59,7 +59,7 @@ export interface BatoceraButtonEntityMap {
 export interface BatoceraSensorEntityMap {
   state: string
   current_game_cover: string
-  system_logo: string
+  current_system_logo: string
 }
 
 export type BatoceraEntityMap = BatoceraSensorEntityMap | BatoceraButtonEntityMap
