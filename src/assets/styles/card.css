@@ -47,6 +47,10 @@ ha-card.card {
   overflow: hidden;
   position: relative;
   display: flex;
+  /* lets text inside scale with the screen's width (cqi units) */
+  container-type: inline-size;
+  /* state text size, scaled with the screen; resolved where used, against this container */
+  --state-font-size: clamp(0.7rem, 4.5cqi, 1.1rem);
 
   .off & {
     filter: grayscale(1);
@@ -92,8 +96,7 @@ ha-card.card {
   position: absolute;
   top: var(--ha-space-2);
   left: var(--ha-space-3);
-  font-size: 70%;
-  font-size: 100%;
+  font-size: var(--state-font-size);
   font-family: "JetBrains Mono", var(--ha-font-family-code);
   font-weight: var(--ha-font-weight-bold);
   letter-spacing: 0.2em;

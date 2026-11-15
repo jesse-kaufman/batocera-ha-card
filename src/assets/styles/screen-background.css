@@ -80,6 +80,8 @@
 
 /* 4 · cover, centred between bands that keep it clear of the state text at the top */
 .cover-wrap {
+  /* same size as the state text, so 1lh below matches its line height */
+  font-size: var(--state-font-size);
   --text-band: calc(var(--ha-space-2) * 2 + 1lh);
   inset: var(--text-band) 0;
   display: grid;
