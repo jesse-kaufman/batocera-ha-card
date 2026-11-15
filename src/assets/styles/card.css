@@ -121,6 +121,12 @@ ha-card.card {
   margin-top: 13px;
   width: 100%;
 
+  /* lets the text shrink below its content width so the ellipsis can kick in */
+  .game-info {
+    flex: 1;
+    min-width: 0;
+  }
+
   .title {
     display: block;
     font-weight: var(--ha-font-weight-bold);
@@ -134,8 +140,10 @@ ha-card.card {
 
   .subtitle {
     font-size: var(--ha-font-size-s);
-    line-height: 1em;
-    color: var();
+    line-height: 1.2em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     opacity: 0.5;
   }
 }
