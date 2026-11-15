@@ -47,6 +47,10 @@ ha-card.card {
   position: relative;
   display: flex;
 
+  .off & {
+    filter: grayscale(1);
+  }
+
   .grill {
     --white-overlay: light-dark(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
     position: absolute;
