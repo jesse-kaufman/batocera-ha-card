@@ -8,6 +8,7 @@ ha-card.card {
   --batocera-backdrop: rgba(0, 0, 0, 0.6);
   --indicator-on: var(--light-green-color);
   --indicator-off: light-dark(#2e2e3360, #2e2e33);
+  --indicator-standby: var(--amber-color);
   --yellow-text: var(--amber-color);
   --text-color: light-dark(black, white);
 
@@ -87,10 +88,13 @@ ha-card.card {
   text-shadow: 0 0 1.25em var(--yellow-text);
   z-index: 1;
 
-  .off &,
-  .sleeping & {
+  .off & {
     opacity: 0.15;
     animation: none;
+  }
+
+  .sleeping & {
+    animation: breathe 4s ease-in-out infinite;
   }
 }
 
@@ -234,6 +238,45 @@ ha-card.card {
       width: 6px;
       height: 6px;
     }
+
+    .off & {
+      &::before {
+        background-color: var(--indicator-off);
+        box-shadow: none;
+      }
+      &::after {
+        content: "OFF";
+        color: var(--batocera-off-text);
+        text-shadow: none;
+        opacity: 0.5;
+      }
+    }
+
+    .sleeping & {
+      &::before,
+      &::after {
+        animation: breathe 4s ease-in-out infinite;
+      }
+      &::before {
+        background-color: var(--indicator-standby);
+        box-shadow: 0 0 9px var(--indicator-standby);
+      }
+      &::after {
+        content: "STANDBY";
+        color: var(--indicator-standby);
+        text-shadow: 0 0 4px var(--indicator-standby);
+      }
+    }
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.8;
   }
 }
 
