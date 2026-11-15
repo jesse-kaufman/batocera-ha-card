@@ -28,7 +28,7 @@
   right: 0;
   height: 50%;
   overflow: hidden;
-  opacity: 0.6;
+  opacity: 0.4;
   color: color-mix(in oklch, var(--base) 75%, white);
 }
 .grid path {
