@@ -108,7 +108,7 @@
 
 /* 5 · collection title: synthwave chrome lettering over a dimmed cover */
 .collection .cover-wrap {
-  margin-top: -10px;
+  translate: 0 -10px;
 }
 .collection .blur {
   opacity: 0.2;
