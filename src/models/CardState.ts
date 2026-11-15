@@ -99,7 +99,22 @@ export class CardState {
     if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
     const { selectedCustomCollection } = this.platform
     if (this.system.state === "Idle" && selectedCustomCollection) return selectedCustomCollection
+    if (this.#isBrowsingPlatformGames()) return this.game.selected
     return this.platform.name ?? configName
+  }
+
+  /**
+   * Whether a game is selected on a real platform's game list (not a collection's).
+   *
+   * @returns True if browsing a platform's games.
+   */
+  #isBrowsingPlatformGames(): boolean {
+    return (
+      this.system.state === "Idle" &&
+      !this.platform.isCollection &&
+      this.platform.name != null &&
+      this.game.selected !== GameState.NoGameSelected
+    )
   }
 
   /**
@@ -114,7 +129,8 @@ export class CardState {
       return this.platform.screensaverName ?? "Unknown platform"
     }
     if (this.platform.isCollection) return ""
-    return this.platform.name == null ? "Collection" : "Platform"
+    if (this.#isBrowsingPlatformGames()) return this.platform.name ?? ""
+    return this.platform.name == null ? "Collection" : ""
   }
 
   /**
