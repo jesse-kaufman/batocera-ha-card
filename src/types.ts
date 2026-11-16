@@ -115,12 +115,29 @@ export type BatoceraEntityOverrides = Partial<Record<EntityConfigKey, string>>
 /** Entity IDs from `buttons:` in the card config (`button.*` or `script.*`); all optional. */
 export type BatoceraButtonOverrides = Partial<Record<ButtonConfigKey, string>>
 
+/**
+ * Sensors on the main sensor's device that the dialog links to for their history, beside the values it
+ * shows from the main sensor's attributes. `state` is the main sensor itself.
+ */
+export type HistoryKey =
+  | "state"
+  | "current_game_title"
+  | "controller_count"
+  | "connected_controllers"
+  | "last_achievement"
+  | "settings_changed"
+  | "controls_changed"
+  | "host"
+  | "screensaver"
+
 /** Entity IDs resolved from overrides and the main sensor's device; null when not found. */
 export interface ResolvedEntityIds {
   entities: Record<EntityConfigKey, string | null>
   buttons: Record<ButtonConfigKey, string | null>
   /** Every temperature sensor: the override alone when there is one, otherwise all found on the device. */
   temperatures: string[]
+  /** Sensors the dialog links to for their history. */
+  history: Record<HistoryKey, string | null>
 }
 
 export interface MemoryUsedEntity extends HassEntityBase {

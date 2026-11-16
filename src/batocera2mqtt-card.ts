@@ -291,6 +291,19 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Opens Home Assistant's more info dialog for an entity, closing this card's dialog first so the two don't
+   * stack.
+   *
+   * @param entityId Entity to show.
+   */
+  #openEntityMoreInfo(entityId: string): void {
+    this.#closeMoreInfo()
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })
+    )
+  }
+
+  /**
    * Runs action for given pressed button, showing a toast if it fails.
    *
    * @param buttonKey Configuration key of button pressed.
@@ -424,7 +437,9 @@ export class BatoceraCard extends LitElement {
           .hass=${this.#hass}
           .stats=${this.#getStatsEntities()}
           .buttons=${this.#resolved.buttons}
+          .history=${this.#resolved.history}
           @button-press=${(event: CustomEvent<BatoceraButtonAction>) => this.#runAction(event.detail)}
+          @show-entity=${(event: CustomEvent<string>) => this.#openEntityMoreInfo(event.detail)}
         ></b2m-more-info>
       </ha-dialog>
     `

@@ -4,6 +4,7 @@ import type {
   BatoceraCardConfig,
   ButtonConfigKey,
   EntityConfigKey,
+  HistoryKey,
   HomeAssistant,
   ResolvedEntityIds,
   SystemStateEntity,
@@ -45,6 +46,24 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   quit: { domain: "button", suffix: /_quit(?:_game)?$/u },
   shutdown: { domain: "button", suffix: /_shutdown$/u },
   reboot: { domain: "button", suffix: /_reboot$/u },
+}
+
+/**
+ * Sensors the dialog links to for their history, found on the main sensor's device. Each matches both the
+ * ID the daemon suggests (`<domain>.<device id>_<key>`) and the one HA makes from the entity's name.
+ */
+const HISTORY_MATCHERS: Record<Exclude<HistoryKey, "state">, Matcher> = {
+  current_game_title: { domain: "sensor", suffix: /_current_game_title$/u },
+  controller_count: { domain: "sensor", suffix: /_controller_count$/u },
+  connected_controllers: { domain: "sensor", suffix: /_connected_controllers$/u },
+  // suggested sensor.<device>_achievement; named sensor.<device>_last_achievement
+  last_achievement: { domain: "sensor", suffix: /_(?:last_)?achievement$/u },
+  // suggested sensor.<device>_settings_changed; named sensor.<device>_last_settings_change
+  settings_changed: { domain: "sensor", suffix: /_(?:settings_changed|last_settings_change)$/u },
+  // suggested sensor.<device>_controls_changed; named sensor.<device>_last_control_mapping_change
+  controls_changed: { domain: "sensor", suffix: /_(?:controls_changed|last_control_mapping_change)$/u },
+  host: { domain: "sensor", suffix: /_host$/u },
+  screensaver: { domain: "binary_sensor", suffix: /_screensaver$/u },
 }
 
 const ENTITY_KEYS: EntityConfigKey[] = [
@@ -106,6 +125,19 @@ const isMatchOnDevice = (matcher: Matcher, id: string, entity: HassEntity | unde
 }
 
 /**
+ * Finds every entity on the main sensor's device that a matcher matches, sorted so the order is stable.
+ *
+ * @param matcher Matcher to check.
+ * @param device Entities on the main sensor's device.
+ * @returns Entity IDs; empty when none match.
+ */
+const findAllMatching = (matcher: Matcher, device: DeviceEntities): string[] => {
+  const found = device.ids.filter((id) => isMatchOnDevice(matcher, id, device.states[id]))
+  // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array filter() returned
+  return found.sort()
+}
+
+/**
  * Finds every entity on the main sensor's device for a config key, sorted so the order is stable.
  *
  * @param key Config key.
@@ -114,11 +146,25 @@ const isMatchOnDevice = (matcher: Matcher, id: string, entity: HassEntity | unde
  */
 const findAllOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceEntities): string[] => {
   const matcher = MATCHERS[key]
-  if (matcher == null) return []
-  const found = device.ids.filter((id) => isMatchOnDevice(matcher, id, device.states[id]))
-  // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array filter() returned
-  return found.sort()
+  return matcher == null ? [] : findAllMatching(matcher, device)
 }
+
+/**
+ * Finds the sensors the dialog links to for their history.
+ *
+ * @param mainEntityId Main sensor's entity ID, linked as `state`.
+ * @param device Entities on the main sensor's device.
+ * @returns Entity IDs by key; null for ones not found.
+ */
+const findHistoryEntities = (mainEntityId: string, device: DeviceEntities): ResolvedEntityIds["history"] => ({
+  state: mainEntityId,
+  ...(Object.fromEntries(
+    Object.entries(HISTORY_MATCHERS).map(([key, matcher]) => [
+      key,
+      findAllMatching(matcher, device)[0] ?? null,
+    ])
+  ) as Omit<ResolvedEntityIds["history"], "state">),
+})
 
 /**
  * Finds the entity on the main sensor's device for a config key. When several match (e.g. temperature
@@ -187,6 +233,7 @@ export const resolveEntityIds = (hass: HomeAssistant, config: BatoceraCardConfig
       BUTTON_KEYS.map((key) => [key, resolveId(key, config.buttons?.[key], device)])
     ) as ResolvedEntityIds["buttons"],
     temperatures: temperatureOverride ? [temperatureOverride] : findAllOnDevice("temperature", device),
+    history: findHistoryEntities(config.entity, device),
   }
 }
 

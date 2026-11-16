@@ -19,6 +19,7 @@ import type { CardState } from "../models/CardState"
 import type {
   BatoceraButtonAction,
   DataFreeSpaceEntity,
+  HistoryKey,
   HomeAssistant,
   MemoryUsedEntity,
   NamedEntity,
@@ -70,7 +71,10 @@ const MS_PER_SECOND = 1000
 const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
 
 /** Label and value; facts without a value aren't shown. */
-type Fact = [label: string, value: string | null]
+type Fact = [label: string, value: string | null, entityId?: string | null]
+
+/** Fact with a value; the entity, when given, opens its more info dialog. */
+type ShownFact = [label: string, value: string, entityId?: string | null]
 
 /** Status shown on the hero's chip; the tone sets the dot's color. */
 interface Status {
@@ -84,6 +88,8 @@ interface ActivityEvent {
   label: string
   value: string
   supporting: string | null
+  /** Sensor with this event's history, opened when the event is clicked; null for none. */
+  entityId: string | null
 }
 
 /** Meter on the performance tab. */
@@ -96,6 +102,8 @@ interface Meter {
   supporting?: string | null
   /** Bar color: "warning" or "error"; defaults to the primary color. */
   tone?: "warning" | "error" | "success"
+  /** Entity the meter shows; clicking the meter opens its more info dialog. */
+  entityId: string
 }
 
 /**
@@ -110,6 +118,8 @@ export class MoreInfoComponent extends LitElement {
   @property({ attribute: false }) public accessor stats: StatsEntities | undefined
   /** Button entity IDs; buttons without one are not shown. */
   @property({ attribute: false }) public accessor buttons: ResolvedEntityIds["buttons"] | undefined
+  /** Sensors with history, opened from the values they back; those not found aren't linked. */
+  @property({ attribute: false }) public accessor history: ResolvedEntityIds["history"] | undefined
 
   /** Selected tab. */
   @state() private accessor _tab: Tab = "game"
@@ -149,6 +159,34 @@ export class MoreInfoComponent extends LitElement {
         bubbles: true,
         composed: true,
       })
+    )
+  }
+
+  /**
+   * Gets the entity ID of a sensor with history, for linking a value to it.
+   *
+   * @param key Sensor's key.
+   * @returns Entity ID, or null when the sensor wasn't found.
+   */
+  #historyId(key: HistoryKey): string | null {
+    return this.history?.[key] ?? null
+  }
+
+  /**
+   * Opens the more info dialog for the linked element (one with `data-entity-id`) that was clicked, or
+   * activated with Enter or Space. One listener on the dialog handles every link.
+   *
+   * @param event Click or key event.
+   */
+  #onActivate(event: MouseEvent | KeyboardEvent): void {
+    if (event instanceof KeyboardEvent && event.key !== "Enter" && event.key !== " ") return
+    const link =
+      event.target instanceof Element ? event.target.closest<HTMLElement>("[data-entity-id]") : null
+    const entityId = link?.dataset.entityId
+    if (!entityId) return
+    event.preventDefault()
+    this.dispatchEvent(
+      new CustomEvent<string>("show-entity", { detail: entityId, bubbles: true, composed: true })
     )
   }
 
@@ -233,8 +271,14 @@ export class MoreInfoComponent extends LitElement {
    */
   #renderStatusChip(): TemplateResult {
     const { text, tone } = this.#getStatus()
+    const entityId = this.#historyId("state")
     return html`
-      <div class="hero-chip tone-${tone}">
+      <div
+        class="hero-chip tone-${tone}"
+        data-entity-id=${entityId ?? nothing}
+        role=${entityId ? "button" : nothing}
+        tabindex=${entityId ? "0" : nothing}
+      >
         <span class="status-dot"></span>
         ${text}
       </div>
@@ -248,10 +292,13 @@ export class MoreInfoComponent extends LitElement {
    */
   #renderControllerChip(): TemplateResult {
     const count = this.cardState.system.controllerCount
+    const entityId = this.#historyId("controller_count")
     return html`
       <div
         class="hero-chip"
-        role="img"
+        data-entity-id=${entityId ?? nothing}
+        role=${entityId ? "button" : "img"}
+        tabindex=${entityId ? "0" : nothing}
         aria-label="${count} ${count === 1 ? "controller" : "controllers"} connected"
       >
         <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
@@ -392,13 +439,18 @@ export class MoreInfoComponent extends LitElement {
    */
   // oxlint-disable-next-line class-methods-use-this
   #renderInfoRows(rows: Fact[]): TemplateResult | typeof nothing {
-    const shown = rows.filter((row): row is [string, string] => row[1] != null)
+    const shown = rows.filter((row): row is ShownFact => row[1] != null)
     if (shown.length === 0) return nothing
     return html`
       <dl class="info-list">
         ${shown.map(
-          ([label, value]) => html`
-            <div class="info-row">
+          ([label, value, entityId]) => html`
+            <div
+              class="info-row"
+              data-entity-id=${entityId ?? nothing}
+              role=${entityId ? "button" : nothing}
+              tabindex=${entityId ? "0" : nothing}
+            >
               <dt>${label}</dt>
               <dd>${value}</dd>
             </div>
@@ -604,9 +656,14 @@ export class MoreInfoComponent extends LitElement {
    */
   // oxlint-disable-next-line class-methods-use-this
   #renderEvent(event: ActivityEvent): TemplateResult {
-    const { icon, label, value, supporting } = event
+    const { icon, label, value, supporting, entityId } = event
     return html`
-      <li class="event">
+      <li
+        class="event"
+        data-entity-id=${entityId ?? nothing}
+        role=${entityId ? "button" : nothing}
+        tabindex=${entityId ? "0" : nothing}
+      >
         <div class="event-icon"><ha-svg-icon .path=${icon}></ha-svg-icon></div>
         <div class="event-text">
           <div class="event-label">${label}</div>
@@ -641,6 +698,7 @@ export class MoreInfoComponent extends LitElement {
         label: "Last game start",
         value: formatDayTime(game.lastStart),
         supporting: isPlaying ? [game.current, game.elapsedTime].filter(Boolean).join(" · ") : null,
+        entityId: this.#historyId("current_game_title"),
       })
     }
     if (!isPlaying && game.lastEnd) {
@@ -654,6 +712,7 @@ export class MoreInfoComponent extends LitElement {
         label: "Last session",
         value: `Ended ${formatDayTime(lastEnd)}`,
         supporting: length,
+        entityId: this.#historyId("state"),
       })
     }
     if (game.lastAchievement) {
@@ -662,6 +721,7 @@ export class MoreInfoComponent extends LitElement {
         label: "Last achievement",
         value: game.lastAchievement,
         supporting: game.lastAchievementAt ? formatDayTime(game.lastAchievementAt) : null,
+        entityId: this.#historyId("last_achievement"),
       })
     }
     if (game.screensaver) {
@@ -672,6 +732,7 @@ export class MoreInfoComponent extends LitElement {
         supporting: [platform.screensaverName, system.state === "Screensaver" ? "showing now" : null]
           .filter(Boolean)
           .join(" · "),
+        entityId: this.#historyId("screensaver"),
       })
     }
     return events
@@ -700,10 +761,16 @@ export class MoreInfoComponent extends LitElement {
    */
   // oxlint-disable-next-line class-methods-use-this
   #renderMeter(meter: Meter): TemplateResult {
-    const { label, icon, value, percent, supporting, tone } = meter
+    const { label, icon, value, percent, supporting, tone, entityId } = meter
     const width = percent == null || !Number.isFinite(percent) ? null : Math.min(Math.max(percent, 0), 100)
     return html`
-      <div class="meter ${tone ?? ""}">
+      <div
+        class="meter ${tone ?? ""}"
+        data-entity-id=${entityId}
+        role="button"
+        tabindex="0"
+        aria-label="${label}: ${value}. Show details"
+      >
         <ha-svg-icon class="meter-icon" .path=${icon}></ha-svg-icon>
         <div class="meter-body">
           <div class="meter-header">
@@ -742,6 +809,7 @@ export class MoreInfoComponent extends LitElement {
         ? null
         : `${Math.round(available)} MB free${total == null ? "" : ` of ${Math.round(total)} MB`}`
     return {
+      entityId: entity.entity_id,
       label: "Memory",
       icon: icons.mdiMemory,
       value: `${this.#formatState(entity)} used`,
@@ -760,6 +828,7 @@ export class MoreInfoComponent extends LitElement {
     const { total_gib: total, used_percent: used } = entity.attributes
     const free = this.#formatState(entity)
     return {
+      entityId: entity.entity_id,
       label: "Data partition",
       icon: icons.mdiHarddisk,
       value: used == null ? `${free} free` : `${Math.round(used)} % used`,
@@ -781,6 +850,7 @@ export class MoreInfoComponent extends LitElement {
     if (celsius >= TEMPERATURE.hot) tone = "error"
     else if (celsius >= TEMPERATURE.warm) tone = "warning"
     return {
+      entityId: entity.entity_id,
       label: name,
       icon: icons.mdiThermometer,
       value: this.#formatState(entity),
@@ -804,6 +874,7 @@ export class MoreInfoComponent extends LitElement {
         icon: icons.mdiCpu64Bit,
         value: this.#formatState(cpu_load),
         percent: Number(cpu_load.state),
+        entityId: cpu_load.entity_id,
       })
     }
     meters.push(...temperatures.map((temperature) => this.#temperatureMeter(temperature)))
@@ -862,11 +933,16 @@ export class MoreInfoComponent extends LitElement {
   #renderControllers(): TemplateResult | typeof nothing {
     const entries = Object.entries(this.cardState.system.controllers)
     if (entries.length === 0) return nothing
+    const connectedId = this.#historyId("connected_controllers")
     return html`
       <ul class="controller-list" aria-label="Controllers">
         ${entries.map(
           ([device, name]) => html`
-            <li>
+            <li
+              data-entity-id=${connectedId ?? nothing}
+              role=${connectedId ? "button" : nothing}
+              tabindex=${connectedId ? "0" : nothing}
+            >
               <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
               <span class="controller-name">${name}</span>
               <span class="controller-player">P${Number(device.replace("/dev/input/js", "")) + 1}</span>
@@ -886,7 +962,7 @@ export class MoreInfoComponent extends LitElement {
     const { system } = this.cardState
     const info = system.hostInfo
     const rows = this.#renderInfoRows([
-      ["Model", system.model],
+      ["Model", system.model, this.#historyId("host")],
       ["Batocera", system.version],
       ["Uptime", system.uptime],
       ["IP address", info.network_ip_address ?? null],
@@ -909,10 +985,15 @@ export class MoreInfoComponent extends LitElement {
     const { lastSettingsChange, lastControlMappingChange } = system
     return [
       ["ROM", game.details.romPath],
-      ["Last settings change", lastSettingsChange ? formatDayTime(lastSettingsChange) : null],
+      [
+        "Last settings change",
+        lastSettingsChange ? formatDayTime(lastSettingsChange) : null,
+        this.#historyId("settings_changed"),
+      ],
       [
         "Last control mapping change",
         lastControlMappingChange ? formatDayTime(lastControlMappingChange) : null,
+        this.#historyId("controls_changed"),
       ],
     ]
   }
@@ -978,7 +1059,11 @@ export class MoreInfoComponent extends LitElement {
    */
   public override render(): TemplateResult {
     return html`
-      <div class="more-info">
+      <div
+        class="more-info"
+        @click=${(event: MouseEvent) => this.#onActivate(event)}
+        @keydown=${(event: KeyboardEvent) => this.#onActivate(event)}
+      >
         ${this.#renderHero()} ${this.#renderButtons()} ${this.#renderTabs()}
         <div class="tab-content" role="tabpanel">${this.#renderTab()}</div>
       </div>

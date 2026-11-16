@@ -178,6 +178,36 @@
   --control-button-background-opacity: 0.15;
 }
 
+/* values linked to a sensor's history: clicking one, or Enter or Space when focused, opens its more info
+   dialog. Rows get a hover background, kept clear of their content by padding offset with a negative margin */
+.more-info [data-entity-id] {
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 0;
+  }
+}
+.info-row[data-entity-id],
+.event[data-entity-id],
+.controller-list li[data-entity-id] {
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: var(--ha-border-radius-md, 8px);
+
+  &:hover {
+    background: var(--tile-background);
+  }
+}
+/* the timeline line is placed from the event's edge, which the padding above moves */
+.timeline .event[data-entity-id]::before {
+  left: 25px;
+}
+.hero-chip[data-entity-id]:hover {
+  background: rgb(0 0 0 / 0.75);
+}
+
 /* 3 · tab bar: a segmented control, icon over label */
 .tabs {
   display: grid;
@@ -405,6 +435,21 @@
   display: flex;
   align-items: flex-start;
   gap: var(--ha-space-3, 12px);
+  /* room for the hover background and focus ring around the content, without moving it */
+  margin: -6px;
+  padding: 6px;
+  border-radius: var(--ha-border-radius-md, 8px);
+  /* opens the sensor's more info dialog */
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &:hover {
+    background: var(--tile-background);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 0;
+  }
 }
 .meter-icon {
   flex: none;
