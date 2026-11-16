@@ -118,9 +118,14 @@
     height: 48px;
     --control-button-border-radius: 999px;
   }
-  /* pressed once, waiting for a second press: a stronger fill until it's confirmed or times out */
+  /* pressed once, waiting for a second press: inverted, a solid fill in the button's color with dark text
+     (light on red, where dark text would be hard to read), until it's confirmed or times out */
   .armed {
-    --control-button-background-opacity: 0.4;
+    --control-button-background-opacity: 1;
+    --control-button-icon-color: rgb(0 0 0 / 0.87);
+  }
+  .armed.shutdown {
+    --control-button-icon-color: #fff;
   }
 }
 .action-content {
@@ -137,6 +142,11 @@
 .shutdown {
   --control-button-icon-color: var(--error-color);
   --control-button-background-color: var(--error-color);
+  --control-button-background-opacity: 0.15;
+}
+.reboot {
+  --control-button-icon-color: var(--amber-color, #ffc107);
+  --control-button-background-color: var(--amber-color, #ffc107);
   --control-button-background-opacity: 0.15;
 }
 .quit {
