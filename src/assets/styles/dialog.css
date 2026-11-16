@@ -7,6 +7,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--ha-space-4, 16px);
+  /* lets the layout respond to the dialog's width (narrow on phones), not the window's */
+  container: more-info / inline-size;
 
   dl,
   dd,
@@ -110,11 +112,13 @@
 /* 2 · actions: one pill per button */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ha-space-3, 12px);
 
   ha-control-button {
-    flex: 1;
-    min-width: 0;
+    /* share the row, wrapping onto another when there isn't room for each to be at least this wide */
+    flex: 1 1 7.5rem;
+    min-width: 7.5rem;
     height: 48px;
     --control-button-border-radius: 999px;
   }
@@ -249,6 +253,12 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--ha-space-3, 12px);
 }
+/* one per row on the narrowest dialogs, rather than two and then one on its own */
+@container more-info (max-width: 400px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
 .tile {
   display: flex;
   align-items: center;
@@ -281,6 +291,7 @@
 }
 .tile-label {
   font-size: var(--ha-font-size-s, 12px);
+  line-height: 1.1em;
   color: var(--secondary-text-color);
 }
 
@@ -308,6 +319,7 @@
   }
   dd {
     margin-top: 2px;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 }
@@ -372,6 +384,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--ha-space-5, 20px) var(--ha-space-6, 24px);
+  padding-block: var(--ha-space-2, 8px);
 }
 /* CPU details under the meters, set off by a line */
 .cpu-info {
