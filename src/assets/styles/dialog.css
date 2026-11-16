@@ -298,6 +298,35 @@ ha-dialog {
   color: var(--primary-text-color);
   font-weight: var(--ha-font-weight-medium, 500);
 }
+/* number of players, beside the rating: a controller per player, overlapping like a group icon */
+.players {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--ha-font-weight-medium, 500);
+}
+/* extra room after the rating, on top of the row's gap */
+.rating + .players {
+  margin-left: var(--ha-space-2, 8px);
+}
+.player-icons {
+  display: inline-flex;
+  /* later icons paint on top, so laid out right to left: the leftmost is in front, each behind the one before */
+  flex-direction: row-reverse;
+  align-items: center;
+
+  ha-svg-icon {
+    --mdc-icon-size: 18px;
+    color: var(--secondary-text-color);
+    /* an outline in the dialog's color cuts each controller out of the one behind it */
+    filter: drop-shadow(1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c)))
+      drop-shadow(-1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c)));
+  }
+  /* each one tucked behind the one to its left */
+  ha-svg-icon + ha-svg-icon {
+    margin-right: -8px;
+  }
+}
 .favorite {
   margin-left: auto;
   display: inline-flex;

@@ -66,6 +66,8 @@ const DISPLAY_PREFIX = "display_"
 const isDisplayEntry = (entry: [string, string]): boolean => entry[0].startsWith(DISPLAY_PREFIX)
 
 const STAR_COUNT = 5
+/** Most controllers drawn for the number of players, so games for many players don't fill the row. */
+const MAX_PLAYER_ICONS = 8
 const MS_PER_SECOND = 1000
 /** Temperature (°C) the meter is full at, and those it turns amber and red at. */
 const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
@@ -504,32 +506,68 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the game's rating and favorite flag, or nothing when it's unrated and not a favorite.
+   * Gets the most players a game supports, for drawing one controller each.
    *
-   * @param details Game details.
+   * @param players Number of players as scraped, e.g. "2", "1-4" or "4+".
+   * @returns Largest number in it, from 1 to `MAX_PLAYER_ICONS`; 1 when it has none.
+   */
+  static #maxPlayers(players: string): number {
+    const most = Math.max(...(players.match(/\d+/gu) ?? ["1"]).map(Number))
+    return Math.min(Math.max(most, 1), MAX_PLAYER_ICONS)
+  }
+
+  /**
+   * Renders the game's rating as stars and a percentage, or nothing when it's unrated.
+   *
+   * @param rating Rating from 0 to 1, or null.
    * @returns Rating template, or nothing.
    */
   // oxlint-disable-next-line class-methods-use-this
+  #renderStars(rating: number | null): TemplateResult | typeof nothing {
+    if (rating == null) return nothing
+    const percent = Math.round(rating * 100)
+    return html`
+      <span class="rating" role="img" aria-label="Rated ${percent} %">
+        ${MoreInfoComponent.#starIcons(rating).map(
+          (path) => html`
+            <ha-svg-icon .path=${path}></ha-svg-icon>
+          `
+        )}
+        <span class="rating-value" aria-hidden="true">${percent} %</span>
+      </span>
+    `
+  }
+
+  /**
+   * Renders the game's rating, number of players and favorite flag on one row, or nothing when none are
+   * known.
+   *
+   * @param details Game details.
+   * @returns Row template, or nothing.
+   */
   #renderRating(details: GameDetails): TemplateResult | typeof nothing {
-    const { rating, favorite } = details
-    if (rating == null && !favorite) return nothing
-    const percent = rating == null ? null : Math.round(rating * 100)
+    const { rating, players, favorite } = details
+    if (rating == null && players == null && !favorite) return nothing
 
     return html`
       <div class="rating-row">
+        ${this.#renderStars(rating)}
         ${
-          percent == null || rating == null
-            ? nothing
-            : html`
-                <span class="rating" role="img" aria-label="Rated ${percent} %">
-                  ${MoreInfoComponent.#starIcons(rating).map(
-                    (path) => html`
-                      <ha-svg-icon .path=${path}></ha-svg-icon>
-                    `
-                  )}
-                  <span class="rating-value" aria-hidden="true">${percent} %</span>
+          players
+            ? html`
+                <span class="players" role="img" aria-label="${players} players">
+                  <span class="player-icons">
+                    ${Array.from(
+                      { length: MoreInfoComponent.#maxPlayers(players) },
+                      () => html`
+                        <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
+                      `
+                    )}
+                  </span>
+                  <span aria-hidden="true">${players}</span>
                 </span>
               `
+            : nothing
         }
         ${
           favorite
@@ -629,7 +667,6 @@ export class MoreInfoComponent extends LitElement {
             details.releaseDate?.toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" }) ??
               null,
           ],
-          ["Players", details.players],
         ]
       : []
     const platformFacts: Fact[] = [
