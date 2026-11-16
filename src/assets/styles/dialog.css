@@ -45,8 +45,13 @@
   /* hides the blur's faded edges */
   transform: scale(1.2);
 }
-.status-chip {
-  align-self: flex-start;
+.hero-chips {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ha-space-2, 8px);
+}
+.hero-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--ha-space-2, 8px);
@@ -55,6 +60,10 @@
   background: rgb(0 0 0 / 0.55);
   font-size: var(--ha-font-size-s, 14px);
   font-weight: var(--ha-font-weight-medium, 500);
+
+  ha-svg-icon {
+    --mdc-icon-size: 18px;
+  }
 }
 .status-dot {
   width: 8px;
@@ -349,6 +358,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--ha-space-5, 20px) var(--ha-space-6, 24px);
+}
+/* CPU details under the meters, set off by a line */
+.cpu-info {
+  padding-top: var(--ha-space-2, 8px);
+  border-top: 1px solid var(--line);
 }
 .meter {
   display: flex;

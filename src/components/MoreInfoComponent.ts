@@ -6,13 +6,21 @@ import { html, LitElement, nothing, type TemplateResult } from "lit"
 import { property, state } from "lit/decorators.js"
 import { icons } from "../icons"
 import { GameState, type GameDetails } from "../models/GameState"
-import { formatDay, formatDayTime, formatSeconds, keyToLabel, toUpperFirst } from "../utils/formattingUtils"
+import {
+  formatDay,
+  formatDayTime,
+  formatFrequency,
+  formatSeconds,
+  keyToLabel,
+  toUpperFirst,
+} from "../utils/formattingUtils"
 import type { CardState } from "../models/CardState"
 import type {
   BatoceraButtonAction,
   DataFreeSpaceEntity,
   HomeAssistant,
   MemoryUsedEntity,
+  NamedEntity,
   ResolvedEntityIds,
   StatsEntities,
 } from "../types"
@@ -36,7 +44,10 @@ const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] =
 ]
 
 /** Host info keys shown elsewhere, left out of the host details list. */
-const OVERVIEW_HOST_KEYS = new Set(["model", "cpu_model", "network_ip_address", "display_resolution"])
+const OVERVIEW_HOST_KEYS = new Set(["model", "network_ip_address", "display_resolution"])
+
+/** Host info keys shown on the performance tab, under the meters. */
+const CPU_HOST_KEYS = new Set(["cpu_model", "cpu_cores", "cpu_threads", "cpu_max_frequency"])
 
 /** Prefix of host info keys about the display (e.g. `display_resolution`), shown in their own section. */
 const DISPLAY_PREFIX = "display_"
@@ -163,6 +174,41 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Renders the hero's status chip: what the system is doing, with a colored dot.
+   *
+   * @returns Chip template.
+   */
+  #renderStatusChip(): TemplateResult {
+    const { text, tone } = this.#getStatus()
+    return html`
+      <div class="hero-chip tone-${tone}">
+        <span class="status-dot"></span>
+        ${text}
+      </div>
+    `
+  }
+
+  /**
+   * Renders the hero's chip with the number of connected controllers, or nothing when none are.
+   *
+   * @returns Chip template, or nothing.
+   */
+  #renderControllerChip(): TemplateResult | typeof nothing {
+    const count = this.cardState.system.controllerCount
+    if (count === 0) return nothing
+    return html`
+      <div
+        class="hero-chip"
+        role="img"
+        aria-label="${count} ${count === 1 ? "controller" : "controllers"} connected"
+      >
+        <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
+        ${count}
+      </div>
+    `
+  }
+
+  /**
    * Renders the hero: the picture blurred behind a status chip, the cover, and the card's title and
    * subtitle.
    *
@@ -170,7 +216,6 @@ export class MoreInfoComponent extends LitElement {
    */
   #renderHero(): TemplateResult {
     const { title, subtitle, pictureUrl } = this.cardState
-    const status = this.#getStatus()
     return html`
       <div class="hero">
         ${
@@ -180,10 +225,7 @@ export class MoreInfoComponent extends LitElement {
               `
             : nothing
         }
-        <div class="status-chip tone-${status.tone}">
-          <span class="status-dot"></span>
-          ${status.text}
-        </div>
+        <div class="hero-chips">${this.#renderStatusChip()} ${this.#renderControllerChip()}</div>
         <div class="hero-body">
           ${
             pictureUrl
@@ -683,18 +725,19 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Gets the temperature meter, amber when warm and red when hot.
+   * Gets a temperature meter, amber when warm and red when hot.
    *
-   * @param entity Temperature entity.
+   * @param temperature Temperature entity and its name.
    * @returns Meter.
    */
-  #temperatureMeter(entity: HassEntityBase): Meter {
+  #temperatureMeter(temperature: NamedEntity): Meter {
+    const { entity, name } = temperature
     const celsius = Number(entity.state)
     let tone: Meter["tone"] = "success"
     if (celsius >= TEMPERATURE.hot) tone = "error"
     else if (celsius >= TEMPERATURE.warm) tone = "warning"
     return {
-      label: "Temperature",
+      label: name,
       icon: icons.mdiThermometer,
       value: this.#formatState(entity),
       percent: (celsius / TEMPERATURE.max) * 100,
@@ -703,30 +746,67 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the performance tab: CPU load, temperature, memory and data partition meters.
+   * Gets the performance tab's meters: CPU load, each temperature, memory and data partition, leaving out
+   * those without an entity.
+   *
+   * @returns Meters, in display order.
+   */
+  #getMeters(): Meter[] {
+    const { cpu_load, temperatures = [], memory_used, data_free_space } = this.stats ?? {}
+    const meters: Meter[] = []
+    if (cpu_load) {
+      meters.push({
+        label: "CPU load",
+        icon: icons.mdiCpu64Bit,
+        value: this.#formatState(cpu_load),
+        percent: Number(cpu_load.state),
+      })
+    }
+    meters.push(...temperatures.map((temperature) => this.#temperatureMeter(temperature)))
+    if (memory_used) meters.push(this.#memoryMeter(memory_used))
+    if (data_free_space) meters.push(this.#diskMeter(data_free_space))
+    return meters
+  }
+
+  /**
+   * Renders CPU details from `batocera-info`: model, cores and threads, and max frequency.
+   *
+   * @returns CPU details template, or nothing when none are known.
+   */
+  #renderCpuInfo(): TemplateResult | typeof nothing {
+    const { cpu_model, cpu_cores, cpu_threads, cpu_max_frequency } = this.cardState.system.hostInfo
+    const rows = this.#renderInfoRows([
+      ["CPU model", cpu_model ?? null],
+      cpu_cores && cpu_threads
+        ? ["CPU cores / threads", `${cpu_cores} / ${cpu_threads}`]
+        : ["CPU cores", cpu_cores ?? null],
+      ["CPU max frequency", cpu_max_frequency ? formatFrequency(cpu_max_frequency) : null],
+    ])
+    return rows === nothing
+      ? nothing
+      : html`
+          <div class="cpu-info">${rows}</div>
+        `
+  }
+
+  /**
+   * Renders the performance tab: meters, then CPU details.
    *
    * @returns Performance tab template.
    */
   #renderPerformance(): TemplateResult {
-    const { cpu_load, temperature, memory_used, data_free_space } = this.stats ?? {}
-    const meters: Meter[] = [
-      ...(cpu_load
-        ? [
-            {
-              label: "CPU load",
-              icon: icons.mdiCpu64Bit,
-              value: this.#formatState(cpu_load),
-              percent: Number(cpu_load.state),
-            },
-          ]
-        : []),
-      ...(temperature ? [this.#temperatureMeter(temperature)] : []),
-      ...(memory_used ? [this.#memoryMeter(memory_used)] : []),
-      ...(data_free_space ? [this.#diskMeter(data_free_space)] : []),
-    ]
-    if (meters.length === 0) return this.#renderEmpty("No system stats found")
+    const meters = this.#getMeters()
+    const cpuInfo = this.#renderCpuInfo()
+    if (cpuInfo === nothing && meters.length === 0) return this.#renderEmpty("No system stats found")
     return html`
-      <div class="meters">${meters.map((meter) => this.#renderMeter(meter))}</div>
+      ${
+        meters.length > 0
+          ? html`
+              <div class="meters">${meters.map((meter) => this.#renderMeter(meter))}</div>
+            `
+          : nothing
+      }
+      ${cpuInfo}
     `
   }
 
@@ -765,7 +845,6 @@ export class MoreInfoComponent extends LitElement {
       ["Model", system.model],
       ["Batocera", system.version],
       ["Uptime", system.uptime],
-      ["CPU", info.cpu_model ?? null],
       ["IP address", info.network_ip_address ?? null],
       ["Resolution", info.display_resolution ?? null],
     ])
@@ -777,14 +856,34 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Gets the diagnostics panel's rows: ROM path and the last settings and control mapping changes.
+   *
+   * @returns Labels and values.
+   */
+  #getDiagnostics(): Fact[] {
+    const { system, game } = this.cardState
+    const { lastSettingsChange, lastControlMappingChange } = system
+    return [
+      ["ROM", game.details.romPath],
+      ["Last settings change", lastSettingsChange ? formatDayTime(lastSettingsChange) : null],
+      [
+        "Last control mapping change",
+        lastControlMappingChange ? formatDayTime(lastControlMappingChange) : null,
+      ],
+    ]
+  }
+
+  /**
    * Renders the system tab: an overview, then collapsed panels for the rest of the host details, the
    * display, and diagnostics.
    *
    * @returns System tab template.
    */
   #renderSystem(): TemplateResult {
-    const { system, game } = this.cardState
-    const hostEntries = Object.entries(system.hostInfo).filter(([key]) => !OVERVIEW_HOST_KEYS.has(key))
+    const { system } = this.cardState
+    const hostEntries = Object.entries(system.hostInfo).filter(
+      ([key]) => !OVERVIEW_HOST_KEYS.has(key) && !CPU_HOST_KEYS.has(key)
+    )
     const hostDetails: Fact[] = hostEntries
       .filter((entry) => !isDisplayEntry(entry))
       .map(([key, value]) => [keyToLabel(key), value])
@@ -800,14 +899,7 @@ export class MoreInfoComponent extends LitElement {
         ...hostDetails,
       ]),
       this.#renderInfoPanel("Display", displayDetails),
-      this.#renderInfoPanel("Diagnostics", [
-        ["ROM", game.details.romPath],
-        ["Last settings change", system.lastSettingsChange ? formatDayTime(system.lastSettingsChange) : null],
-        [
-          "Last control mapping change",
-          system.lastControlMappingChange ? formatDayTime(system.lastControlMappingChange) : null,
-        ],
-      ]),
+      this.#renderInfoPanel("Diagnostics", this.#getDiagnostics()),
     ]
     const hasPanels = panels.some((panel) => panel !== nothing)
     if (overview === nothing && !hasPanels) return this.#renderEmpty("No system details found")

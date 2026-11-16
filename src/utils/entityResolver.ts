@@ -8,11 +8,20 @@ import type {
   ResolvedEntityIds,
   SystemStateEntity,
 } from "../types"
+import type { HassEntity } from "home-assistant-js-websocket"
 
-/** How a Batocera2MQTT entity is recognized on the main sensor's device: its domain and entity ID suffix. */
+/**
+ * How a Batocera2MQTT entity is recognized on the main sensor's device: its domain, plus its entity ID suffix
+ * or what its state looks like. Entity IDs depend on the HA version the entity was added with (HA ignores
+ * the daemon's suggested ID before 2025.10, and keeps an existing entity's ID), so entities whose name
+ * doesn't give the suggested ID are matched by their state instead.
+ */
 interface Matcher {
   domain: string
-  suffix: RegExp
+  /** Matches the entity ID. */
+  suffix?: RegExp
+  /** Matches the entity's state object. */
+  isMatch?(entity: HassEntity): boolean
 }
 
 /**
@@ -27,8 +36,10 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   screensaver_image: { domain: "image", suffix: /_screensaver_game_cover$/u },
   cpu_load: { domain: "sensor", suffix: /_cpu_load$/u },
   memory_used: { domain: "sensor", suffix: /_memory_used$/u },
-  data_free_space: { domain: "sensor", suffix: /_data_free_space$/u },
-  temperature: { domain: "sensor", suffix: /_temperature_\w+$/u },
+  // suggested sensor.<device>_data_free_space; named sensor.<device>_data_partition_free_space
+  data_free_space: { domain: "sensor", isMatch: (entity) => "total_gib" in entity.attributes },
+  // suggested sensor.<device>_temperature_cpu; named sensor.<device>_cpu_temperature
+  temperature: { domain: "sensor", isMatch: (entity) => entity.attributes.device_class === "temperature" },
   quit: { domain: "button", suffix: /_quit$/u },
   shutdown: { domain: "button", suffix: /_shutdown$/u },
   reboot: { domain: "button", suffix: /_reboot$/u },
@@ -69,39 +80,70 @@ const getDeviceEntityIds = (hass: HomeAssistant, mainEntityId: string): string[]
     .map((entry) => entry.entity_id)
 }
 
+/** Entities on the main sensor's device, with their states, for finding the card's entities. */
+interface DeviceEntities {
+  ids: string[]
+  states: HomeAssistant["states"]
+}
+
+/**
+ * Whether an entity on the device matches a matcher.
+ *
+ * @param matcher Matcher to check.
+ * @param id Entity ID.
+ * @param entity Entity state.
+ * @returns True when the domain, and the suffix or state check, match.
+ */
+const isMatchOnDevice = (matcher: Matcher, id: string, entity: HassEntity | undefined): boolean => {
+  const { domain, suffix } = matcher
+  if (!id.startsWith(`${domain}.`)) return false
+  if (suffix != null && !suffix.test(id)) return false
+  if (matcher.isMatch == null) return true
+  return entity != null && matcher.isMatch(entity)
+}
+
+/**
+ * Finds every entity on the main sensor's device for a config key, sorted so the order is stable.
+ *
+ * @param key Config key.
+ * @param device Entities on the main sensor's device.
+ * @returns Entity IDs; empty when none are found or the key isn't discoverable.
+ */
+const findAllOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceEntities): string[] => {
+  const matcher = MATCHERS[key]
+  if (matcher == null) return []
+  const found = device.ids.filter((id) => isMatchOnDevice(matcher, id, device.states[id]))
+  // oxlint-disable-next-line unicorn/no-array-sort -- sorts the new array filter() returned
+  return found.sort()
+}
+
 /**
  * Finds the entity on the main sensor's device for a config key. When several match (e.g. temperature
  * sensors), the alphabetically first is used, so the choice is stable.
  *
  * @param key Config key.
- * @param deviceEntityIds Entity IDs on the main sensor's device.
+ * @param device Entities on the main sensor's device.
  * @returns Entity ID, or null when not found or the key isn't discoverable.
  */
-const findOnDevice = (key: EntityConfigKey | ButtonConfigKey, deviceEntityIds: string[]): string | null => {
-  const matcher = MATCHERS[key]
-  if (matcher == null) return null
-  const matches = deviceEntityIds.filter(
-    (id) => id.startsWith(`${matcher.domain}.`) && matcher.suffix.test(id)
-  )
-  return matches.reduce<string | null>((first, id) => (first == null || id < first ? id : first), null)
-}
+const findOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceEntities): string | null =>
+  findAllOnDevice(key, device)[0] ?? null
 
 /**
  * Resolves one entity ID: a non-blank override wins, otherwise the matching entity on the device.
  *
  * @param key Config key.
  * @param override Entity ID from the card config, if any.
- * @param deviceEntityIds Entity IDs on the main sensor's device.
+ * @param device Entities on the main sensor's device.
  * @returns Entity ID, or null when not configured or found.
  */
 const resolveId = (
   key: EntityConfigKey | ButtonConfigKey,
   override: string | undefined,
-  deviceEntityIds: string[]
+  device: DeviceEntities
 ): string | null => {
   const id = override?.trim()
   if (id) return id
-  return findOnDevice(key, deviceEntityIds)
+  return findOnDevice(key, device)
 }
 
 /**
@@ -131,15 +173,17 @@ const getOverrideValue = (
  * @returns Resolved entity IDs; null for ones not configured or found.
  */
 export const resolveEntityIds = (hass: HomeAssistant, config: BatoceraCardConfig): ResolvedEntityIds => {
-  const deviceEntityIds = getDeviceEntityIds(hass, config.entity)
+  const device: DeviceEntities = { ids: getDeviceEntityIds(hass, config.entity), states: hass.states }
+  const temperatureOverride = config.entities?.temperature?.trim()
 
   return {
     entities: Object.fromEntries(
-      ENTITY_KEYS.map((key) => [key, resolveId(key, config.entities?.[key], deviceEntityIds)])
+      ENTITY_KEYS.map((key) => [key, resolveId(key, config.entities?.[key], device)])
     ) as ResolvedEntityIds["entities"],
     buttons: Object.fromEntries(
-      BUTTON_KEYS.map((key) => [key, resolveId(key, config.buttons?.[key], deviceEntityIds)])
+      BUTTON_KEYS.map((key) => [key, resolveId(key, config.buttons?.[key], device)])
     ) as ResolvedEntityIds["buttons"],
+    temperatures: temperatureOverride ? [temperatureOverride] : findAllOnDevice("temperature", device),
   }
 }
 
@@ -149,10 +193,15 @@ export const resolveEntityIds = (hass: HomeAssistant, config: BatoceraCardConfig
  * @param resolved Entity IDs from `resolveEntityIds`.
  * @returns Every entity and button ID that was found.
  */
-export const listEntityIds = (resolved: ResolvedEntityIds): string[] =>
-  [...Object.values(resolved.entities), ...Object.values(resolved.buttons)].filter(
-    (id): id is string => id != null
-  )
+export const listEntityIds = (resolved: ResolvedEntityIds): string[] => [
+  ...new Set(
+    [
+      ...Object.values(resolved.entities),
+      ...Object.values(resolved.buttons),
+      ...resolved.temperatures,
+    ].filter((id): id is string => id != null)
+  ),
+]
 
 /**
  * Applies basic overrides (current game, selected game, platform, controller count) to the main sensor:

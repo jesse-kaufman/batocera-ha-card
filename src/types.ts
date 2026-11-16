@@ -113,6 +113,8 @@ export type BatoceraButtonOverrides = Partial<Record<ButtonConfigKey, string>>
 export interface ResolvedEntityIds {
   entities: Record<EntityConfigKey, string | null>
   buttons: Record<ButtonConfigKey, string | null>
+  /** Every temperature sensor: the override alone when there is one, otherwise all found on the device. */
+  temperatures: string[]
 }
 
 export interface MemoryUsedEntity extends HassEntityBase {
@@ -123,12 +125,18 @@ export interface DataFreeSpaceEntity extends HassEntityBase {
   attributes: HassEntityAttributeBase & { total_gib?: number; used_percent?: number }
 }
 
+/** Entity with its name, without the device name (e.g. "CPU temperature"). */
+export interface NamedEntity {
+  entity: HassEntityBase
+  name: string
+}
+
 /** System stats entities, by config key; null when not configured or not found. */
 export interface StatsEntities {
   cpu_load: HassEntityBase | null
   memory_used: MemoryUsedEntity | null
   data_free_space: DataFreeSpaceEntity | null
-  temperature: HassEntityBase | null
+  temperatures: NamedEntity[]
 }
 
 /** Image entities, by config key; null when not configured or not found. */

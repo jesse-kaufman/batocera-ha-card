@@ -4,6 +4,7 @@
 const ACRONYMS = new Set(["cpu", "gpu", "ip", "os", "ram", "bios", "ssd", "hdd", "usb", "mac", "id"])
 
 const MS_PER_DAY = 86_400_000
+const MHZ_PER_GHZ = 1000
 
 /**
  * Gets local midnight at the start of a date's day.
@@ -135,3 +136,14 @@ export const formatDay = (date: Date): string => {
  */
 export const formatDayTime = (date: Date): string =>
   `${formatDay(date)} ${date.toLocaleTimeString(undefined, { timeStyle: "short" })}`
+
+/**
+ * Formats a CPU frequency from `batocera-info` (e.g. "4966 MHz") in GHz when it's at least 1 GHz.
+ *
+ * @param value Frequency as reported, e.g. "4966 MHz".
+ * @returns Frequency in GHz (e.g. "5.0 GHz"), or the value as reported when it isn't in MHz.
+ */
+export const formatFrequency = (value: string): string => {
+  const mhz = Number(/^(?<mhz>\d+(?:\.\d+)?)\s*MHz$/iu.exec(value.trim())?.groups?.mhz)
+  return Number.isFinite(mhz) && mhz >= MHZ_PER_GHZ ? `${(mhz / MHZ_PER_GHZ).toFixed(1)} GHz` : value
+}

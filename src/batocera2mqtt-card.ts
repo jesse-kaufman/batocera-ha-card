@@ -13,6 +13,7 @@ import { CardState } from "./models/CardState"
 import { runAction, notify, validateConfig } from "./utils/cardUtils"
 import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
+import { toUpperFirst } from "./utils/formattingUtils"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
 import screenBg from "./assets/styles/screen-background.css"
@@ -26,6 +27,7 @@ import type {
   BatoceraButtonAction,
   ConfigForm,
   ImageEntities,
+  NamedEntity,
   ResolvedEntityIds,
   StatsEntities,
 } from "./types"
@@ -247,8 +249,30 @@ export class BatoceraCard extends LitElement {
       cpu_load: this.#getEntityByKey("cpu_load"),
       memory_used: this.#getEntityByKey("memory_used"),
       data_free_space: this.#getEntityByKey("data_free_space"),
-      temperature: this.#getEntityByKey("temperature"),
+      temperatures: this.#getNamedEntities(this.#resolved?.temperatures ?? []),
     }
+  }
+
+  /**
+   * Gets entities with their names, leaving out the device name HA puts in front (e.g. "Batocera CPU
+   * temperature" becomes "CPU temperature"). The main sensor has no name of its own, so its friendly name is
+   * the device name.
+   *
+   * @param ids Entity IDs.
+   * @returns Entities that exist, with their names.
+   */
+  #getNamedEntities(ids: string[]): NamedEntity[] {
+    const deviceName = this._config
+      ? this.#hass?.states[this._config.entity]?.attributes.friendly_name
+      : undefined
+    return ids.flatMap((id) => {
+      const entity = this.#hass?.states[id]
+      if (entity == null) return []
+      const name = entity.attributes.friendly_name ?? id
+      const shortName =
+        deviceName && name.startsWith(`${deviceName} `) ? name.slice(deviceName.length + 1) : name
+      return [{ entity, name: toUpperFirst(shortName) }]
+    })
   }
 
   /**
