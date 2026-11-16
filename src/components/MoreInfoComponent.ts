@@ -529,7 +529,7 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the game's description in a collapsed panel, or nothing when it has none.
+   * Renders the game's description, or nothing when it has none.
    *
    * @param details Game details.
    * @returns Description template, or nothing.
@@ -538,18 +538,12 @@ export class MoreInfoComponent extends LitElement {
   #renderDescription(details: GameDetails): TemplateResult | typeof nothing {
     if (!details.description) return nothing
     return html`
-      <ha-expansion-panel class="description" outlined>
-        <div slot="header" class="description-header">
-          <ha-svg-icon .path=${icons.mdiTextBoxOutline}></ha-svg-icon>
-          Description
-        </div>
-        <p class="description-text">${details.description}</p>
-      </ha-expansion-panel>
+      <p class="description">${details.description}</p>
     `
   }
 
   /**
-   * Renders the game tab: rating, play stats, details of the game and its platform, and description.
+   * Renders the game tab: rating, play stats, description, and details of the game and its platform.
    *
    * @returns Game tab template.
    */
@@ -584,8 +578,8 @@ export class MoreInfoComponent extends LitElement {
     const parts = [
       hasGame ? this.#renderRating(details) : nothing,
       hasGame ? this.#renderTiles(details) : nothing,
-      this.#renderFacts([...gameFacts, ...platformFacts]),
       hasGame ? this.#renderDescription(details) : nothing,
+      this.#renderFacts([...gameFacts, ...platformFacts]),
     ]
     if (parts.every((part) => part === nothing)) return this.#renderEmpty("No game or platform selected")
     return html`

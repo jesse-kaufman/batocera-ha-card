@@ -216,7 +216,7 @@
   color: var(--secondary-text-color);
 }
 
-/* 4 · game: rating, tiles, facts grid and description */
+/* 4 · game: rating, tiles, description and facts grid */
 .rating-row {
   display: flex;
   align-items: center;
@@ -229,7 +229,7 @@
   color: var(--amber-color, #ffc107);
 
   ha-svg-icon {
-    --mdc-icon-size: 22px;
+    --mdc-icon-size: 18px;
   }
 }
 .rating-value {
@@ -244,6 +244,7 @@
   gap: 6px;
 
   ha-svg-icon {
+    --mdc-icon-size: 18px;
     color: var(--pink-color, #e91e63);
   }
 }
@@ -315,30 +316,20 @@
   }
   dt {
     font-size: var(--ha-font-size-s, 12px);
+    line-height: 1.25;
     color: var(--secondary-text-color);
   }
   dd {
-    margin-top: 2px;
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
 }
 
 /* outlined panels use HA's own header and content padding, so its hover and focus highlight fits the box */
-.description,
 .info-panel {
   --ha-card-border-radius: var(--ha-border-radius-lg, 12px);
 }
-.description-header {
-  display: flex;
-  align-items: center;
-  gap: var(--ha-space-4, 16px);
-
-  ha-svg-icon {
-    color: var(--secondary-text-color);
-  }
-}
-.description-text {
+.description {
   margin: 0;
   line-height: 1.5;
   white-space: pre-line;
