@@ -40,7 +40,8 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   data_free_space: { domain: "sensor", isMatch: (entity) => "total_gib" in entity.attributes },
   // suggested sensor.<device>_temperature_cpu; named sensor.<device>_cpu_temperature
   temperature: { domain: "sensor", isMatch: (entity) => entity.attributes.device_class === "temperature" },
-  quit: { domain: "button", suffix: /_quit$/u },
+  // suggested button.<device>_quit; named button.<device>_quit_game
+  quit: { domain: "button", suffix: /_quit(?:_game)?$/u },
   shutdown: { domain: "button", suffix: /_shutdown$/u },
   reboot: { domain: "button", suffix: /_reboot$/u },
 }
