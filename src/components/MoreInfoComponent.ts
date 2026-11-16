@@ -37,11 +37,14 @@ const TABS: { value: Tab; label: string; icon: string }[] = [
   { value: "system", label: "System", icon: icons.mdiDesktopTowerMonitor },
 ]
 
-/** Label and icon for each action button, in display order; the action is also its CSS class. */
-const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] = [
-  { action: "quit", label: "Quit", icon: icons.mdiCloseCircleOutline },
-  { action: "reboot", label: "Restart", icon: icons.mdiRestart },
-  { action: "shutdown", label: "Shutdown", icon: icons.mdiPower },
+/**
+ * Label and icon for each action button, in display order, and the question it asks once pressed, while
+ * waiting for a second press to confirm; the action is also its CSS class.
+ */
+const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string; confirm: string }[] = [
+  { action: "quit", label: "Quit", icon: icons.mdiCloseCircleOutline, confirm: "Quit game?" },
+  { action: "reboot", label: "Restart", icon: icons.mdiRestart, confirm: "Restart?" },
+  { action: "shutdown", label: "Shutdown", icon: icons.mdiPower, confirm: "Shut down?" },
 ]
 
 /** Host info keys shown elsewhere, left out of the host details list. */
@@ -294,18 +297,24 @@ export class MoreInfoComponent extends LitElement {
 
     return html`
       <div class="actions">
-        ${available.map(({ action, label, icon }) => {
+        ${available.map(({ action, label, icon, confirm }) => {
           const isArmed = this._armed === action
           return html`
             <ha-control-button
               class="${action} ${isArmed ? "armed" : ""}"
               .disabled=${this.#isButtonDisabled(action)}
-              label=${isArmed ? `Press again to ${label.toLowerCase()}` : label}
+              label=${isArmed ? `${confirm} Press again to confirm` : label}
               @click=${() => this.#onButtonClick(action)}
             >
               <span class="action-content">
-                <ha-svg-icon .path=${icon}></ha-svg-icon>
-                ${isArmed ? "Confirm?" : label}
+                ${
+                  isArmed
+                    ? nothing
+                    : html`
+                        <ha-svg-icon .path=${icon}></ha-svg-icon>
+                      `
+                }
+                ${isArmed ? confirm : label}
               </span>
             </ha-control-button>
           `
