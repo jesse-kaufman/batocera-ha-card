@@ -189,13 +189,12 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the hero's chip with the number of connected controllers, or nothing when none are.
+   * Renders the hero's chip with the number of connected controllers, including 0.
    *
-   * @returns Chip template, or nothing.
+   * @returns Chip template.
    */
-  #renderControllerChip(): TemplateResult | typeof nothing {
+  #renderControllerChip(): TemplateResult {
     const count = this.cardState.system.controllerCount
-    if (count === 0) return nothing
     return html`
       <div
         class="hero-chip"
