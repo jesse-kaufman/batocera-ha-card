@@ -43,13 +43,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(12px) saturate(1.3) brightness(0.45);
+  filter: blur(12px) saturate(1.3) brightness(0.35);
   /* hides the blur's faded edges */
   transform: scale(1.1);
 
   /* a real backdrop (fan art, screenshot, title screen) is shown sharp, only dimmed for the text over it */
   &.backdrop {
-    filter: saturate(1.1) brightness(0.45);
+    filter: saturate(1.1) brightness(0.35);
     transform: none;
   }
 }
