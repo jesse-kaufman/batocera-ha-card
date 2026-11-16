@@ -36,7 +36,7 @@ const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string }[] =
 ]
 
 /** Host info keys shown elsewhere, left out of the host details list. */
-const SHOWN_HOST_KEYS = new Set(["model"])
+const OVERVIEW_HOST_KEYS = new Set(["model", "cpu_model", "network_ip_address", "display_resolution"])
 
 /** Prefix of host info keys about the display (e.g. `display_resolution`), shown in their own section. */
 const DISPLAY_PREFIX = "display_"
@@ -293,30 +293,41 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders a list of labelled values, one per row, leaving out those without a value.
+   * Renders labelled values, one per row, leaving out those without a value.
    *
-   * @param heading Section heading.
    * @param rows Labels and values.
    * @returns List template, or nothing when no row has a value.
    */
   // oxlint-disable-next-line class-methods-use-this
-  #renderInfoList(heading: string, rows: Fact[]): TemplateResult | typeof nothing {
+  #renderInfoRows(rows: Fact[]): TemplateResult | typeof nothing {
     const shown = rows.filter((row): row is [string, string] => row[1] != null)
     if (shown.length === 0) return nothing
     return html`
-      <section class="section">
-        <h3 class="section-heading">${heading}</h3>
-        <dl class="info-list">
-          ${shown.map(
-            ([label, value]) => html`
-              <div class="info-row">
-                <dt>${label}</dt>
-                <dd>${value}</dd>
-              </div>
-            `
-          )}
-        </dl>
-      </section>
+      <dl class="info-list">
+        ${shown.map(
+          ([label, value]) => html`
+            <div class="info-row">
+              <dt>${label}</dt>
+              <dd>${value}</dd>
+            </div>
+          `
+        )}
+      </dl>
+    `
+  }
+
+  /**
+   * Renders labelled values in a collapsed panel, or nothing when no row has a value.
+   *
+   * @param heading Panel heading.
+   * @param rows Labels and values.
+   * @returns Panel template, or nothing.
+   */
+  #renderInfoPanel(heading: string, rows: Fact[]): TemplateResult | typeof nothing {
+    const list = this.#renderInfoRows(rows)
+    if (list === nothing) return nothing
+    return html`
+      <ha-expansion-panel class="info-panel" outlined header=${heading}>${list}</ha-expansion-panel>
     `
   }
 
@@ -444,7 +455,7 @@ export class MoreInfoComponent extends LitElement {
   #renderDescription(details: GameDetails): TemplateResult | typeof nothing {
     if (!details.description) return nothing
     return html`
-      <ha-expansion-panel class="description">
+      <ha-expansion-panel class="description" outlined>
         <div slot="header" class="description-header">
           <ha-svg-icon .path=${icons.mdiTextBoxOutline}></ha-svg-icon>
           Description
@@ -725,54 +736,71 @@ export class MoreInfoComponent extends LitElement {
    * @returns Controllers template, or nothing.
    */
   #renderControllers(): TemplateResult | typeof nothing {
-    const { controllers, controllerCount } = this.cardState.system
-    const entries = Object.entries(controllers)
+    const entries = Object.entries(this.cardState.system.controllers)
     if (entries.length === 0) return nothing
     return html`
-      <section class="section">
-        <h3 class="section-heading">Controllers · ${controllerCount}</h3>
-        <ul class="controller-list">
-          ${entries.map(
-            ([device, name]) => html`
-              <li>
-                <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
-                <span class="controller-name">${name}</span>
-                <span class="controller-player">P${Number(device.replace("/dev/input/js", "")) + 1}</span>
-              </li>
-            `
-          )}
-        </ul>
-      </section>
+      <ul class="controller-list" aria-label="Controllers">
+        ${entries.map(
+          ([device, name]) => html`
+            <li>
+              <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
+              <span class="controller-name">${name}</span>
+              <span class="controller-player">P${Number(device.replace("/dev/input/js", "")) + 1}</span>
+            </li>
+          `
+        )}
+      </ul>
     `
   }
 
   /**
-   * Renders the system tab: host, controllers, host details from `batocera-info`, and diagnostics.
+   * Renders the system tab's overview: the most useful host details and the connected controllers.
+   *
+   * @returns Overview template, or nothing when there's nothing to show.
+   */
+  #renderOverview(): TemplateResult | typeof nothing {
+    const { system } = this.cardState
+    const info = system.hostInfo
+    const rows = this.#renderInfoRows([
+      ["Model", system.model],
+      ["Batocera", system.version],
+      ["Uptime", system.uptime],
+      ["CPU", info.cpu_model ?? null],
+      ["IP address", info.network_ip_address ?? null],
+      ["Resolution", info.display_resolution ?? null],
+    ])
+    const controllers = this.#renderControllers()
+    if (rows === nothing && controllers === nothing) return nothing
+    return html`
+      <section class="overview">${rows} ${controllers}</section>
+    `
+  }
+
+  /**
+   * Renders the system tab: an overview, then collapsed panels for the rest of the host details, the
+   * display, and diagnostics.
    *
    * @returns System tab template.
    */
   #renderSystem(): TemplateResult {
     const { system, game } = this.cardState
-    const hostEntries = Object.entries(system.hostInfo).filter(([key]) => !SHOWN_HOST_KEYS.has(key))
+    const hostEntries = Object.entries(system.hostInfo).filter(([key]) => !OVERVIEW_HOST_KEYS.has(key))
     const hostDetails: Fact[] = hostEntries
       .filter((entry) => !isDisplayEntry(entry))
       .map(([key, value]) => [keyToLabel(key), value])
-    // labelled without the prefix, as the section heading says it: "Resolution", "Refresh rate"
+    // labelled without the prefix, as the panel heading says it: "Server", "Refresh rate"
     const displayDetails: Fact[] = hostEntries
       .filter((entry) => isDisplayEntry(entry))
       .map(([key, value]) => [keyToLabel(key.slice(DISPLAY_PREFIX.length)), value])
 
-    const parts = [
-      this.#renderInfoList("Host", [
-        ["Model", system.model],
-        ["Batocera", system.version],
-        ["Uptime", system.uptime],
+    const overview = this.#renderOverview()
+    const panels = [
+      this.#renderInfoPanel("Host", [
         ["Booted", system.bootTime ? formatDayTime(system.bootTime) : null],
+        ...hostDetails,
       ]),
-      this.#renderControllers(),
-      this.#renderInfoList("Details", hostDetails),
-      this.#renderInfoList("Display", displayDetails),
-      this.#renderInfoList("Diagnostics", [
+      this.#renderInfoPanel("Display", displayDetails),
+      this.#renderInfoPanel("Diagnostics", [
         ["ROM", game.details.romPath],
         ["Last settings change", system.lastSettingsChange ? formatDayTime(system.lastSettingsChange) : null],
         [
@@ -781,9 +809,17 @@ export class MoreInfoComponent extends LitElement {
         ],
       ]),
     ]
-    if (parts.every((part) => part === nothing)) return this.#renderEmpty("No system details found")
+    const hasPanels = panels.some((panel) => panel !== nothing)
+    if (overview === nothing && !hasPanels) return this.#renderEmpty("No system details found")
     return html`
-      ${parts}
+      ${overview}
+      ${
+        hasPanels
+          ? html`
+              <div class="info-panels">${panels}</div>
+            `
+          : nothing
+      }
     `
   }
 

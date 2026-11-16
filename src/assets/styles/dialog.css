@@ -289,10 +289,10 @@
   }
 }
 
-.description {
-  border-top: 1px solid var(--line);
-  --expansion-panel-summary-padding: 0;
-  --expansion-panel-content-padding: 0 0 var(--ha-space-2, 8px);
+/* outlined panels use HA's own header and content padding, so its hover and focus highlight fits the box */
+.description,
+.info-panel {
+  --ha-card-border-radius: var(--ha-border-radius-lg, 12px);
 }
 .description-header {
   display: flex;
@@ -400,11 +400,16 @@
   color: var(--secondary-text-color);
 }
 
-/* 7 · system: labelled lists and controllers */
-.section-heading {
-  margin: 0 0 var(--ha-space-1, 4px);
-  font-size: var(--ha-font-size-m, 14px);
-  font-weight: var(--ha-font-weight-medium, 500);
+/* 7 · system: an overview, then collapsed panels for the less used details */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-2, 8px);
+}
+.info-panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-2, 8px);
 }
 .info-row {
   display: flex;
