@@ -670,7 +670,6 @@ export class MoreInfoComponent extends LitElement {
         ]
       : []
     const platformFacts: Fact[] = [
-      ["Platform", shownPlatform.name],
       ["Manufacturer", shownPlatform.manufacturer],
       ["Platform released", shownPlatform.releaseYear?.toString() ?? null],
       ["Type", shownPlatform.hardwareType == null ? null : toUpperFirst(shownPlatform.hardwareType)],
