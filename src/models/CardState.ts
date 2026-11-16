@@ -19,6 +19,11 @@ export class CardState {
   public subtitle: string
   /** URL to picture to display in card. */
   public pictureUrl: string | null
+  /**
+   * URL to the game backdrop (fan art, screenshot or title screen), or null when the game has none (the
+   * backdrop entity then holds the default image) or the entity isn't found.
+   */
+  public backdropUrl: string | null
   /** Text for card footer (e.g. "BATOCERA 41 · 12d UP"). */
   public footerText: string
   /** Whether the picture comes from a game cover entity (cover art or the default image), not a platform logo. */
@@ -50,6 +55,9 @@ export class CardState {
     this.subtitle = this.#getCardSubtitle()
     const picture = this.#getPictureEntity(images)
     this.pictureUrl = CardState.#getPictureUrl(picture)
+    this.backdropUrl = attributes.backdrop_source
+      ? CardState.#getPictureUrl(CardState.#firstWithImage(images.game_backdrop))
+      : null
     // Includes the default image, which game cover entities hold when there's no cover or the box is off.
     this.isGameCover =
       picture != null &&

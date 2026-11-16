@@ -79,6 +79,11 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   last_settings_change?: string
   last_control_mapping_change?: string
   screensaver: boolean
+  /**
+   * Media the game backdrop was taken from (e.g. "fanart", "screenshot"); missing while it holds the default
+   * image.
+   */
+  backdrop_source?: string
   screensaver_game?: string
   screensaver_platform?: string
   host?: HostAttributes
@@ -96,6 +101,7 @@ export type ImageConfigKey =
   | "current_platform_logo"
   | "selected_game_cover"
   | "screensaver_image"
+  | "game_backdrop"
 
 export type StatsConfigKey = "cpu_load" | "memory_used" | "data_free_space" | "temperature"
 

@@ -212,6 +212,21 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Renders the hero's background: the game backdrop (fan art, screenshot or title screen) when there is
+   * one, otherwise the card's picture, blurred.
+   *
+   * @returns Background template, or nothing when there's no picture.
+   */
+  #renderHeroArt(): TemplateResult | typeof nothing {
+    const { backdropUrl, pictureUrl } = this.cardState
+    const url = backdropUrl ?? pictureUrl
+    if (url == null) return nothing
+    return html`
+      <img class="hero-art ${backdropUrl ? "backdrop" : ""}" src=${url} alt="" aria-hidden="true" />
+    `
+  }
+
+  /**
    * Renders the hero's status chip: what the system is doing, with a colored dot.
    *
    * @returns Chip template.
@@ -255,13 +270,7 @@ export class MoreInfoComponent extends LitElement {
     const { title, subtitle, pictureUrl } = this.cardState
     return html`
       <div class="hero">
-        ${
-          pictureUrl
-            ? html`
-                <img class="hero-art" src=${pictureUrl} alt="" aria-hidden="true" />
-              `
-            : nothing
-        }
+        ${this.#renderHeroArt()}
         <div class="hero-chips">${this.#renderStatusChip()} ${this.#renderControllerChip()}</div>
         <div class="hero-body">
           ${

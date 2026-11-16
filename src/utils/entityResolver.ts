@@ -34,6 +34,7 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   current_platform_logo: { domain: "image", suffix: /_selected_platform_logo$/u },
   selected_game_cover: { domain: "image", suffix: /_selected_game_cover$/u },
   screensaver_image: { domain: "image", suffix: /_screensaver_game_cover$/u },
+  game_backdrop: { domain: "image", suffix: /_game_backdrop$/u },
   cpu_load: { domain: "sensor", suffix: /_cpu_load$/u },
   memory_used: { domain: "sensor", suffix: /_memory_used$/u },
   // suggested sensor.<device>_data_free_space; named sensor.<device>_data_partition_free_space
@@ -55,6 +56,7 @@ const ENTITY_KEYS: EntityConfigKey[] = [
   "current_platform_logo",
   "selected_game_cover",
   "screensaver_image",
+  "game_backdrop",
   "cpu_load",
   "memory_used",
   "data_free_space",

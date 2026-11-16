@@ -236,6 +236,7 @@ export class BatoceraCard extends LitElement {
       current_platform_logo: this.#getEntityByKey("current_platform_logo"),
       selected_game_cover: this.#getEntityByKey("selected_game_cover"),
       screensaver_image: this.#getEntityByKey("screensaver_image"),
+      game_backdrop: this.#getEntityByKey("game_backdrop"),
     }
   }
 
