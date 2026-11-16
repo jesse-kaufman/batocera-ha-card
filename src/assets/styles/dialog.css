@@ -43,9 +43,19 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(24px) saturate(1.3) brightness(0.45);
+  filter: blur(12px) saturate(1.3) brightness(0.45);
   /* hides the blur's faded edges */
-  transform: scale(1.2);
+  transform: scale(1.1);
+}
+/* scanlines over the art, the same as the card's screen (.grill in card.css); under the chips and text, so
+   they stay sharp */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(rgba(0, 0, 0, 0.2) 0 1px, rgba(0, 0, 0, 0) 1px 2px);
 }
 .hero-chips {
   display: flex;
@@ -93,7 +103,6 @@
   max-height: 104px;
   max-width: 40%;
   border-radius: var(--ha-border-radius-sm, 4px);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
 }
 .hero-text {
   min-width: 0;
