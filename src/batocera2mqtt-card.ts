@@ -291,13 +291,12 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Opens Home Assistant's more info dialog for an entity, closing this card's dialog first so the two don't
-   * stack.
+   * Opens Home Assistant's more info dialog for an entity over this card's dialog, which stays open beneath
+   * it, so closing it returns to this card's dialog.
    *
    * @param entityId Entity to show.
    */
   #openEntityMoreInfo(entityId: string): void {
-    this.#closeMoreInfo()
     this.dispatchEvent(
       new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })
     )
