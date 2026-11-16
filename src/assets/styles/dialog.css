@@ -150,8 +150,8 @@
   --control-button-background-opacity: 0.15;
 }
 .quit {
-  --control-button-icon-color: var(--warning-color);
-  --control-button-background-color: var(--warning-color);
+  --control-button-icon-color: var(--blue-color, #2196f3);
+  --control-button-background-color: var(--blue-color, #2196f3);
   --control-button-background-opacity: 0.15;
 }
 
