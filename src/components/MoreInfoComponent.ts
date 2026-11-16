@@ -4,6 +4,7 @@
 
 import { html, LitElement, nothing, type TemplateResult } from "lit"
 import { property, state } from "lit/decorators.js"
+import { CONFIRM_MS } from "../config"
 import { icons } from "../icons"
 import { GameState, type GameDetails } from "../models/GameState"
 import {
@@ -109,6 +110,20 @@ export class MoreInfoComponent extends LitElement {
 
   /** Selected tab. */
   @state() private accessor _tab: Tab = "game"
+  /** Button pressed once and waiting for a second press to run, or null. */
+  @state() private accessor _armed: BatoceraButtonAction | null = null
+
+  /** Timer that disarms `_armed` when it isn't pressed again in time. */
+  #disarmTimer?: ReturnType<typeof setTimeout>
+
+  /**
+   * Disarms any button waiting for a second press when the dialog is removed.
+   */
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback()
+    globalThis.clearTimeout(this.#disarmTimer)
+    this._armed = null
+  }
 
   /**
    * Creates render root.
@@ -132,6 +147,26 @@ export class MoreInfoComponent extends LitElement {
         composed: true,
       })
     )
+  }
+
+  /**
+   * Handles a button press: the first press arms the button, and a second press within `CONFIRM_MS` runs
+   * its action, so an accidental press does nothing.
+   *
+   * @param action Pressed button's action.
+   */
+  #onButtonClick(action: BatoceraButtonAction): void {
+    if (this.#isButtonDisabled(action)) return
+    globalThis.clearTimeout(this.#disarmTimer)
+    if (this._armed === action) {
+      this._armed = null
+      this.#onButtonPress(action)
+      return
+    }
+    this._armed = action
+    this.#disarmTimer = globalThis.setTimeout(() => {
+      this._armed = null
+    }, CONFIRM_MS)
   }
 
   /**
@@ -260,19 +295,17 @@ export class MoreInfoComponent extends LitElement {
     return html`
       <div class="actions">
         ${available.map(({ action, label, icon }) => {
-          const disabled = this.#isButtonDisabled(action)
+          const isArmed = this._armed === action
           return html`
             <ha-control-button
-              class=${action}
-              .disabled=${disabled}
-              label=${label}
-              @click=${() => {
-                if (!disabled) this.#onButtonPress(action)
-              }}
+              class="${action} ${isArmed ? "armed" : ""}"
+              .disabled=${this.#isButtonDisabled(action)}
+              label=${isArmed ? `Press again to ${label.toLowerCase()}` : label}
+              @click=${() => this.#onButtonClick(action)}
             >
               <span class="action-content">
                 <ha-svg-icon .path=${icon}></ha-svg-icon>
-                ${label}
+                ${isArmed ? "Confirm?" : label}
               </span>
             </ha-control-button>
           `

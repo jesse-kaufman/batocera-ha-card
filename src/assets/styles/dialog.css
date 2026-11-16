@@ -118,6 +118,10 @@
     height: 48px;
     --control-button-border-radius: 999px;
   }
+  /* pressed once, waiting for a second press: a stronger fill until it's confirmed or times out */
+  .armed {
+    --control-button-background-opacity: 0.4;
+  }
 }
 .action-content {
   display: inline-flex;
