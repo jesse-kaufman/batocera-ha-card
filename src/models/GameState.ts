@@ -48,6 +48,8 @@ export class GameState {
   public screensaver: string | null
   /** Details of the selected game (also the running game while playing). */
   public details: GameDetails
+  /** Details of the game shown by the screensaver, or null when unknown. */
+  public screensaverDetails: GameDetails | null
 
   /** No game selected text. */
   public static NoGameSelected = "No game selected"
@@ -66,6 +68,7 @@ export class GameState {
     this.lastAchievementAt =
       attributes.last_achievement_at == null ? null : new Date(attributes.last_achievement_at)
     this.details = GameState.#getDetails(attributes)
+    this.screensaverDetails = GameState.#getScreensaverDetails(attributes)
   }
 
   /**
@@ -90,6 +93,33 @@ export class GameState {
       lastPlayed: toDate(attributes.game_last_played),
       description: attributes.game_description ?? null,
       romPath: attributes.rom_path ?? null,
+    }
+  }
+
+  /**
+   * Gets details of the game shown by the screensaver from the main sensor's `screensaver_details` attribute.
+   *
+   * @param attributes Main sensor attributes.
+   * @returns Game details, or null when the attribute is missing.
+   */
+  // oxlint-disable-next-line complexity
+  static #getScreensaverDetails(attributes: SystemStateSensorAttributes): GameDetails | null {
+    const details = attributes.screensaver_details
+    if (details == null) return null
+    return {
+      genre: details.genre ?? null,
+      developer: details.developer ?? null,
+      publisher: details.publisher ?? null,
+      family: details.family ?? null,
+      players: details.players ?? null,
+      releaseDate: toDate(details.release_date),
+      rating: details.rating ?? null,
+      favorite: details.favorite ?? false,
+      playCount: details.play_count ?? null,
+      playTime: details.play_time ?? null,
+      lastPlayed: toDate(details.last_played),
+      description: details.description ?? null,
+      romPath: null,
     }
   }
 

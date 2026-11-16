@@ -610,9 +610,12 @@ export class MoreInfoComponent extends LitElement {
    */
   // oxlint-disable-next-line complexity
   #renderGame(): TemplateResult {
-    const { game, platform } = this.cardState
-    const { details } = game
-    const hasGame = game.selected !== GameState.NoGameSelected
+    const { game, platform, system } = this.cardState
+    // matches the hero, which shows the screensaver's game while it runs (see CardState's title)
+    const isScreensaver = system.state === "Screensaver" && game.screensaver != null
+    const details = isScreensaver ? game.screensaverDetails : game.details
+    const shownPlatform = isScreensaver ? platform.screensaverDetails : platform.details
+    const hasGame = details != null && (isScreensaver || game.selected !== GameState.NoGameSelected)
 
     const gameFacts: Fact[] = hasGame
       ? [
@@ -630,10 +633,10 @@ export class MoreInfoComponent extends LitElement {
         ]
       : []
     const platformFacts: Fact[] = [
-      ["Platform", platform.name],
-      ["Manufacturer", platform.manufacturer],
-      ["Platform released", platform.releaseYear?.toString() ?? null],
-      ["Type", platform.hardwareType == null ? null : toUpperFirst(platform.hardwareType)],
+      ["Platform", shownPlatform.name],
+      ["Manufacturer", shownPlatform.manufacturer],
+      ["Platform released", shownPlatform.releaseYear?.toString() ?? null],
+      ["Type", shownPlatform.hardwareType == null ? null : toUpperFirst(shownPlatform.hardwareType)],
     ]
 
     const parts = [

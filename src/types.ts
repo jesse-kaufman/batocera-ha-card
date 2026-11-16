@@ -41,6 +41,31 @@ export interface HostAttributes {
   info?: Record<string, string> & { model?: string }
 }
 
+/**
+ * Details of the game shown by the screensaver (`screensaver_details` attribute); unknown fields are left
+ * out.
+ */
+export interface ScreensaverDetailsAttribute {
+  description?: string
+  genre?: string
+  developer?: string
+  publisher?: string
+  family?: string
+  players?: string
+  /** Date only, e.g. "1992-01-01". */
+  release_date?: string
+  /** Rating from 0 to 1; missing when unrated. */
+  rating?: number
+  favorite?: boolean
+  play_count?: number
+  last_played?: string
+  /** Total time played, in seconds. */
+  play_time?: number
+  platform_manufacturer?: string
+  platform_hardware_type?: string
+  platform_release_year?: number
+}
+
 export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   connected_controllers?: Controller
   controller_count?: number
@@ -86,6 +111,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   backdrop_source?: string
   screensaver_game?: string
   screensaver_platform?: string
+  /** Details of the game shown by the screensaver; kept after it stops, like `screensaver_game`. */
+  screensaver_details?: ScreensaverDetailsAttribute
   host?: HostAttributes
 }
 
