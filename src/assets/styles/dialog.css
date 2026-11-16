@@ -1,3 +1,15 @@
+/* pin the dialog near the top, like HA's own more info dialog (HA's shared fixed-top dialog style), so it
+   grows downward instead of re-centering when the tab's content changes height; full screen on phones */
+ha-dialog {
+  --vertical-align-dialog: flex-start;
+  --dialog-surface-margin-top: var(--ha-space-10, 40px);
+}
+@media (width <= 450px), (height <= 500px) {
+  ha-dialog {
+    --dialog-surface-margin-top: 0px;
+  }
+}
+
 /* more info dialog: art hero, actions, tab bar, then the selected tab's content */
 .more-info {
   --tile-background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
