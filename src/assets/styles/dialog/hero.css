@@ -14,6 +14,17 @@
   /* shown when there's no picture (e.g. when off) */
   background: linear-gradient(160deg, rgb(164 60 255 / 0.3), #05040a 70%);
   color: #fff;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgb(14 14 18 / 0.8), rgb(14 14 18 / 0.35) 25%, rgb(14 14 18 / 0) 55%),
+      repeating-linear-gradient(rgba(0, 0, 0, 0.8) 0 1px, rgba(0, 0, 0, 0.7) 1px 2px);
+  }
 }
 
 /* Hero image artwork */
@@ -35,50 +46,47 @@
     transform: none;
   }
 }
-/* Scan lines over the art, the same as the card's screen (.grill in card.css); under the chips and text, so
-   they stay sharp */
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(rgba(0, 0, 0, 0.8) 0 1px, rgba(0, 0, 0, 0.7) 1px 2px);
-}
+
 .hero-chips {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--ha-space-2, 8px);
-}
-.hero-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ha-space-2, 8px);
-  padding: 4px 12px 4px 10px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.55);
-  font-size: var(--ha-font-size-s, 14px);
-  font-weight: var(--ha-font-weight-medium, 500);
 
-  ha-svg-icon {
-    --mdc-icon-size: 18px;
-  }
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ha-space-2, 8px);
+    padding: 4px 12px 4px 10px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
+    font-size: var(--ha-font-size-s, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
 
-  /* status chip's dot, colored by the chip's tone */
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--grey-color, #9e9e9e);
-  }
-  &.tone-on .status-dot {
-    background: var(--light-green-color, #8bc34a);
-    box-shadow: 0 0 6px var(--light-green-color, #8bc34a);
-  }
-  &.tone-standby .status-dot {
-    background: var(--amber-color, #ffc107);
-    box-shadow: 0 0 6px var(--amber-color, #ffc107);
+    ha-svg-icon {
+      --mdc-icon-size: 18px;
+    }
+
+    /* Status chip's dot, colored by the chip's tone. */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--grey-color, #9e9e9e);
+    }
+    &.tone-on .status-dot {
+      background: var(--light-green-color, #8bc34a);
+      box-shadow: 0 0 6px var(--light-green-color, #8bc34a);
+    }
+    &.tone-standby .status-dot {
+      background: var(--amber-color, #ffc107);
+      box-shadow: 0 0 6px var(--amber-color, #ffc107);
+    }
+
+    /* Chip that opens entity more info dialog when clicked. */
+    &[data-entity-id]:hover {
+      background: rgb(0 0 0 / 0.75);
+    }
   }
 }
 
@@ -87,41 +95,37 @@
   align-items: flex-end;
   gap: var(--ha-space-4, 16px);
   min-width: 0;
-}
-.hero-cover {
-  flex: none;
-  max-height: 104px;
-  max-width: 40%;
-  border-radius: var(--ha-border-radius-sm, 4px);
-  /* dark navy, like Batocera's splash screen, behind transparent images (the default image), so they fill
-     the box the shadow is cast from */
-  background-color: color-mix(in srgb, var(--indigo-color, #3f51b5) 30%, black);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
-}
-.hero-text {
-  min-width: 0;
-  margin-bottom: var(--ha-space-2, 12px);
-}
-.hero-title {
-  font-size: var(--ha-font-size-2xl, 24px);
-  font-weight: var(--ha-font-weight-bold, 700);
-  /* tight, so long titles that wrap read as one block; nothing clips, so descenders are safe */
-  line-height: 1.05;
-  overflow-wrap: anywhere;
-}
-/* platform, under the title; tight like it, so the three lines sit close together */
-.hero-subtitle {
-  line-height: 1.2;
-  opacity: 0.8;
-}
-/* how long the running game has been playing, above the title */
-.hero-elapsed {
-  margin-bottom: 3px;
-  line-height: 1.2;
-  font-size: var(--ha-font-size-s, 12px);
-  opacity: 0.6;
-}
 
-.hero-chip[data-entity-id]:hover {
-  background: rgb(0 0 0 / 0.75);
+  .hero-cover {
+    flex: none;
+    max-height: 164px;
+    max-width: 40%;
+    border-radius: var(--ha-border-radius-sm, 4px);
+    background-color: color-mix(in srgb, var(--indigo-color, #3f51b5) 30%, black);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  }
+
+  .hero-text {
+    min-width: 0;
+    margin-bottom: var(--ha-space-2, 12px);
+
+    .hero-elapsed {
+      margin-bottom: 3px;
+      line-height: 1.2;
+      font-size: var(--ha-font-size-s, 12px);
+      opacity: 0.6;
+    }
+
+    .hero-title {
+      font-size: var(--ha-font-size-2xl, 24px);
+      font-weight: var(--ha-font-weight-bold, 700);
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-subtitle {
+      line-height: 1.2;
+      opacity: 0.8;
+    }
+  }
 }
