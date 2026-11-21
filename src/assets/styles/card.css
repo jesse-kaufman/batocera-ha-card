@@ -1,4 +1,4 @@
-/* the card's own width, for sizing the bezels (cqi units) */
+/* the card's own width, for sizing the bezels and title text (cqi units) */
 :host {
   display: block;
   container-type: inline-size;
@@ -17,6 +17,8 @@ ha-card.card {
   --indicator-standby: var(--amber-color);
   --yellow-text: var(--amber-color);
   --text-color: light-dark(black, white);
+  /* small label text (P1-P4, system info): full size on normal-width cards, smaller on narrow ones */
+  --small-text-size: clamp(calc(var(--ha-font-size-xs) * 0.8), 2.75cqi, var(--ha-font-size-xs));
 
   --screen-vignette: light-dark(
     inset 0 -2px 50px 5px rgba(255, 255, 255, 0.5),
@@ -157,12 +159,13 @@ ha-card.card {
     overflow: hidden;
     line-height: 1.1em;
     text-overflow: ellipsis;
-    font-size: var(--ha-font-size-xl);
+    /* full size on normal-width cards, smaller on narrow ones (cqi is of the card's width) */
+    font-size: clamp(var(--ha-font-size-m), 5.5cqi, var(--ha-font-size-xl));
     opacity: 0.6;
   }
 
   .subtitle {
-    font-size: var(--ha-font-size-s);
+    font-size: clamp(var(--ha-font-size-xs), 3.5cqi, var(--ha-font-size-s));
     line-height: 1.2em;
     /* keeps its line when empty (e.g. collections), so the card height doesn't change */
     min-height: 1.2em;
@@ -187,7 +190,7 @@ ha-card.card {
     }
     .label {
       font-family: "JetBrains Mono", monospace;
-      font-size: var(--ha-font-size-xs);
+      font-size: var(--small-text-size);
       line-height: 1em;
       opacity: 0.3;
       margin-top: 4px;
@@ -243,7 +246,7 @@ ha-card.card {
   .system-info {
     font-family: "JetBrains Mono", monospace;
     font-weight: var(--ha-font-weight-medium);
-    font-size: var(--ha-font-size-xs);
+    font-size: var(--small-text-size);
     letter-spacing: 0.1em;
     line-height: 1em;
     opacity: 0.5;

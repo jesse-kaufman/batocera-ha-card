@@ -79,8 +79,9 @@ export class CardState {
    */
   #getFooterText(): string {
     const { version, uptime } = this.system
-    const name = version == null ? "BATOCERA" : `BATOCERA ${version}`
-    return uptime == null ? name : `${name} · ${uptime} UP`
+    // non-breaking spaces everywhere but after the dot, so a narrow card wraps only there
+    const name = version == null ? "BATOCERA" : `BATOCERA\u00A0${version}`
+    return uptime == null ? name : `${name}\u00A0· ${uptime}\u00A0UP`
   }
 
   /**
