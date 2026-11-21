@@ -30,12 +30,23 @@
    the rows' own. */
 .controller-list {
   list-style: none;
+  /* room around a hovered row's background, clear of the panel's header, border and the other rows */
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 4px;
 
   li {
     display: flex;
     align-items: center;
     gap: var(--ha-space-3, 12px);
     padding: 6px 0;
+  }
+  /* hover background 4px out from the content rather than dialog.css's 6px, keeping it 4px clear of the
+     panel's border; same specificity as that rule, so it wins by coming later */
+  li[data-entity-id] {
+    margin-inline: -4px;
+    padding-inline: 4px;
   }
   ha-svg-icon {
     color: var(--secondary-text-color);
@@ -46,6 +57,8 @@
     overflow-wrap: anywhere;
   }
   .controller-player {
+    /* balances the left, where the icon's glyph sits inset in its box (as on the performance tab's meters) */
+    padding-right: 4px;
     font-size: var(--ha-font-size-s, 12px);
     font-weight: var(--ha-font-weight-medium, 500);
     color: var(--secondary-text-color);

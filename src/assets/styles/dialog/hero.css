@@ -104,12 +104,21 @@
 .hero-title {
   font-size: var(--ha-font-size-2xl, 24px);
   font-weight: var(--ha-font-weight-bold, 700);
-  line-height: 1.2;
+  /* tight, so long titles that wrap read as one block; nothing clips, so descenders are safe */
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
+/* platform, under the title; tight like it, so the three lines sit close together */
 .hero-subtitle {
-  margin-top: 2px;
+  line-height: 1.2;
   opacity: 0.8;
+}
+/* how long the running game has been playing, above the title */
+.hero-elapsed {
+  margin-bottom: 3px;
+  line-height: 1.2;
+  font-size: var(--ha-font-size-s, 12px);
+  opacity: 0.6;
 }
 
 .hero-chip[data-entity-id]:hover {

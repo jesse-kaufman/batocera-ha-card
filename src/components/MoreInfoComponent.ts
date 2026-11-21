@@ -329,13 +329,15 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the hero: the picture blurred behind a status chip, the cover, and the card's title and
-   * subtitle.
+   * Renders the hero: the picture blurred behind a status chip, the cover, how long the game has been
+   * playing, and the card's title and subtitle.
    *
    * @returns Hero template.
    */
   #renderHero(): TemplateResult {
-    const { title, subtitle, coverUrl } = this.cardState
+    const { title, subtitle, coverUrl, game } = this.cardState
+    // null unless playing; kept current by the card's 30s refresh, which builds a new CardState each time
+    const { elapsedTime } = game
     return html`
       <div class="hero">
         ${this.#renderHeroArt()}
@@ -349,6 +351,15 @@ export class MoreInfoComponent extends LitElement {
               : nothing
           }
           <div class="hero-text">
+            ${
+              elapsedTime
+                ? html`
+                    <div class="hero-elapsed">
+                      ${elapsedTime === "just now" ? "Just started" : `Playing for ${elapsedTime}`}
+                    </div>
+                  `
+                : nothing
+            }
             <div class="hero-title">${title === "Unknown" ? "Batocera" : title}</div>
             ${
               subtitle
