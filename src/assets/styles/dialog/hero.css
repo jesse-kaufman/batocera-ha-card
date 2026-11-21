@@ -9,7 +9,7 @@
   justify-content: space-between;
   gap: var(--ha-space-6, 24px);
   min-height: 180px;
-  padding: var(--ha-space-4, 16px);
+  padding: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
   border-radius: var(--ha-border-radius-xl, 24px);
   /* shown when there's no picture (e.g. when off) */
   background: linear-gradient(160deg, rgb(164 60 255 / 0.3), #05040a 70%);
