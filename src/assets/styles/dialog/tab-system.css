@@ -1,13 +1,14 @@
-/* System tab in more info dialog: an overview, then panels for controllers (open) and the less used details
-   (collapsed). Rows shared with the performance tab (see dialog.css). */
+/* System tab in more info dialog. */
+
+/* Top overview section. */
 .overview {
   display: flex;
   flex-direction: column;
   gap: var(--ha-space-2, 8px);
-  /* lines up with the rows in the panels below: their 1px border plus ha-expansion-panel's 8px padding */
   padding-inline: calc(var(--ha-space-2, 8px) + 1px);
 }
 
+/* Collapsable info panels. */
 .info-panels {
   display: flex;
   flex-direction: column;
@@ -26,41 +27,43 @@
   }
 }
 
-/* Connected controllers, by player. Kept top level, so linked rows' hover padding (see dialog.css) outranks
-   the rows' own. */
+/* List of connected controllers. */
 .controller-list {
   list-style: none;
-  /* room around a hovered row's background, clear of the panel's header, border and the other rows */
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding-block: 4px;
 
+  /* Controller row in list. */
   li {
     display: flex;
     align-items: center;
     gap: var(--ha-space-3, 12px);
     padding: 6px 0;
-  }
-  /* hover background 4px out from the content rather than dialog.css's 6px, keeping it 4px clear of the
-     panel's border; same specificity as that rule, so it wins by coming later */
-  li[data-entity-id] {
-    margin-inline: -4px;
-    padding-inline: 4px;
-  }
-  ha-svg-icon {
-    color: var(--secondary-text-color);
-  }
-  .controller-name {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .controller-player {
-    /* balances the left, where the icon's glyph sits inset in its box (as on the performance tab's meters) */
-    padding-right: 4px;
-    font-size: var(--ha-font-size-s, 12px);
-    font-weight: var(--ha-font-weight-medium, 500);
-    color: var(--secondary-text-color);
+
+    /* Controller row that opens more info dialog when clicked. */
+    &[data-entity-id] {
+      margin-inline: -4px;
+      padding-inline: 4px;
+    }
+
+    ha-svg-icon {
+      color: var(--secondary-text-color);
+    }
+
+    .controller-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .controller-player {
+      /* balances the left, where the icon's glyph sits inset in its box (as on the performance tab's meters) */
+      padding-right: 4px;
+      font-size: var(--ha-font-size-s, 12px);
+      font-weight: var(--ha-font-weight-medium, 500);
+      color: var(--secondary-text-color);
+    }
   }
 }

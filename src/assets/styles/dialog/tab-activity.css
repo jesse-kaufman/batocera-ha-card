@@ -1,47 +1,49 @@
-/* Activity tab in more info dialog: a timeline of recent events, icons joined by a line. Icon circle shared
-   with the game tab, and linked events' hover background shared with other rows (see dialog.css). */
+/* Activity tab in more info dialog. */
+
 .timeline {
   list-style: none;
+}
 
-  .event {
-    position: relative;
-    display: flex;
-    gap: var(--ha-space-4, 16px);
-    /* even padding, so a linked event's hover background sits evenly around it (6px, like its sides); events
-       are spaced apart by margin, 16px between them in all */
-    padding-block: 6px;
+/* Event on timeline. */
+.event {
+  position: relative;
+  display: flex;
+  gap: var(--ha-space-4, 16px);
+  padding-block: 6px;
 
-    &:not(:last-child) {
-      margin-bottom: 4px;
-    }
-    /* line to the next event's icon, 4px clear of each: from below this icon (6px padding + 40px + 4px) to
-       above the next (its 6px padding + 4px margin - 4px, past this event's bottom) */
-    &:not(:last-child)::before {
-      content: "";
-      position: absolute;
-      left: 19px;
-      top: 50px;
-      bottom: -6px;
-      width: 2px;
-      background: var(--line);
-    }
-    /* the line is placed from the event's edge, which a linked event's padding moves; after the rule above,
-       which it overrides */
-    &[data-entity-id]::before {
-      left: 25px;
-    }
+  &:not(:last-child) {
+    margin-bottom: 4px;
   }
+
+  /* Line to the next event's icon. */
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 50px;
+    bottom: -6px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  &[data-entity-id]::before {
+    left: 25px;
+  }
+
+  /* Event text container. */
   .event-text {
     min-width: 0;
-  }
-  .event-label,
-  .event-supporting {
-    font-size: var(--ha-font-size-s, 12px);
-    color: var(--secondary-text-color);
-  }
-  .event-value {
-    font-size: var(--ha-font-size-l, 16px);
-    font-weight: var(--ha-font-weight-medium, 500);
-    overflow-wrap: anywhere;
+
+    .event-label,
+    .event-supporting {
+      font-size: var(--ha-font-size-s, 12px);
+      color: var(--secondary-text-color);
+    }
+
+    .event-value {
+      font-size: var(--ha-font-size-l, 16px);
+      font-weight: var(--ha-font-weight-medium, 500);
+      overflow-wrap: anywhere;
+    }
   }
 }

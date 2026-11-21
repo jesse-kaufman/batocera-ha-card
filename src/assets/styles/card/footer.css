@@ -1,0 +1,90 @@
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  .speaker {
+    display: flex;
+    gap: 3px;
+
+    .slot {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--text-color);
+      opacity: 0.1;
+
+      /* lit as a CPU load meter, styled like the power indicator (below) */
+      &.on {
+        opacity: 1;
+      }
+    }
+  }
+
+  .system-info {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: var(--ha-font-weight-medium);
+    font-size: var(--small-text-size);
+    letter-spacing: 0.1em;
+    line-height: 1em;
+    opacity: 0.5;
+  }
+
+  .power-indicator {
+    margin-left: auto;
+    display: flex;
+    flex-direction: row;
+    line-height: 1em;
+    align-items: center;
+    gap: var(--ha-space-1);
+    @media (prefers-color-scheme: light) {
+      mix-blend-mode: overlay;
+    }
+
+    &::after {
+      content: "ON";
+      font-weight: var(--ha-font-weight-medium);
+      font-family: "JetBrains Mono", monospace;
+      font-size: var(--ha-font-size-xs);
+      color: var(--indicator-on);
+      text-shadow: 0 0 4px var(--indicator-on);
+    }
+
+    &::before {
+      width: 6px;
+      height: 6px;
+    }
+
+    .off & {
+      &::before {
+        background-color: var(--indicator-off);
+        box-shadow: none;
+      }
+      &::after {
+        content: "OFF";
+        color: var(--batocera-off-text);
+        text-shadow: none;
+        opacity: 0.5;
+      }
+    }
+
+    .sleeping & {
+      &::before,
+      &::after {
+        animation: breathe 4s ease-in-out infinite;
+      }
+      &::before {
+        background-color: var(--indicator-standby);
+        box-shadow: 0 0 9px var(--indicator-standby);
+      }
+      &::after {
+        content: "STANDBY";
+        color: var(--indicator-standby);
+        text-shadow: 0 0 4px var(--indicator-standby);
+      }
+    }
+  }
+}

@@ -4,32 +4,35 @@
   flex-wrap: wrap;
   gap: var(--ha-space-3, 12px);
 
+  /* Action button. */
   ha-control-button {
     flex: 1 1 7.5rem;
     min-width: 7.5rem;
     height: 48px;
     --control-button-border-radius: 999px;
+
+    /* Icon and text on button. */
+    .action-content {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ha-space-2, 8px);
+      font-size: var(--ha-font-size-m, 14px);
+      font-weight: var(--ha-font-weight-medium, 500);
+
+      ha-svg-icon {
+        --mdc-icon-size: var(--ha-space-6, 24px);
+      }
+    }
   }
 
   /* Pressed once, waiting for a second press. */
   .armed {
     --control-button-background-opacity: 1;
     --control-button-icon-color: rgb(0 0 0 / 0.87);
-  }
-  .armed.shutdown {
-    --control-button-icon-color: #fff;
-  }
-}
 
-.action-content {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ha-space-2, 8px);
-  font-size: var(--ha-font-size-m, 14px);
-  font-weight: var(--ha-font-weight-medium, 500);
-
-  ha-svg-icon {
-    --mdc-icon-size: var(--ha-space-6, 24px);
+    &.shutdown {
+      --control-button-icon-color: #fff;
+    }
   }
 }
 

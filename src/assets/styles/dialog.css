@@ -1,13 +1,10 @@
-/* More info dialog: placement, layout, and styles shared by its sections. Each section has its own file in
-   dialog/: hero, actions, tabs, and one per tab. */
+/* Core styles for more info dialog. */
 
-/* pin the dialog near the top, like HA's own more info dialog (HA's shared fixed-top dialog style), so it
-   grows downward instead of re-centering when the tab's content changes height; full screen on phones */
+/* Position main dialog. */
 ha-dialog {
   --vertical-align-dialog: flex-start;
   --dialog-surface-margin-top: var(--ha-space-10, 40px);
-  /* not inherited from a dialog the card is in (HA's card editor sets it to 8px for its own), so ha-dialog
-     uses its defaults: unset, its body and header spacing each fall back to their own values */
+  /* Prevent inheriting padding from HA card editor when opening nested dialog. */
   --dialog-content-padding: initial;
 
   @media (width <= 450px), (height <= 500px) {
@@ -15,7 +12,7 @@ ha-dialog {
   }
 }
 
-/* art hero, actions, tab bar, then the selected tab's content */
+/* More info dialog. */
 .more-info {
   --tile-background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
   --line: var(--divider-color, rgb(127 127 127 / 0.2));
@@ -24,17 +21,16 @@ ha-dialog {
   display: flex;
   flex-direction: column;
   gap: var(--ha-space-4, 16px);
-  /* lets the layout respond to the dialog's width (narrow on phones), not the window's */
+  /* Respond to the dialog's width (narrow on phones), not the window's. */
   container: more-info / inline-size;
 
-  /* :where() keeps this reset from outranking the lists' own class rules */
+  /* Prevent outranking the lists' own class rules by using :where. */
   :where(dl, dd, ul, ol) {
     margin: 0;
     padding: 0;
   }
 
-  /* values linked to a sensor's history: clicking one, or Enter or Space when focused, opens its more info
-     dialog */
+  /* Rows that open a more info dialog when clicked. */
   [data-entity-id] {
     cursor: pointer;
     transition: background-color 150ms;
@@ -46,8 +42,7 @@ ha-dialog {
   }
 }
 
-/* linked rows get a hover background, kept clear of their content by padding offset with a negative margin.
-   Kept top level, so it outranks the rows' own padding (e.g. .info-row's `padding: 6px 0`) */
+/* Rows that open a more info dialog when clicked and have a hover state. */
 .info-row[data-entity-id],
 .event[data-entity-id],
 .controller-list li[data-entity-id] {
@@ -60,7 +55,7 @@ ha-dialog {
   }
 }
 
-/* icon in a tinted circle, on the game tab's tiles and the activity tab's events */
+/* Icon in a tinted circle, on the game tab's tiles and the activity tab's events. */
 .tile-icon,
 .event-icon {
   flex: none;
@@ -73,7 +68,7 @@ ha-dialog {
   background: var(--icon-circle);
 }
 
-/* label and value rows, on the performance and system tabs */
+/* Label and value rows, on the performance and system tabs. */
 .info-row {
   display: flex;
   justify-content: space-between;

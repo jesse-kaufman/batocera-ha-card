@@ -1,0 +1,117 @@
+/* layers are stacked over the screen, which is position: relative */
+.bg,
+.grid,
+.horizon,
+.cover-wrap {
+  position: absolute;
+}
+
+/* Wrapper around cover art. */
+.cover-wrap {
+  /* same font and size as the state text, so 1lh below matches its line height */
+  font-family: var(--screen-font);
+  font-size: var(--state-font-size);
+  --text-band: calc(var(--ha-space-2) * 2 + 1lh);
+  inset: var(--text-band) 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+
+  /* Move game covers slightly down from vertical center. */
+  .cover-wrap.game-cover {
+    translate: 0 6px;
+  }
+
+  /* Shared styles for cover image and blurred version for background. */
+  .blur,
+  .cover {
+    grid-area: 1 / 1;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .cover {
+    z-index: 1;
+    border-radius: var(--ha-border-radius-sm, 4px);
+  }
+
+  /* Screenshot of running game fills screen. */
+  &.screenshot {
+    inset: 0;
+    background: black;
+
+    & .cover {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: contain;
+      border-radius: 0;
+    }
+  }
+
+  /* Styles for simulated burn-in. */
+  &.burn-in {
+    /* over the off overlay, which would hide them */
+    z-index: 3;
+    filter: blur(0.6px);
+
+    .ghost {
+      grid-area: 1 / 1;
+      height: 95%;
+      max-width: 100%;
+      border-radius: var(--ha-border-radius-sm, 4px);
+    }
+
+    /* Covers (edge worn in more than the fill, as the edge never moved). */
+    .ghost-cover {
+      aspect-ratio: var(--ratio);
+      /* game covers sit a little lower than logos (see .cover-wrap.game-cover) */
+      translate: 0 6px;
+      background: rgb(255 255 255 / calc(var(--wear) * 0.007));
+      box-shadow: inset 0 0 0 2px rgb(255 255 255 / calc(var(--wear) * 0.025));
+      filter: blur(6px);
+    }
+
+    /* Platform logos (wide, short and centered, worn in as a soft smear rather than a box). */
+    .ghost-logo {
+      width: 80%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.013);
+      filter: blur(12px);
+    }
+  }
+}
+
+/* Screen layout for collections. */
+.collection {
+  .cover-wrap {
+    /* ~40% of the screen's height, centered ~44% down; keep in step with the title below */
+    inset: 23% 0 35%;
+  }
+  .blur {
+    opacity: 0.2;
+  }
+
+  .collection-title {
+    position: absolute;
+    /* centered ~64% down, over the logo's bottom edge; a wrapped title grows evenly around that line */
+    inset: 64% 0 auto;
+    translate: 0 -50%;
+    z-index: 2;
+    padding-inline: 8%;
+    text-align: center;
+    text-wrap: balance;
+    font-family: var(--screen-font);
+    /* smaller than a regular font would be: Press Start 2P's glyphs are a full em wide */
+    font-size: clamp(0.75rem, 6cqi, 1.75rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    /* same look as the state text ("INSERT COIN"): amber, pixel font, soft glow */
+    font-weight: normal;
+    letter-spacing: 0.05em;
+    color: var(--yellow-text);
+    text-shadow: 0 0 1.25em var(--yellow-text);
+  }
+}

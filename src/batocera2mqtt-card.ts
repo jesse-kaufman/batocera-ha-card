@@ -15,15 +15,18 @@ import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import { toUpperFirst } from "./utils/formattingUtils"
 import cardCss from "./assets/styles/card.css"
+import cardFooterCss from "./assets/styles/card/footer.css"
+import cardScreenCoverWrapCss from "./assets/styles/card/screen-cover-wrap.css"
+import cardScreenDefaultBgCss from "./assets/styles/card/screen-default-bg.css"
+import cardScreenCss from "./assets/styles/card/screen.css"
 import dialogCss from "./assets/styles/dialog.css"
 import actionsCss from "./assets/styles/dialog/actions.css"
-import heroCss from "./assets/styles/dialog/hero.css"
-import tabActivityCss from "./assets/styles/dialog/tab-activity.css"
-import tabGameCss from "./assets/styles/dialog/tab-game.css"
-import tabPerformanceCss from "./assets/styles/dialog/tab-performance.css"
-import tabSystemCss from "./assets/styles/dialog/tab-system.css"
-import tabsCss from "./assets/styles/dialog/tabs.css"
-import screenBg from "./assets/styles/screen-background.css"
+import dialogHeroCss from "./assets/styles/dialog/hero.css"
+import dialogTabActivityCss from "./assets/styles/dialog/tab-activity.css"
+import dialogTabGameCss from "./assets/styles/dialog/tab-game.css"
+import dialogTabPerformanceCss from "./assets/styles/dialog/tab-performance.css"
+import dialogTabSystemCss from "./assets/styles/dialog/tab-system.css"
+import dialogTabsCss from "./assets/styles/dialog/tabs.css"
 import type {
   BatoceraCardConfig,
   SystemStateEntity,
@@ -133,15 +136,18 @@ export class BatoceraCard extends LitElement {
   public static override readonly styles = unsafeCSS(
     [
       cardCss,
-      screenBg,
+      cardScreenCoverWrapCss,
+      cardScreenDefaultBgCss,
       dialogCss,
-      heroCss,
+      dialogHeroCss,
       actionsCss,
-      tabsCss,
-      tabGameCss,
-      tabActivityCss,
-      tabPerformanceCss,
-      tabSystemCss,
+      dialogTabsCss,
+      dialogTabGameCss,
+      dialogTabActivityCss,
+      dialogTabPerformanceCss,
+      dialogTabSystemCss,
+      cardFooterCss,
+      cardScreenCss,
     ].join("\n")
   )
 
