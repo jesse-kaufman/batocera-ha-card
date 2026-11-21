@@ -237,6 +237,7 @@ export class BatoceraCard extends LitElement {
       selected_game_cover: this.#getEntityByKey("selected_game_cover"),
       screensaver_image: this.#getEntityByKey("screensaver_image"),
       game_backdrop: this.#getEntityByKey("game_backdrop"),
+      screenshot: this.#getEntityByKey("screenshot"),
     }
   }
 
@@ -345,6 +346,7 @@ export class BatoceraCard extends LitElement {
       pictureUrl,
       footerText,
       isGameCover,
+      isScreenshot,
       showCollectionTitle,
       system,
       platform,
@@ -364,14 +366,20 @@ export class BatoceraCard extends LitElement {
               <div class="horizon"></div>
               ${system.state === "Off" ? burnIn : nothing}
               ${
-                pictureUrl
+                pictureUrl && isScreenshot
                   ? html`
-                      <div class="cover-wrap ${isGameCover ? "game-cover" : ""}">
-                        <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
+                      <div class="cover-wrap screenshot">
                         <img class="cover" src=${pictureUrl} alt="" />
                       </div>
                     `
-                  : nothing
+                  : pictureUrl
+                    ? html`
+                        <div class="cover-wrap ${isGameCover ? "game-cover" : ""}">
+                          <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
+                          <img class="cover" src=${pictureUrl} alt="" />
+                        </div>
+                      `
+                    : nothing
               }
               ${
                 showCollectionTitle

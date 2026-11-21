@@ -28,6 +28,8 @@ export class CardState {
   public footerText: string
   /** Whether the picture comes from a game cover entity (cover art or the default image), not a platform logo. */
   public isGameCover: boolean
+  /** Whether the picture is a screenshot of the running game, which fills the whole screen. */
+  public isScreenshot: boolean
   /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
   public showCollectionTitle: boolean
 
@@ -59,6 +61,7 @@ export class CardState {
       ? CardState.#getPictureUrl(CardState.#firstWithImage(images.game_backdrop))
       : null
     // Includes the default image, which game cover entities hold when there's no cover or the box is off.
+    this.isScreenshot = picture != null && picture === images.screenshot
     this.isGameCover =
       picture != null &&
       [images.current_game_cover, images.selected_game_cover, images.screensaver_image].includes(picture)
@@ -91,7 +94,7 @@ export class CardState {
     if (this.system.state === "Sleeping") return "SLEEP"
     if (this.system.state === "Rebooting") return "REBOOTING"
     if (this.system.state === "Screensaver") return "INSERT COIN"
-    if (this.system.state === "Playing") return ""
+    if (this.system.state === "Playing") return "PLAYING"
     if (this.game.selected === GameState.NoGameSelected) return "SELECT PLATFORM"
     return "SELECT GAME"
   }
@@ -145,7 +148,8 @@ export class CardState {
   }
 
   /**
-   * Returns the image entity to display based on system state: the current game cover while playing, the
+   * Returns the image entity to display based on system state: the latest screenshot while playing (the
+   * current game cover until the first one is taken), the
    * selected game cover (or the platform logo when no game is selected or it isn't configured) while idle,
    * the configured screensaver image during the screensaver, the default image when asleep (Batocera2MQTT
    * resets every image to it on shutdown and sleep), and no image otherwise; when off, the screen shows
@@ -156,7 +160,9 @@ export class CardState {
    * @returns Image entity, or null for no image.
    */
   #getPictureEntity(images: ImageEntities): HassEntityBase | null {
-    if (this.system.state === "Playing") return CardState.#firstWithImage(images.current_game_cover)
+    if (this.system.state === "Playing") {
+      return CardState.#firstWithImage(this.#currentScreenshot(images.screenshot), images.current_game_cover)
+    }
     if (this.system.state === "Screensaver") {
       return CardState.#firstWithImage(images.screensaver_image, images.current_platform_logo)
     }
@@ -170,6 +176,20 @@ export class CardState {
       isGameSelected ? images.selected_game_cover : null,
       images.current_platform_logo
     )
+  }
+
+  /**
+   * Returns the screenshot entity if it holds a screenshot of the running game. Batocera2MQTT puts the
+   * default image back when a game ends and takes the first screenshot ~30s into the next one, so an image
+   * updated before the game started is the default image (or an older game's screenshot).
+   *
+   * @param screenshot Screenshot image entity, or null if not configured or not found.
+   * @returns Screenshot entity, or null when it has no screenshot of the running game.
+   */
+  #currentScreenshot(screenshot: HassEntityBase | null): HassEntityBase | null {
+    const { lastStart } = this.game
+    if (screenshot == null || lastStart == null) return null
+    return new Date(screenshot.last_updated) > lastStart ? screenshot : null
   }
 
   /**

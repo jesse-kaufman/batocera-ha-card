@@ -119,6 +119,10 @@ ha-card.card {
   .sleeping & {
     animation: breathe 4s ease-in-out infinite;
   }
+
+  .playing & {
+    animation: none;
+  }
 }
 
 .primary-info {

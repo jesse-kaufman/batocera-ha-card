@@ -129,6 +129,7 @@ export type ImageConfigKey =
   | "selected_game_cover"
   | "screensaver_image"
   | "game_backdrop"
+  | "screenshot"
 
 export type StatsConfigKey = "cpu_load" | "memory_used" | "data_free_space" | "temperature"
 
