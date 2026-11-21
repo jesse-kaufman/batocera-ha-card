@@ -313,7 +313,7 @@ export class MoreInfoComponent extends LitElement {
    */
   #renderControllerChip(): TemplateResult {
     const count = this.cardState.system.controllerCount
-    const entityId = this.#historyId("controller_count")
+    const entityId = this.#historyId("connected_controllers") ?? this.#historyId("controller_count")
     return html`
       <div
         class="hero-chip"
