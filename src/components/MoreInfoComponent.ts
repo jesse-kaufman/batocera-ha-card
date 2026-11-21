@@ -335,16 +335,16 @@ export class MoreInfoComponent extends LitElement {
    * @returns Hero template.
    */
   #renderHero(): TemplateResult {
-    const { title, subtitle, pictureUrl } = this.cardState
+    const { title, subtitle, coverUrl } = this.cardState
     return html`
       <div class="hero">
         ${this.#renderHeroArt()}
         <div class="hero-chips">${this.#renderStatusChip()} ${this.#renderControllerChip()}</div>
         <div class="hero-body">
           ${
-            pictureUrl
+            coverUrl
               ? html`
-                  <img class="hero-cover" src=${pictureUrl} alt="" />
+                  <img class="hero-cover" src=${coverUrl} alt="" />
                 `
               : nothing
           }

@@ -30,6 +30,11 @@ export class CardState {
   public isGameCover: boolean
   /** Whether the picture is a screenshot of the running game, which fills the whole screen. */
   public isScreenshot: boolean
+  /**
+   * URL to the picture as a cover: the current game's cover in place of a screenshot (or null when it has
+   * none), otherwise the same as `pictureUrl`.
+   */
+  public coverUrl: string | null
   /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
   public showCollectionTitle: boolean
 
@@ -62,6 +67,9 @@ export class CardState {
       : null
     // Includes the default image, which game cover entities hold when there's no cover or the box is off.
     this.isScreenshot = picture != null && picture === images.screenshot
+    this.coverUrl = this.isScreenshot
+      ? CardState.#getPictureUrl(CardState.#firstWithImage(images.current_game_cover))
+      : this.pictureUrl
     this.isGameCover =
       picture != null &&
       [images.current_game_cover, images.selected_game_cover, images.screensaver_image].includes(picture)
