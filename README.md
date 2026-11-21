@@ -25,7 +25,8 @@ card also works with other integrations, or with Batocera2MQTT entities that hav
 type: custom:batocera-card
 name: Batocera
 entity: sensor.batocera
-aspect_ratio: "16:9" # screen shape: "4:3" (default) or "16:9"
+theme: modern # "retro" (default) or "modern": HA's card background and thin bezels
+aspect_ratio: "4:3" # screen shape: "4:3" or "16:9"; defaults to 16:9 for modern, 4:3 for retro
 entities:
   # Basics: read from the entity's state instead of the main sensor's attributes
   current_game: sensor.my_current_game

@@ -1,12 +1,22 @@
 /** @file HomeAssistant card-related utility functions. */
 
-import type { BatoceraCardConfig, HomeAssistant } from "../types"
+import type { AspectRatio, BatoceraCardConfig, HomeAssistant } from "../types"
 
 /** Service to call for each supported button entity domain. */
 const BUTTON_SERVICES: Record<string, string> = {
   button: "press",
   script: "turn_on",
 }
+
+/**
+ * Gets the screen's aspect ratio: the one configured, or the theme's default (16:9 for modern, 4:3 for
+ * retro).
+ *
+ * @param config Card configuration.
+ * @returns "16:9" or "4:3".
+ */
+export const getAspectRatio = (config: BatoceraCardConfig | undefined): AspectRatio =>
+  config?.aspect_ratio ?? (config?.theme === "modern" ? "16:9" : "4:3")
 
 /**
  * Validates card configuration.
@@ -25,6 +35,9 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
   }
   if (config.aspect_ratio != null && !["4:3", "16:9"].includes(config.aspect_ratio)) {
     throw new Error('`aspect_ratio:` must be "4:3" or "16:9"')
+  }
+  if (config.theme != null && !["retro", "modern"].includes(config.theme)) {
+    throw new Error('`theme:` must be "retro" or "modern"')
   }
 }
 

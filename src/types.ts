@@ -195,13 +195,18 @@ export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
 
 export type AspectRatio = "4:3" | "16:9"
 
+/** Card look: retro TV (gradient case, thick bezels) or modern (HA's card background, thin bezels). */
+export type CardTheme = "retro" | "modern"
+
 export interface BatoceraCardConfig {
   type: string
   name?: string
   /** Main Batocera sensor. */
   entity: string
-  /** Screen shape; defaults to 4:3. */
+  /** Screen shape; defaults to the theme's (16:9 for modern, 4:3 for retro). */
   aspect_ratio?: AspectRatio
+  /** Card look; defaults to retro. */
+  theme?: CardTheme
   entities?: BatoceraEntityOverrides
   buttons?: BatoceraButtonOverrides
 }

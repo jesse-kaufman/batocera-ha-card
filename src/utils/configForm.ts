@@ -7,6 +7,7 @@ import type {
   ConfigForm,
   EntityConfigKey,
   HomeAssistant,
+  SelectField,
 } from "../types"
 
 /** Domain each entity override must be in. */
@@ -32,6 +33,7 @@ const BUTTON_KEYS: ButtonConfigKey[] = ["quit", "shutdown", "reboot"]
 const LABELS: Record<string, string> = {
   entity: "Batocera sensor",
   name: "Name",
+  theme: "Theme",
   aspect_ratio: "Screen aspect ratio",
   current_game: "Current game",
   selected_game: "Selected game",
@@ -54,11 +56,24 @@ const LABELS: Record<string, string> = {
 
 const HELPERS: Record<string, string> = {
   entity: "Main sensor. With Batocera2MQTT, images, stats and buttons are found on its device.",
+  aspect_ratio: "Defaults to 16:9 for the modern theme, 4:3 for retro",
   current_game: "Used in place of the Batocera sensor's attribute",
   selected_game: "Used in place of the Batocera sensor's attribute",
   platform: "Used in place of the Batocera sensor's attribute",
   controller_count: "Used in place of the Batocera sensor's attribute",
 }
+
+/**
+ * Builds a dropdown field.
+ *
+ * @param name Config key.
+ * @param options Values and their labels, in display order.
+ * @returns Dropdown field.
+ */
+const selectField = (name: string, options: [value: string, label: string][]): SelectField => ({
+  name,
+  selector: { select: { mode: "dropdown", options: options.map(([value, label]) => ({ value, label })) } },
+})
 
 /**
  * Builds the visual editor: the main sensor and name, then collapsed sections for entity and button
@@ -70,18 +85,14 @@ export const getConfigForm = (): ConfigForm => ({
   schema: [
     { name: "entity", required: true, selector: { entity: { filter: { domain: "sensor" } } } },
     { name: "name", selector: { text: {} } },
-    {
-      name: "aspect_ratio",
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: [
-            { value: "4:3", label: "4:3" },
-            { value: "16:9", label: "16:9" },
-          ],
-        },
-      },
-    },
+    selectField("theme", [
+      ["retro", "Retro"],
+      ["modern", "Modern"],
+    ]),
+    selectField("aspect_ratio", [
+      ["4:3", "4:3"],
+      ["16:9", "16:9"],
+    ]),
     {
       type: "expandable",
       name: "entities",

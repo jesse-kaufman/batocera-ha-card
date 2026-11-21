@@ -10,7 +10,7 @@ import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS, SPEAKER_SLOTS } from "./config"
 import { registerFonts } from "./fonts"
 import { CardState } from "./models/CardState"
-import { runAction, notify, validateConfig } from "./utils/cardUtils"
+import { getAspectRatio, runAction, notify, validateConfig } from "./utils/cardUtils"
 import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import { toUpperFirst } from "./utils/formattingUtils"
@@ -200,7 +200,7 @@ export class BatoceraCard extends LitElement {
    * @returns Card size for card.
    */
   public getCardSize(): number {
-    return this._config?.aspect_ratio === "16:9" ? CARD_SIZE_WIDE : CARD_SIZE
+    return getAspectRatio(this._config) === "16:9" ? CARD_SIZE_WIDE : CARD_SIZE
   }
 
   /**
@@ -417,13 +417,13 @@ export class BatoceraCard extends LitElement {
     } = cardState
 
     return html`
-      <ha-card class="card">
+      <ha-card class="card ${this._config.theme === "modern" ? "modern" : ""}">
         <div
           class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()} ${showCollectionTitle ? "collection" : ""}"
           @click=${() => this.#openMoreInfo()}
         >
           <div class="bezel">
-            <div class="screen ${this._config.aspect_ratio === "16:9" ? "wide" : ""}">
+            <div class="screen ${getAspectRatio(this._config) === "16:9" ? "wide" : ""}">
               <div class="bg"></div>
               <div class="ceil grid">${grid}</div>
               <div class="floor grid">${grid}</div>
