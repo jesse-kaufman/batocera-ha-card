@@ -30,6 +30,7 @@ import type {
   NamedEntity,
   ResolvedEntityIds,
   StatsEntities,
+  Tab,
 } from "./types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
 
@@ -288,8 +289,11 @@ export class BatoceraCard extends LitElement {
 
   /**
    * Opens more info dialog.
+   *
+   * @param tab Tab to open it to.
    */
-  #openMoreInfo(): void {
+  #openMoreInfo(tab: Tab = "game"): void {
+    this.renderRoot.querySelector<MoreInfoComponent>("b2m-more-info")?.selectTab(tab)
     this._moreInfoOpen = true
   }
 
@@ -327,7 +331,8 @@ export class BatoceraCard extends LitElement {
 
   /**
    * Renders the footer's speaker grill, its slots lit left to right as a CPU load meter. Any load lights at
-   * least one slot; none are lit when the load is unknown (e.g. the system is off).
+   * least one slot; none are lit when the load is unknown (e.g. the system is off). Clicking it opens the
+   * dialog to the performance tab.
    *
    * @returns Speaker template.
    */
@@ -336,7 +341,15 @@ export class BatoceraCard extends LitElement {
     const hasLoad = Number.isFinite(load)
     const lit = hasLoad ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS) : 0
     return html`
-      <div class="speaker" title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}>
+      <div
+        class="speaker"
+        title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}
+        @click=${(event: Event) => {
+          // the card's own click handler would then open the dialog to the game tab instead
+          event.stopPropagation()
+          this.#openMoreInfo("performance")
+        }}
+      >
         ${Array.from(
           { length: SPEAKER_SLOTS },
           (_, index) => html`

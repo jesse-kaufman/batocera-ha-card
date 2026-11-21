@@ -206,6 +206,9 @@ export interface BatoceraCardConfig {
   buttons?: BatoceraButtonOverrides
 }
 
+/** More info dialog tab. */
+export type Tab = "game" | "activity" | "performance" | "system"
+
 export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Sleeping" | "Off"
 
 /** Entity selector field in an `ha-form` schema. */

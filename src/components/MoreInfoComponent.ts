@@ -25,10 +25,9 @@ import type {
   NamedEntity,
   ResolvedEntityIds,
   StatsEntities,
+  Tab,
 } from "../types"
 import type { HassEntityBase } from "home-assistant-js-websocket"
-
-type Tab = "game" | "activity" | "performance" | "system"
 
 /** Tabs, in display order. */
 const TABS: { value: Tab; label: string; icon: string }[] = [
@@ -141,6 +140,15 @@ export class MoreInfoComponent extends LitElement {
 
   /** Timer that disarms `_armed` when it isn't pressed again in time. */
   #disarmTimer?: ReturnType<typeof setTimeout>
+
+  /**
+   * Selects a tab, e.g. when the dialog is opened from a part of the card that has its own tab.
+   *
+   * @param tab Tab to show.
+   */
+  public selectTab(tab: Tab): void {
+    this._tab = tab
+  }
 
   /**
    * Disarms any button waiting for a second press when the dialog is removed.
