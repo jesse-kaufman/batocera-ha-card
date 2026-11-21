@@ -55,10 +55,6 @@ ha-card.card {
   background: #0f1145;
   aspect-ratio: 4/3;
   overflow: hidden;
-
-  &.wide {
-    aspect-ratio: 16/9;
-  }
   position: relative;
   display: flex;
   /* lets text inside scale with the screen's width (cqi units) */
@@ -69,11 +65,87 @@ ha-card.card {
      glyphs fill the whole em, so it's set smaller than a regular font would be */
   --state-font-size: clamp(0.5rem, 3.2cqi, 0.8rem);
 
-  .off & {
-    filter: grayscale(1);
+  &.wide {
+    aspect-ratio: 16/9;
   }
 
-  .grill {
+  /* Artwork blur. */
+
+  .blur {
+    filter: blur(18px) saturate(1.4);
+    transform: scale(1.15);
+    opacity: 0.3;
+  }
+
+  /* --- States --- */
+
+  /* Shared off/sleeping defaults. */
+  .off &,
+  .sleeping & {
+    .overlay {
+      background: black;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      opacity: 0.6;
+      z-index: 2;
+    }
+
+    .blur {
+      filter: blur(18px);
+    }
+  }
+
+  /* Sleeping state. */
+  .sleeping & {
+    filter: grayscale(0.7);
+  }
+
+  /* Off state. */
+  .off & {
+    filter: grayscale(1);
+
+    .overlay {
+      opacity: 0.7;
+    }
+  }
+
+  /* System state (playing, idle, off, etc.). */
+  .state {
+    animation: blink 1.1s ease-out infinite;
+    position: absolute;
+    top: var(--ha-space-2);
+    left: var(--ha-space-3);
+    font-size: var(--state-font-size);
+    font-family: var(--screen-font);
+    font-weight: normal;
+    letter-spacing: 0.1em;
+    color: var(--yellow-text);
+    text-shadow: 0 0 1.25em var(--yellow-text);
+    z-index: 3;
+
+    /* Simulated screen burn-in when off. */
+    .off & {
+      opacity: 0.17;
+      animation: none;
+      text-shadow: none;
+      filter: blur(0.4px);
+    }
+
+    /* Pulsate state when sleeping. */
+    .sleeping & {
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    /* Prevent "playing" state text from blinking. */
+    .playing & {
+      animation: none;
+    }
+  }
+
+  /* Scan lines on screen. */
+  .scan-lines {
     --white-overlay: light-dark(rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
     position: absolute;
     box-shadow: inset 0 2px 50px 5px rgba(0, 0, 0, 0.5);
@@ -82,63 +154,9 @@ ha-card.card {
       repeating-linear-gradient(rgba(0, 0, 0, 0.2) 0 1px, rgba(0, 0, 0, 0) 1px 2px);
     z-index: 10;
   }
-
-  .off & .overlay,
-  .sleeping & .overlay {
-    background: black;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    inset: 0;
-    opacity: 0.6;
-    z-index: 2;
-  }
-
-  .off & .overlay {
-    opacity: 0.7;
-  }
-
-  .off & .cover,
-  .sleeping & .cover {
-    filter: grayscale(0.7);
-  }
-  .off & .blur,
-  .sleeping & .blur {
-    filter: grayscale(0.7) blur(18px);
-  }
 }
 
-.state {
-  animation: blink 1.1s ease-out infinite;
-  position: absolute;
-  top: var(--ha-space-2);
-  left: var(--ha-space-3);
-  font-size: var(--state-font-size);
-  font-family: var(--screen-font);
-  /* the pixel font has a single weight; bold would be faked and blur the pixels */
-  font-weight: normal;
-  letter-spacing: 0.2em;
-  color: var(--yellow-text);
-  text-shadow: 0 0 1.25em var(--yellow-text);
-  z-index: 3;
-
-  /* burned in from showing it all day: a faint, slightly soft imprint without the glow */
-  .off & {
-    opacity: 0.17;
-    animation: none;
-    text-shadow: none;
-    filter: blur(0.4px);
-  }
-
-  .sleeping & {
-    animation: breathe 4s ease-in-out infinite;
-  }
-
-  .playing & {
-    animation: none;
-  }
-}
-
+/* Primary card info (game title, platform, connected controllers). */
 .primary-info {
   display: flex;
   align-items: center;
@@ -146,7 +164,7 @@ ha-card.card {
   margin-top: 13px;
   width: 100%;
 
-  /* lets the text shrink below its content width so the ellipsis can kick in */
+  /* Lets the text shrink below its content width so text can be truncated. */
   .game-info {
     flex: 1;
     min-width: 0;
@@ -159,7 +177,7 @@ ha-card.card {
     overflow: hidden;
     line-height: 1.1em;
     text-overflow: ellipsis;
-    /* full size on normal-width cards, smaller on narrow ones (cqi is of the card's width) */
+    /* Scale font size based on card's width. */
     font-size: clamp(var(--ha-font-size-m), 5.5cqi, var(--ha-font-size-xl));
     opacity: 0.6;
   }
@@ -167,33 +185,34 @@ ha-card.card {
   .subtitle {
     font-size: clamp(var(--ha-font-size-xs), 3.5cqi, var(--ha-font-size-s));
     line-height: 1.2em;
-    /* keeps its line when empty (e.g. collections), so the card height doesn't change */
+    /* Ensure space is still occupied when no subtitle to show. */
     min-height: 1.2em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     opacity: 0.5;
   }
-}
 
-.controllers {
-  margin-left: auto;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-  flex: none;
+  /* Connected controllers indicators. */
+  .controllers {
+    margin-left: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    flex: none;
 
-  .controller {
-    .indicator {
-      width: 9px;
-      height: 9px;
-    }
-    .label {
-      font-family: "JetBrains Mono", monospace;
-      font-size: var(--small-text-size);
-      line-height: 1em;
-      opacity: 0.3;
-      margin-top: 4px;
+    .controller {
+      .indicator {
+        width: 9px;
+        height: 9px;
+      }
+      .label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: var(--small-text-size);
+        line-height: 1em;
+        opacity: 0.3;
+        margin-top: 4px;
+      }
     }
   }
 }
@@ -215,12 +234,6 @@ ha-card.card {
   @media (prefers-color-scheme: light) {
     mix-blend-mode: overlay;
   }
-}
-
-.blur {
-  filter: blur(18px) saturate(1.4);
-  transform: scale(1.15);
-  opacity: 0.3;
 }
 
 .footer {

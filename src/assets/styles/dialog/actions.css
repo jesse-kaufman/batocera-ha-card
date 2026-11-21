@@ -1,0 +1,52 @@
+/* Actions row in more info dialog. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ha-space-3, 12px);
+
+  ha-control-button {
+    flex: 1 1 7.5rem;
+    min-width: 7.5rem;
+    height: 48px;
+    --control-button-border-radius: 999px;
+  }
+
+  /* Pressed once, waiting for a second press. */
+  .armed {
+    --control-button-background-opacity: 1;
+    --control-button-icon-color: rgb(0 0 0 / 0.87);
+  }
+  .armed.shutdown {
+    --control-button-icon-color: #fff;
+  }
+}
+
+.action-content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ha-space-2, 8px);
+  font-size: var(--ha-font-size-m, 14px);
+  font-weight: var(--ha-font-weight-medium, 500);
+
+  ha-svg-icon {
+    --mdc-icon-size: var(--ha-space-6, 24px);
+  }
+}
+
+.shutdown {
+  --control-button-icon-color: var(--error-color);
+  --control-button-background-color: var(--error-color);
+  --control-button-background-opacity: 0.15;
+}
+
+.reboot {
+  --control-button-icon-color: var(--amber-color, #ffc107);
+  --control-button-background-color: var(--amber-color, #ffc107);
+  --control-button-background-opacity: 0.15;
+}
+
+.quit {
+  --control-button-icon-color: var(--blue-color, #2196f3);
+  --control-button-background-color: var(--blue-color, #2196f3);
+  --control-button-background-opacity: 0.15;
+}

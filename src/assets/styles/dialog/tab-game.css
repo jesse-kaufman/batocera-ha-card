@@ -1,0 +1,146 @@
+/* Game tab in more info dialog: rating row, stat tiles, description and facts grid. */
+
+/* Rating, number of players and favorite flag. */
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ha-space-3, 12px);
+
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--amber-color, #ffc107);
+
+    ha-svg-icon {
+      --mdc-icon-size: 18px;
+    }
+    .rating-value {
+      margin-left: var(--ha-space-2, 8px);
+      color: var(--primary-text-color);
+      font-weight: var(--ha-font-weight-medium, 500);
+    }
+  }
+
+  /* number of players, beside the rating: a controller per player, overlapping like a group icon */
+  .players {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: var(--ha-font-weight-medium, 500);
+  }
+  /* extra room after the rating, on top of the row's gap */
+  .rating + .players {
+    margin-left: var(--ha-space-2, 8px);
+  }
+  .player-icons {
+    display: inline-flex;
+    /* later icons paint on top, so laid out right to left: the leftmost is in front, each behind the one before */
+    flex-direction: row-reverse;
+    align-items: center;
+
+    ha-svg-icon {
+      --mdc-icon-size: 18px;
+      color: var(--secondary-text-color);
+      /* an outline in the dialog's color cuts each controller out of the one behind it */
+      filter: drop-shadow(
+          1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c))
+        )
+        drop-shadow(-1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c)));
+    }
+    /* each one tucked behind the one to its left */
+    ha-svg-icon + ha-svg-icon {
+      margin-right: -8px;
+    }
+  }
+
+  .favorite {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    ha-svg-icon {
+      --mdc-icon-size: 18px;
+      color: var(--pink-color, #e91e63);
+    }
+  }
+}
+
+/* Play count, play time and last played; icon circle shared with the activity tab (see dialog.css). */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--ha-space-3, 12px);
+
+  /* one per row on the narrowest dialogs, rather than two and then one on its own */
+  @container more-info (max-width: 400px) {
+    grid-template-columns: 1fr;
+  }
+
+  .tile {
+    display: flex;
+    align-items: center;
+    gap: var(--ha-space-3, 12px);
+    min-width: 0;
+    padding: var(--ha-space-3, 12px);
+    border-radius: var(--ha-border-radius-lg, 12px);
+    background: var(--tile-background);
+  }
+  .tile-text {
+    min-width: 0;
+  }
+  .tile-label {
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 1.1em;
+    color: var(--secondary-text-color);
+  }
+  .tile-value {
+    /* tight like the label, so the text block centers on the icon without extra space below it */
+    line-height: 1.2;
+    margin-top: 2px;
+    font-size: var(--ha-font-size-l, 16px);
+    font-weight: var(--ha-font-weight-bold, 700);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.description {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--secondary-text-color);
+}
+
+/* Details of the game and its platform, two to a row. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: var(--ha-border-radius-lg, 12px);
+  background: var(--tile-background);
+  overflow: hidden;
+
+  .fact {
+    min-width: 0;
+    padding: var(--ha-space-3, 12px) var(--ha-space-4, 16px);
+    border-top: 1px solid var(--line);
+
+    &:nth-child(-n + 2) {
+      border-top: none;
+    }
+    &:nth-child(odd) {
+      border-right: 1px solid var(--line);
+    }
+    dt {
+      font-size: var(--ha-font-size-s, 12px);
+      line-height: 1.25;
+      color: var(--secondary-text-color);
+    }
+    dd {
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+  }
+}

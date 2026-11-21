@@ -16,6 +16,13 @@ import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityR
 import { toUpperFirst } from "./utils/formattingUtils"
 import cardCss from "./assets/styles/card.css"
 import dialogCss from "./assets/styles/dialog.css"
+import actionsCss from "./assets/styles/dialog/actions.css"
+import heroCss from "./assets/styles/dialog/hero.css"
+import tabActivityCss from "./assets/styles/dialog/tab-activity.css"
+import tabGameCss from "./assets/styles/dialog/tab-game.css"
+import tabPerformanceCss from "./assets/styles/dialog/tab-performance.css"
+import tabSystemCss from "./assets/styles/dialog/tab-system.css"
+import tabsCss from "./assets/styles/dialog/tabs.css"
 import screenBg from "./assets/styles/screen-background.css"
 import type {
   BatoceraCardConfig,
@@ -112,7 +119,20 @@ export class BatoceraCard extends LitElement {
   #callbackTimer?: ReturnType<typeof setInterval>
 
   /** Custom styles for Batocera2MQTT card. */
-  public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}\n${screenBg}`)
+  public static override readonly styles = unsafeCSS(
+    [
+      cardCss,
+      screenBg,
+      dialogCss,
+      heroCss,
+      actionsCss,
+      tabsCss,
+      tabGameCss,
+      tabActivityCss,
+      tabPerformanceCss,
+      tabSystemCss,
+    ].join("\n")
+  )
 
   /**
    * Gets the visual editor definition.
@@ -330,13 +350,13 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Renders the footer's speaker grill, its slots lit left to right as a CPU load meter. Any load lights at
-   * least one slot; none are lit when the load is unknown (e.g. the system is off). Clicking it opens the
-   * dialog to the performance tab.
+   * Renders the footer's load meter. Any load lights at least one slot;
+   * none are lit when the load is unknown (e.g. the system is off).
+   * Clicking it opens the dialog to the performance tab.
    *
-   * @returns Speaker template.
+   * @returns Load meter template.
    */
-  #renderSpeaker(): TemplateResult {
+  #renderLoadMeter(): TemplateResult {
     const load = Number(this.#getEntityByKey("cpu_load")?.state)
     const hasLoad = Number.isFinite(load)
     const lit = hasLoad ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS) : 0
@@ -345,7 +365,7 @@ export class BatoceraCard extends LitElement {
         class="speaker"
         title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}
         @click=${(event: Event) => {
-          // the card's own click handler would then open the dialog to the game tab instead
+          // Prevent card's own click handler from opening dialog to default tab
           event.stopPropagation()
           this.#openMoreInfo("performance")
         }}
@@ -413,6 +433,7 @@ export class BatoceraCard extends LitElement {
                 pictureUrl && isScreenshot
                   ? html`
                       <div class="cover-wrap screenshot">
+                        <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
                         <img class="cover" src=${pictureUrl} alt="" />
                       </div>
                     `
@@ -434,7 +455,7 @@ export class BatoceraCard extends LitElement {
               }
               <div class="state">${stateText}</div>
               <div class="overlay"></div>
-              <div class="grill"></div>
+              <div class="scan-lines"></div>
             </div>
           </div>
 
@@ -464,7 +485,7 @@ export class BatoceraCard extends LitElement {
           </div>
 
           <div class="footer">
-            ${this.#renderSpeaker()}
+            ${this.#renderLoadMeter()}
             <div class="system-info">${footerText}</div>
             <div class="power-indicator"></div>
           </div>

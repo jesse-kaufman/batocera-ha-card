@@ -1,0 +1,62 @@
+/* Tab bar in more info dialog: a segmented control, icon over label, then the selected tab's content. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ha-border-radius-xl, 24px);
+  background: var(--tile-background);
+
+  .tab {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+    padding: var(--ha-space-2, 8px) 4px;
+    border-radius: var(--ha-border-radius-lg, 12px);
+    color: var(--secondary-text-color);
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+
+    span {
+      /* tight, but leaves room for descenders, which overflow: hidden would clip */
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    &:hover {
+      color: var(--primary-text-color);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
+    }
+    &[aria-selected="true"] {
+      background: var(--primary-color);
+      color: var(--text-primary-color, #fff);
+    }
+  }
+}
+
+/* Selected tab's content. */
+.tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-4, 16px);
+
+  /* shown when a tab has nothing to show */
+  .empty {
+    padding: var(--ha-space-6, 24px) 0;
+    text-align: center;
+    color: var(--secondary-text-color);
+  }
+}

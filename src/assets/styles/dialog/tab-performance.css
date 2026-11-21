@@ -1,0 +1,86 @@
+/* Performance tab in more info dialog: meters with a bar each, then CPU details. */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--ha-space-5, 20px) var(--ha-space-6, 24px);
+  padding-block: var(--ha-space-2, 8px);
+
+  /* opens the sensor's more info dialog */
+  .meter {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ha-space-3, 12px);
+    /* room for the hover background and focus ring around the content, without moving it; 4px more on the
+       right to match the left, where the icon's glyph sits inset in its box */
+    margin: -6px -10px -6px -6px;
+    padding: 6px 10px 6px 6px;
+    border-radius: var(--ha-border-radius-md, 8px);
+    cursor: pointer;
+    transition: background-color 150ms;
+
+    &:hover {
+      background: var(--tile-background);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 0;
+    }
+
+    /* bar color by tone, set on the meter */
+    &.success .meter-fill {
+      background: var(--success-color, #4caf50);
+    }
+    &.warning .meter-fill {
+      background: var(--warning-color, #ff9800);
+    }
+    &.error .meter-fill {
+      background: var(--error-color, #f44336);
+    }
+  }
+  .meter-icon {
+    flex: none;
+    color: var(--secondary-text-color);
+  }
+  .meter-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .meter-header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ha-space-2, 8px);
+    font-weight: var(--ha-font-weight-medium, 500);
+  }
+  .meter-value {
+    white-space: nowrap;
+  }
+  .meter-track {
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 3px;
+    background: var(--tile-background);
+    overflow: hidden;
+
+    /* last in the meter (no supporting text): space under it to match the space the header's line height
+       leaves above, so the hover background sits evenly around it */
+    &:last-child {
+      margin-bottom: 4px;
+    }
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary-color);
+  }
+  .meter-supporting {
+    margin-top: 4px;
+    font-size: var(--ha-font-size-s, 12px);
+    color: var(--secondary-text-color);
+  }
+}
+
+/* CPU details under the meters, set off by a line; rows shared with the system tab (see dialog.css). */
+.cpu-info {
+  padding-top: var(--ha-space-2, 8px);
+  border-top: 1px solid var(--line);
+}

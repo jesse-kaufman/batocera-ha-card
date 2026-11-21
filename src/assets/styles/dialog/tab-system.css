@@ -1,0 +1,53 @@
+/* System tab in more info dialog: an overview, then panels for controllers (open) and the less used details
+   (collapsed). Rows shared with the performance tab (see dialog.css). */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-2, 8px);
+  /* lines up with the rows in the panels below: their 1px border plus ha-expansion-panel's 8px padding */
+  padding-inline: calc(var(--ha-space-2, 8px) + 1px);
+}
+
+.info-panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ha-space-2, 8px);
+
+  /* outlined panels use HA's own header and content padding, so its hover and focus highlight fits the box */
+  .info-panel {
+    --ha-card-border-radius: var(--ha-border-radius-lg, 12px);
+
+    /* header always shaded, as ha-expansion-panel only shades it when focused; inherits its wrapper's
+       corners, which square off at the bottom when the panel is open */
+    &::part(summary) {
+      background: var(--input-fill-color);
+      border-radius: inherit;
+    }
+  }
+}
+
+/* Connected controllers, by player. Kept top level, so linked rows' hover padding (see dialog.css) outranks
+   the rows' own. */
+.controller-list {
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--ha-space-3, 12px);
+    padding: 6px 0;
+  }
+  ha-svg-icon {
+    color: var(--secondary-text-color);
+  }
+  .controller-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .controller-player {
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    color: var(--secondary-text-color);
+  }
+}
