@@ -22,10 +22,8 @@ ha-dialog {
   /* lets the layout respond to the dialog's width (narrow on phones), not the window's */
   container: more-info / inline-size;
 
-  dl,
-  dd,
-  ul,
-  ol {
+  /* :where() keeps this reset from outranking the lists' own class rules */
+  :where(dl, dd, ul, ol) {
     margin: 0;
     padding: 0;
   }
@@ -423,6 +421,13 @@ ha-dialog {
 /* outlined panels use HA's own header and content padding, so its hover and focus highlight fits the box */
 .info-panel {
   --ha-card-border-radius: var(--ha-border-radius-lg, 12px);
+
+  /* header always shaded, as ha-expansion-panel only shades it when focused; inherits its wrapper's
+     corners, which square off at the bottom when the panel is open */
+  &::part(summary) {
+    background: var(--input-fill-color);
+    border-radius: inherit;
+  }
 }
 .description {
   margin: 0;

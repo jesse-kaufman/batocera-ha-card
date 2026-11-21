@@ -482,6 +482,28 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Renders content in an expansion panel, or nothing when there's no content.
+   *
+   * @param heading Panel heading.
+   * @param content Panel content, or nothing.
+   * @param isExpanded Whether the panel starts open.
+   * @returns Panel template, or nothing.
+   */
+  // oxlint-disable-next-line class-methods-use-this
+  #renderPanel(
+    heading: string,
+    content: TemplateResult | typeof nothing,
+    isExpanded = false
+  ): TemplateResult | typeof nothing {
+    if (content === nothing) return nothing
+    return html`
+      <ha-expansion-panel class="info-panel" outlined header=${heading} .expanded=${isExpanded}>
+        ${content}
+      </ha-expansion-panel>
+    `
+  }
+
+  /**
    * Renders labelled values in a collapsed panel, or nothing when no row has a value.
    *
    * @param heading Panel heading.
@@ -489,11 +511,7 @@ export class MoreInfoComponent extends LitElement {
    * @returns Panel template, or nothing.
    */
   #renderInfoPanel(heading: string, rows: Fact[]): TemplateResult | typeof nothing {
-    const list = this.#renderInfoRows(rows)
-    if (list === nothing) return nothing
-    return html`
-      <ha-expansion-panel class="info-panel" outlined header=${heading}>${list}</ha-expansion-panel>
-    `
+    return this.#renderPanel(heading, this.#renderInfoRows(rows))
   }
 
   /**
@@ -1012,7 +1030,7 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the system tab's overview: the most useful host details and the connected controllers.
+   * Renders the system tab's overview: the most useful host details.
    *
    * @returns Overview template, or nothing when there's nothing to show.
    */
@@ -1026,10 +1044,9 @@ export class MoreInfoComponent extends LitElement {
       ["IP address", info.network_ip_address ?? null],
       ["Resolution", info.display_resolution ?? null],
     ])
-    const controllers = this.#renderControllers()
-    if (rows === nothing && controllers === nothing) return nothing
+    if (rows === nothing) return nothing
     return html`
-      <section class="overview">${rows} ${controllers}</section>
+      <section class="overview">${rows}</section>
     `
   }
 
@@ -1057,8 +1074,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the system tab: an overview, then collapsed panels for the rest of the host details, the
-   * display, and diagnostics.
+   * Renders the system tab: an overview, then panels for the connected controllers (open), and the rest of
+   * the host details, the display, and diagnostics (collapsed).
    *
    * @returns System tab template.
    */
@@ -1077,6 +1094,8 @@ export class MoreInfoComponent extends LitElement {
 
     const overview = this.#renderOverview()
     const panels = [
+      // open by default, unlike the rest: which controller is which player is often what's being checked
+      this.#renderPanel("Controllers", this.#renderControllers(), true),
       this.#renderInfoPanel("Host", [
         ["Booted", system.bootTime ? formatDayTime(system.bootTime) : null],
         ...hostDetails,
