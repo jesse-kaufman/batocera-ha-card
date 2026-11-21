@@ -584,10 +584,10 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders a tile with an icon, a value and its label, or nothing when there's no value.
+   * Renders a tile with an icon, a label and its value, or nothing when there's no value.
    *
    * @param value Value, or null.
-   * @param label Label under the value.
+   * @param label Label above the value.
    * @param icon Icon path.
    * @returns Tile template, or nothing.
    */
@@ -598,8 +598,8 @@ export class MoreInfoComponent extends LitElement {
       <div class="tile">
         <div class="tile-icon"><ha-svg-icon .path=${icon}></ha-svg-icon></div>
         <div class="tile-text">
-          <div class="tile-value">${value}</div>
           <div class="tile-label">${label}</div>
+          <div class="tile-value">${value}</div>
         </div>
       </div>
     `

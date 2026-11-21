@@ -376,6 +376,9 @@ ha-dialog {
   min-width: 0;
 }
 .tile-value {
+  /* tight like the label, so the text block centers on the icon without extra space below it */
+  line-height: 1.2;
+  margin-top: 2px;
   font-size: var(--ha-font-size-l, 16px);
   font-weight: var(--ha-font-weight-bold, 700);
   white-space: nowrap;
