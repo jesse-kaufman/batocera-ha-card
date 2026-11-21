@@ -19,4 +19,4 @@ jobs:
       - run: npm run build
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/batocera2mqtt-card.js
+          files: dist/batocera-card.js
