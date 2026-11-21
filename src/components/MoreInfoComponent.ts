@@ -82,11 +82,11 @@ const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
 // oxlint-disable-next-line no-magic-numbers
 const toCelsius = (value: number, unit: unknown): number => (unit === "°F" ? ((value - 32) * 5) / 9 : value)
 
-/** Label and value; facts without a value aren't shown. */
-type Fact = [label: string, value: string | null, entityId?: string | null]
+/** Label and value; those without a value aren't shown. */
+type LabelledValue = [label: string, value: string | null, entityId?: string | null]
 
-/** Fact with a value; the entity, when given, opens its more info dialog. */
-type ShownFact = [label: string, value: string, entityId?: string | null]
+/** Labelled value that has a value; the entity, when given, opens its more info dialog. */
+type KnownLabelledValue = [label: string, value: string, entityId?: string | null]
 
 /** Status shown on the hero's chip; the tone sets the dot's color. */
 interface Status {
@@ -112,7 +112,7 @@ interface Meter {
   /** How full the bar is (0–100), or null for no bar. */
   percent: number | null
   supporting?: string | null
-  /** Bar color: "warning" or "error"; defaults to the primary color. */
+  /** Bar color: "success", "warning" or "error"; the primary color when omitted. */
   tone?: "warning" | "error" | "success"
   /** Entity the meter shows; clicking the meter opens its more info dialog. */
   entityId: string
@@ -446,8 +446,8 @@ export class MoreInfoComponent extends LitElement {
    * @returns Facts template, or nothing when no fact has a value.
    */
   // oxlint-disable-next-line class-methods-use-this
-  #renderFacts(facts: Fact[]): TemplateResult | typeof nothing {
-    const shown = facts.filter((fact): fact is [string, string] => fact[1] != null)
+  #renderFacts(facts: LabelledValue[]): TemplateResult | typeof nothing {
+    const shown = facts.filter((fact): fact is KnownLabelledValue => fact[1] != null)
     if (shown.length === 0) return nothing
     return html`
       <dl class="facts">
@@ -470,8 +470,8 @@ export class MoreInfoComponent extends LitElement {
    * @returns List template, or nothing when no row has a value.
    */
   // oxlint-disable-next-line class-methods-use-this
-  #renderInfoRows(rows: Fact[]): TemplateResult | typeof nothing {
-    const shown = rows.filter((row): row is ShownFact => row[1] != null)
+  #renderInfoRows(rows: LabelledValue[]): TemplateResult | typeof nothing {
+    const shown = rows.filter((row): row is KnownLabelledValue => row[1] != null)
     if (shown.length === 0) return nothing
     return html`
       <dl class="info-list">
@@ -521,7 +521,7 @@ export class MoreInfoComponent extends LitElement {
    * @param rows Labels and values.
    * @returns Panel template, or nothing.
    */
-  #renderInfoPanel(heading: string, rows: Fact[]): TemplateResult | typeof nothing {
+  #renderInfoPanel(heading: string, rows: LabelledValue[]): TemplateResult | typeof nothing {
     return this.#renderPanel(heading, this.#renderInfoRows(rows))
   }
 
@@ -703,7 +703,7 @@ export class MoreInfoComponent extends LitElement {
     const shownPlatform = isScreensaver ? platform.screensaverDetails : platform.details
     const hasGame = details != null && (isScreensaver || game.selected !== GameState.NoGameSelected)
 
-    const gameFacts: Fact[] = hasGame
+    const gameFacts: LabelledValue[] = hasGame
       ? [
           ["Genre", details.genre],
           ["Developer", details.developer],
@@ -717,7 +717,7 @@ export class MoreInfoComponent extends LitElement {
           ],
         ]
       : []
-    const platformFacts: Fact[] = [
+    const platformFacts: LabelledValue[] = [
       ["Manufacturer", shownPlatform.manufacturer],
       ["Platform released", shownPlatform.releaseYear?.toString() ?? null],
       ["Type", shownPlatform.hardwareType == null ? null : toUpperFirst(shownPlatform.hardwareType)],
@@ -1066,7 +1066,7 @@ export class MoreInfoComponent extends LitElement {
    *
    * @returns Labels and values.
    */
-  #getDiagnostics(): Fact[] {
+  #getDiagnostics(): LabelledValue[] {
     const { system, game } = this.cardState
     const { lastSettingsChange, lastControlMappingChange } = system
     return [
@@ -1095,11 +1095,11 @@ export class MoreInfoComponent extends LitElement {
     const hostEntries = Object.entries(system.hostInfo).filter(
       ([key]) => !OVERVIEW_HOST_KEYS.has(key) && !CPU_HOST_KEYS.has(key)
     )
-    const hostDetails: Fact[] = hostEntries
+    const hostDetails: LabelledValue[] = hostEntries
       .filter((entry) => !isDisplayEntry(entry))
       .map(([key, value]) => [keyToLabel(key), value])
     // labelled without the prefix, as the panel heading says it: "Server", "Refresh rate"
-    const displayDetails: Fact[] = hostEntries
+    const displayDetails: LabelledValue[] = hostEntries
       .filter((entry) => isDisplayEntry(entry))
       .map(([key, value]) => [keyToLabel(key.slice(DISPLAY_PREFIX.length)), value])
 
