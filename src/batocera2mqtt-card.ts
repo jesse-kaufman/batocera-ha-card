@@ -7,7 +7,7 @@ import { customElement, state } from "lit/decorators.js"
 import { unsafeHTML } from "lit/directives/unsafe-html.js"
 import gridSvg from "./assets/images/grid.svg"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
-import { CARD_SIZE } from "./config"
+import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS } from "./config"
 import { registerFonts } from "./fonts"
 import { CardState } from "./models/CardState"
 import { runAction, notify, validateConfig } from "./utils/cardUtils"
@@ -110,8 +110,6 @@ export class BatoceraCard extends LitElement {
   /** Holds interval timer ID for connected callback. */
   #callbackTimer?: ReturnType<typeof setInterval>
 
-  /** Home Assistant card size. */
-  readonly #cardSize = CARD_SIZE
   /** Custom styles for Batocera2MQTT card. */
   public static override readonly styles = unsafeCSS(`${cardCss}\n${dialogCss}\n${screenBg}`)
 
@@ -176,12 +174,23 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Getter for `this.cardSize`.
+   * Estimated card height for masonry view, in 50px units; shorter with a 16:9 screen.
    *
    * @returns Card size for card.
    */
   public getCardSize(): number {
-    return this.#cardSize
+    return this._config?.aspect_ratio === "16:9" ? CARD_SIZE_WIDE : CARD_SIZE
+  }
+
+  /**
+   * Sections view sizing: full width by default, with a minimum so the card doesn't get cramped. Rows are
+   * left automatic, as the card's height follows its width.
+   *
+   * @returns Grid options for card.
+   */
+  // oxlint-disable-next-line class-methods-use-this -- HA calls it on the card instance
+  public getGridOptions(): { columns: number; min_columns: number } {
+    return { columns: 12, min_columns: MIN_COLUMNS }
   }
 
   /**
