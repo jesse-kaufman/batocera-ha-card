@@ -207,7 +207,8 @@ ha-card.card {
 }
 
 .power-indicator::before,
-.controller.on .indicator {
+.controller.on .indicator,
+.footer .speaker .slot.on {
   box-shadow: 0 0 9px var(--indicator-on);
   background-color: var(--indicator-on);
 
@@ -240,6 +241,11 @@ ha-card.card {
       border-radius: 2px;
       background: var(--text-color);
       opacity: 0.1;
+
+      /* lit as a CPU load meter, styled like the power indicator (below) */
+      &.on {
+        opacity: 1;
+      }
     }
   }
 

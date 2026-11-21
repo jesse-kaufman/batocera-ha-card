@@ -7,7 +7,7 @@ import { customElement, state } from "lit/decorators.js"
 import { unsafeHTML } from "lit/directives/unsafe-html.js"
 import gridSvg from "./assets/images/grid.svg"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
-import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS } from "./config"
+import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS, SPEAKER_SLOTS } from "./config"
 import { registerFonts } from "./fonts"
 import { CardState } from "./models/CardState"
 import { runAction, notify, validateConfig } from "./utils/cardUtils"
@@ -326,6 +326,28 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Renders the footer's speaker grill, its slots lit left to right as a CPU load meter. Any load lights at
+   * least one slot; none are lit when the load is unknown (e.g. the system is off).
+   *
+   * @returns Speaker template.
+   */
+  #renderSpeaker(): TemplateResult {
+    const load = Number(this.#getEntityByKey("cpu_load")?.state)
+    const hasLoad = Number.isFinite(load)
+    const lit = hasLoad ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS) : 0
+    return html`
+      <div class="speaker" title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}>
+        ${Array.from(
+          { length: SPEAKER_SLOTS },
+          (_, index) => html`
+            <div class="slot ${index < lit ? "on" : ""}"></div>
+          `
+        )}
+      </div>
+    `
+  }
+
+  /**
    * Renders card.
    *
    * @returns Template for card.
@@ -429,14 +451,7 @@ export class BatoceraCard extends LitElement {
           </div>
 
           <div class="footer">
-            <div class="speaker">
-              <div class="slot"></div>
-              <div class="slot"></div>
-              <div class="slot"></div>
-              <div class="slot"></div>
-              <div class="slot"></div>
-              <div class="slot"></div>
-            </div>
+            ${this.#renderSpeaker()}
             <div class="system-info">${footerText}</div>
             <div class="power-indicator"></div>
           </div>

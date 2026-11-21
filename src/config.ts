@@ -10,5 +10,8 @@ export const CARD_SIZE = 8
 /** Masonry card height in 50px units with a 16:9 screen. */
 export const CARD_SIZE_WIDE = 6
 
+/** Slots in the footer's speaker grill, which light up as a CPU load meter. */
+export const SPEAKER_SLOTS = 6
+
 /** Narrowest the card can be resized to in sections view, out of 12 columns. */
 export const MIN_COLUMNS = 6
