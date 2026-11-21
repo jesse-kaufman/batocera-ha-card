@@ -17,6 +17,8 @@ ha-card.card {
   --indicator-standby: var(--amber-color);
   --yellow-text: var(--amber-color);
   --text-color: light-dark(black, white);
+  /* black inner bezel's thickness in the modern theme */
+  --modern-bezel: 2px;
   /* small label text (P1-P4, system info): full size on normal-width cards, smaller on narrow ones */
   --small-text-size: clamp(calc(var(--ha-font-size-xs) * 0.8), 2.75cqi, var(--ha-font-size-xs));
 
@@ -51,13 +53,15 @@ ha-card.card {
   padding: clamp(var(--ha-space-1), 2cqi, var(--ha-space-2));
   background: #0b0b0d;
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9);
+  border: 1px solid #0b0b0d;
 
   /* modern theme: thin bezels. The grey one (the card's padding) is halved around the screen only, by pulling
      the screen out over it, so the text below keeps the card's full padding; the black one is all but gone */
   .modern & {
     margin: calc(clamp(var(--ha-space-1), 2cqi, var(--ha-space-2)) * -1);
     margin-bottom: 0;
-    padding: 2px;
+    padding: 0 1px;
+    border-radius: var(--ha-border-radius-sm);
   }
 }
 
@@ -78,7 +82,11 @@ ha-card.card {
   --state-font-size: clamp(0.5rem, 3.2cqi, 0.8rem);
 
   &.wide {
-    aspect-ratio: 16/9;
+    aspect-ratio: 16/8.8;
+  }
+
+  .modern & {
+    border-radius: 0;
   }
 
   /* Artwork blur. */
