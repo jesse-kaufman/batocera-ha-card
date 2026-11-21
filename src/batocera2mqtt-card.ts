@@ -66,6 +66,17 @@ globalThis.customCards ??= [] as CustomCard[]
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
 
 customElements.define("b2m-more-info", MoreInfoComponent)
+
+/**
+ * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the card, and
+ * when the card is inside another dialog, such as the preview in HA's card editor, that dialog would take
+ * them as its own: closing this one would close it too.
+ *
+ * @param event Dialog event.
+ */
+const stopPropagation = (event: Event): void => {
+  event.stopPropagation()
+}
 registerFonts()
 
 /** Grid SVG, parsed once and reused for the screen's ceiling and floor. */
@@ -493,7 +504,12 @@ export class BatoceraCard extends LitElement {
       </ha-card>
 
       <ha-dialog
-        @closed=${() => this.#closeMoreInfo()}
+        @opened=${stopPropagation}
+        @after-show=${stopPropagation}
+        @closed=${(event: Event) => {
+          stopPropagation(event)
+          this.#closeMoreInfo()
+        }}
         .open=${this._moreInfoOpen}
         header-title="${this._config.name ?? "Batocera"}"
       >
