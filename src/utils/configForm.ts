@@ -32,6 +32,7 @@ const BUTTON_KEYS: ButtonConfigKey[] = ["quit", "shutdown", "reboot"]
 const LABELS: Record<string, string> = {
   entity: "Batocera sensor",
   name: "Name",
+  aspect_ratio: "Screen aspect ratio",
   current_game: "Current game",
   selected_game: "Selected game",
   platform: "Platform",
@@ -69,6 +70,18 @@ export const getConfigForm = (): ConfigForm => ({
   schema: [
     { name: "entity", required: true, selector: { entity: { filter: { domain: "sensor" } } } },
     { name: "name", selector: { text: {} } },
+    {
+      name: "aspect_ratio",
+      selector: {
+        select: {
+          mode: "dropdown",
+          options: [
+            { value: "4:3", label: "4:3" },
+            { value: "16:9", label: "16:9" },
+          ],
+        },
+      },
+    },
     {
       type: "expandable",
       name: "entities",

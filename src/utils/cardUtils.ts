@@ -23,6 +23,9 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
         : "`entity:` is required (the main Batocera sensor)"
     )
   }
+  if (config.aspect_ratio != null && !["4:3", "16:9"].includes(config.aspect_ratio)) {
+    throw new Error('`aspect_ratio:` must be "4:3" or "16:9"')
+  }
 }
 
 /**

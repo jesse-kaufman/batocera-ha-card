@@ -359,7 +359,7 @@ export class BatoceraCard extends LitElement {
           @click=${() => this.#openMoreInfo()}
         >
           <div class="bezel">
-            <div class="screen">
+            <div class="screen ${this._config.aspect_ratio === "16:9" ? "wide" : ""}">
               <div class="bg"></div>
               <div class="ceil grid">${grid}</div>
               <div class="floor grid">${grid}</div>

@@ -193,11 +193,15 @@ export interface StatsEntities {
 /** Image entities, by config key; null when not configured or not found. */
 export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
 
+export type AspectRatio = "4:3" | "16:9"
+
 export interface BatoceraCardConfig {
   type: string
   name?: string
   /** Main Batocera sensor. */
   entity: string
+  /** Screen shape; defaults to 4:3. */
+  aspect_ratio?: AspectRatio
   entities?: BatoceraEntityOverrides
   buttons?: BatoceraButtonOverrides
 }
@@ -226,7 +230,13 @@ export interface ExpandableSection {
   schema: EntityField[]
 }
 
-export type SchemaItem = EntityField | TextField | ExpandableSection
+/** Dropdown field in an `ha-form` schema. */
+export interface SelectField {
+  name: string
+  selector: { select: { mode: "dropdown" | "list"; options: { value: string; label: string }[] } }
+}
+
+export type SchemaItem = EntityField | TextField | SelectField | ExpandableSection
 
 /** Visual editor definition returned from `getConfigForm()`. */
 export interface ConfigForm {

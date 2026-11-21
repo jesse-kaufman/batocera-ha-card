@@ -45,6 +45,10 @@ ha-card.card {
   background: #0f1145;
   aspect-ratio: 4/3;
   overflow: hidden;
+
+  &.wide {
+    aspect-ratio: 16/9;
+  }
   position: relative;
   display: flex;
   /* lets text inside scale with the screen's width (cqi units) */
