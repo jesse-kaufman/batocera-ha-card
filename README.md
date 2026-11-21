@@ -1,7 +1,7 @@
 # Batocera Card
 
-Lovelace card for a [batocera2mqtt](https://github.com/) box: 16:9 cover art with status overlaid, and a
-dialog holding controls, session detail and raw attributes.
+Lovelace card for displaying Batocera status including current game playing, cover art, screenshots, game
+details and more.
 
 ## Install (HACS)
 
