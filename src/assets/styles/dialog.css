@@ -444,14 +444,21 @@ ha-dialog {
   position: relative;
   display: flex;
   gap: var(--ha-space-4, 16px);
-  padding-bottom: var(--ha-space-4, 16px);
+  /* even padding, so a linked event's hover background sits evenly around it (6px, like its sides); events
+     are spaced apart by margin, 16px between them in all */
+  padding-block: 6px;
 
+  &:not(:last-child) {
+    margin-bottom: 4px;
+  }
+  /* line to the next event's icon, 4px clear of each: from below this icon (6px padding + 40px + 4px) to
+     above the next (its 6px padding + 4px margin - 4px, past this event's bottom) */
   &:not(:last-child)::before {
     content: "";
     position: absolute;
     left: 19px;
-    top: 44px;
-    bottom: 4px;
+    top: 50px;
+    bottom: -6px;
     width: 2px;
     background: var(--line);
   }
@@ -486,9 +493,10 @@ ha-dialog {
   display: flex;
   align-items: flex-start;
   gap: var(--ha-space-3, 12px);
-  /* room for the hover background and focus ring around the content, without moving it */
-  margin: -6px;
-  padding: 6px;
+  /* room for the hover background and focus ring around the content, without moving it; 4px more on the
+     right to match the left, where the icon's glyph sits inset in its box */
+  margin: -6px -10px -6px -6px;
+  padding: 6px 10px 6px 6px;
   border-radius: var(--ha-border-radius-md, 8px);
   /* opens the sensor's more info dialog */
   cursor: pointer;
@@ -525,6 +533,12 @@ ha-dialog {
   border-radius: 3px;
   background: var(--tile-background);
   overflow: hidden;
+
+  /* last in the meter (no supporting text): space under it to match the space the header's line height
+     leaves above, so the hover background sits evenly around it */
+  &:last-child {
+    margin-bottom: 4px;
+  }
 }
 .meter-fill {
   height: 100%;
