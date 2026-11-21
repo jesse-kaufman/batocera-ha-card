@@ -72,6 +72,17 @@ const MS_PER_SECOND = 1000
 /** Temperature (°C) the meter is full at, and those it turns amber and red at. */
 const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
 
+/**
+ * Converts a temperature to °C. HA converts temperatures to the user's unit system, so a sensor reported in
+ * °C may come through in °F.
+ *
+ * @param value Temperature.
+ * @param unit Its unit of measurement.
+ * @returns Temperature in °C.
+ */
+// oxlint-disable-next-line no-magic-numbers
+const toCelsius = (value: number, unit: unknown): number => (unit === "°F" ? ((value - 32) * 5) / 9 : value)
+
 /** Label and value; facts without a value aren't shown. */
 type Fact = [label: string, value: string | null, entityId?: string | null]
 
@@ -884,7 +895,7 @@ export class MoreInfoComponent extends LitElement {
    */
   #temperatureMeter(temperature: NamedEntity): Meter {
     const { entity, name } = temperature
-    const celsius = Number(entity.state)
+    const celsius = toCelsius(Number(entity.state), entity.attributes.unit_of_measurement)
     let tone: Meter["tone"] = "success"
     if (celsius >= TEMPERATURE.hot) tone = "error"
     else if (celsius >= TEMPERATURE.warm) tone = "warning"
