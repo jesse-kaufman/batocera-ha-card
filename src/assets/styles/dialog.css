@@ -6,6 +6,9 @@
 ha-dialog {
   --vertical-align-dialog: flex-start;
   --dialog-surface-margin-top: var(--ha-space-10, 40px);
+  /* not inherited from a dialog the card is in (HA's card editor sets it to 8px for its own), so ha-dialog
+     uses its defaults: unset, its body and header spacing each fall back to their own values */
+  --dialog-content-padding: initial;
 
   @media (width <= 450px), (height <= 500px) {
     --dialog-surface-margin-top: 0px;
