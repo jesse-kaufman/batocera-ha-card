@@ -171,7 +171,7 @@ ha-dialog {
   font-weight: var(--ha-font-weight-medium, 500);
 
   ha-svg-icon {
-    --mdc-icon-size: 20px;
+    --mdc-icon-size: var(--ha-space-6, 24px);
   }
 }
 .shutdown {
