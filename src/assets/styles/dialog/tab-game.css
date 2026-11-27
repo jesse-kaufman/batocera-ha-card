@@ -37,7 +37,6 @@
       align-items: center;
 
       ha-svg-icon {
-        --mdc-icon-size: 18px;
         color: var(--secondary-text-color);
         /* an outline in the dialog's color cuts each controller out of the one behind it */
         filter: drop-shadow(
@@ -48,7 +47,7 @@
 
       /* Stack controllers. */
       ha-svg-icon + ha-svg-icon {
-        margin-right: -10px;
+        margin-right: -20px;
       }
     }
   }
