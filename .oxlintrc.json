@@ -865,7 +865,7 @@
     // Batocera2MQTT CARD OVERRIDE
     // ---------------------------------------
     {
-      "files": ["**/batocera2mqtt-card.ts"],
+      "files": ["**/batocera-card.ts"],
       "rules": {
         "unicorn/filename-case": "off"
       }
