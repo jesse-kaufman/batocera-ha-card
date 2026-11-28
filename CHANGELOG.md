@@ -1,10 +1,11 @@
 # ChangeLog
 
-This file lists notable changes for each release. It excludes conventional commit prefixes such as `style:`,
-`test:`, `docs:`, and `chore:` in order to focus on the most important changes. To view all changes, see the
-release notes or click the "View all changes..." link after a release.
+This file lists notable changes for each release. It excludes conventional commit prefixes such as
+`style:`, `test:`, `docs:`, and `chore:` in order to focus on the most important changes. To view
+all changes, see the release notes or click the "View all changes..." link after a release.
 
-A release with no changes listed here means all changes for that release were one of the above prefixes.
+A release with no changes listed here means all changes for that release were one of the above
+prefixes.
 
 ## 2026.11.0 - _28 November 2026_
 
@@ -94,7 +95,8 @@ A release with no changes listed here means all changes for that release were on
 - use translate to position background image on collections view
 - tone color styles on collection title
 - rework collection view title and background layout
-- use platform name for subtitle when browsing games and remove "Platform" subtitle when browsing platforms
+- use platform name for subtitle when browsing games and remove "Platform" subtitle when browsing
+  platforms
 - show "Custom Collection" subtitle when browsing custom collections
 - add simulated cover burn-in and use "insert coin" text for state when off
 - adjust brightness of state when off
