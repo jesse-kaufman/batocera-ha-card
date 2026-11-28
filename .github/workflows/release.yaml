@@ -1,22 +1,37 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # auto-changelog needs full history and tags
+          fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+
       - run: npm ci
+
+      # Lints and bundles dist/batocera-card.js with the tag's version
       - run: npm run build
+
+      - name: Generate release notes
+        run: >
+          npx auto-changelog --starting-version "$GITHUB_REF_NAME" --ending-version "$GITHUB_REF_NAME"
+          --template ./scripts/changelog-templates/release.hbs --output RELEASE_NOTES.md
+
       - uses: softprops/action-gh-release@v2
         with:
+          name: ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
           files: dist/batocera-card.js
