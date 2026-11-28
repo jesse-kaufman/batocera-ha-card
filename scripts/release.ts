@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-/** @file Script generate new version number. */
+/** @file Bumps the version, updates CHANGELOG.md, and pushes a tag for GitHub Actions to release. */
 
 import { type ExecSyncOptions, execSync, spawn } from "node:child_process"
 import fs from "node:fs/promises"
@@ -13,7 +13,6 @@ const { blue, green, magenta, red } = chalk
 /** Package.json file represented as an object. */
 interface PackageJson {
   [key: string]: unknown
-  repository?: { url?: string }
   version?: string
 }
 
@@ -40,10 +39,7 @@ const run = (cmd: string, opts?: ExecSyncOptions): void => {
     execSync(cmd, opts ?? { stdio: "inherit" })
   } catch (err) {
     const error = err as { stderr?: Buffer; message?: string }
-    const stderr = error.stderr?.toString() ?? error.message ?? "Unknown error"
-    // Print error to console
-    console.error(red(stderr))
-    // Exit app
+    console.error(red(error.stderr?.toString() ?? error.message ?? "Unknown error"))
     process.exit(1)
   }
 }
@@ -87,17 +83,12 @@ const runPrefixed = async (label: string, cmd: string, color: typeof blue): Prom
   })
 
 /**
- * Runs `dotnet build` and `npm run lint:frontend` in parallel; exits if either fails.
+ * Runs lint and a production build; exits if either fails.
  */
-const buildAndLint = async (): Promise<void> => {
-  print("Running dotnet build and lint:frontend…")
-  const results = await Promise.all([
-    runPrefixed("dotnet build", "dotnet build", blue),
-    runPrefixed("lint:frontend", "npm run lint:frontend", magenta),
-  ])
-
-  if (results.some((code) => code !== 0)) {
-    console.error(red("\nBuild or lint failed; aborting release."))
+const lintAndBuild = async (): Promise<void> => {
+  print("Running lint and build…")
+  if ((await runPrefixed("build", "npm run build", magenta)) !== 0) {
+    console.error(red("\nLint or build failed; aborting release."))
     process.exit(1)
   }
 }
@@ -131,7 +122,6 @@ const ensureCleanWorkingTree = (): void => {
  * @returns New revision number.
  */
 const getRev = (current: string, newYear: number, newMonth: number): number => {
-  // Read current version from package.json
   // oxlint-disable-next-line no-magic-numbers
   const [curYear, curMonth, curRev] = current.split(".", 3)
 
@@ -145,78 +135,44 @@ const getRev = (current: string, newYear: number, newMonth: number): number => {
  * Generates new version in YYYY.MM.rev format.
  *
  * @param current Current version in YYYY.MM.rev format.
- * @returns - Generated version.
+ * @returns Generated version.
  */
 const generateVersion = (current: string): string => {
   const now = new Date()
   const newYear = now.getFullYear()
   const newMonth = now.getMonth() + 1 // Months are zero-based
   const rev = getRev(current, newYear, newMonth)
-  // Return new version string
   return `${String(newYear)}.${String(newMonth)}.${String(rev)}`
-}
-
-/**
- * Updates package.json with new version using `npm version`.
- *
- * @param newVersion New release version.
- */
-const updateVersion = (newVersion: string): void => {
-  print(`Updating version to ${newVersion}…`)
-  run(`npm version ${newVersion} --no-git-tag-version`)
 }
 
 // --- Main Code ---
 
-// Make sure nothing unrelated gets swept into the release commit by `git add .`
+// Make sure nothing unrelated gets swept into the release commit
 ensureCleanWorkingTree()
 
-// Make sure the backend builds and the frontend passes lint before releasing
-await buildAndLint()
+await lintAndBuild()
 
-// Stop if `dotnet build` updates the OpenAPI doc
+// Stop if the build step modified tracked files
 ensureCleanWorkingTree()
 
-// Parse top-level package.json file into object
 const rootPkg = JSON.parse(await fs.readFile("./package.json", "utf8")) as PackageJson
-
-// Print new version number in YYYY.MM.rev format to console
 const newVersion = generateVersion(rootPkg.version ?? "0.0.0")
-
-// Git tag for new version
 const newTag = `v${newVersion}`
 
-// Update version in package.json files
-updateVersion(newVersion)
+print(`Updating version to ${newVersion}…`)
+run(`npm version ${newVersion} --no-git-tag-version`)
 
-// Add updated package.json files and create commit
-print('Adding package.json files and creating "chore(release):" commit…')
-run(`git add . && git commit -m "chore(release): ${newTag}"`)
+print("Updating CHANGELOG.md…")
+run("npx auto-changelog -p --unreleased && npx oxfmt CHANGELOG.md")
 
-// Update CHANGELOG.md and format with oxfmt
-print("Updating CHANGELOG.md and adding to previous commit…")
-run("auto-changelog -p --unreleased && oxfmt CHANGELOG.md")
+print(`Creating "chore(release): ${newTag}" commit…`)
+run(`git add package.json package-lock.json CHANGELOG.md && git commit -m "chore(release): ${newTag}"`)
 
-// Add CHANGELOG.md to previous commit
-print("Adding CHANGELOG.md to previous commit…")
-run("git add CHANGELOG.md && git commit --amend --no-edit")
-
-// Generate release notes
-print("Generating CHANGELOG.tmp for release notes…")
-run(
-  "auto-changelog -p --unreleased-only --template=./scripts/changelog-templates/release.hbs --output CHANGELOG.tmp"
-)
-
-// Push commits to remote
-print("Pushing commits to remote…")
-run(`git push`)
-
-// Add version tag
-print(`Adding local ${newTag} tag…`)
+print(`Adding ${newTag} tag…`)
 run(`git tag ${newTag}`)
 
-// Push tags to remote
-print("Pushing tags to remote…")
-run(`git push origin --tags`)
+// Push commit and tag together; the tag triggers the GitHub release workflow
+print("Pushing commit and tag to remote…")
+run(`git push --atomic origin HEAD ${newTag}`)
 
-print("Done!", green)
+print(`Done! GitHub Actions will publish ${newTag}.`, green)
