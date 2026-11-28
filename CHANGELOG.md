@@ -7,7 +7,11 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## 2026.11.0 - _28 November 2026_
+## [2026.11.1](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...2026.11.1) - _28 November 2026_
+
+_[View all changes in 2026.11.1 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...2026.11.1)_
+
+## v2026.11.0 - _28 November 2026_
 
 ### New features
 
