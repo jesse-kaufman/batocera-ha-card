@@ -6,8 +6,8 @@ import { formatUptime, toDate, toUpperFirst } from "../utils/formattingUtils"
 import type { Controller, SystemStateSensorAttributes, SystemStateString } from "../types"
 
 /**
- * Holds Batocera system state information: power/activity state, connected controllers, host details, and
- * settings changes.
+ * Holds Batocera system state information: power/activity state, connected controllers, host
+ * details, and settings changes.
  */
 export class SystemState {
   /** Batocera system state. */
@@ -53,8 +53,8 @@ export class SystemState {
   }
 
   /**
-   * Whether the system is off, asleep or rebooting, when no game or platform details apply and it can't
-   * take actions.
+   * Whether the system is off, asleep or rebooting, when no game or platform details apply and it
+   * can't take actions.
    *
    * @returns True when the system is in a power state.
    */
@@ -72,8 +72,8 @@ export class SystemState {
   }
 
   /**
-   * Gets player numbers (1-based) of connected controllers. Without a controller mapping (e.g. when the count
-   * comes from an override entity), the first `controllerCount` players are used.
+   * Gets player numbers (1-based) of connected controllers. Without a controller mapping (e.g. when
+   * the count comes from an override entity), the first `controllerCount` players are used.
    *
    * @returns Player numbers of connected controllers.
    */

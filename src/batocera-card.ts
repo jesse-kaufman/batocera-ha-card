@@ -71,9 +71,9 @@ console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff",
 customElements.define("b2m-more-info", MoreInfoComponent)
 
 /**
- * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the card, and
- * when the card is inside another dialog, such as the preview in HA's card editor, that dialog would take
- * them as its own: closing this one would close it too.
+ * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the
+ * card, and when the card is inside another dialog, such as the preview in HA's card editor, that
+ * dialog would take them as its own: closing this one would close it too.
  *
  * @param event Dialog event.
  */
@@ -86,8 +86,8 @@ registerFonts()
 const grid = unsafeHTML(gridSvg)
 
 /**
- * Cover shapes burned into the screen when off, as width / height, and how worn in each is (how often that
- * shape was on screen): box art, discs, cartridges and the default image.
+ * Cover shapes burned into the screen when off, as width / height, and how worn in each is (how
+ * often that shape was on screen): box art, discs, cartridges and the default image.
  */
 const BURN_IN_COVERS: { ratio: string; wear: number }[] = [
   { ratio: "3 / 4", wear: 1 },
@@ -99,7 +99,10 @@ const BURN_IN_COVERS: { ratio: string; wear: number }[] = [
   { ratio: "16 / 9", wear: 0.25 },
 ]
 
-/** Burn-in shown where the cover would be when off: ghosts of covers and platform logos shown all day. */
+/**
+ * Burn-in shown where the cover would be when off: ghosts of covers and platform logos shown all
+ * day.
+ */
 const burnIn = html`
   <div class="cover-wrap burn-in" aria-hidden="true">
     <div class="ghost ghost-logo"></div>
@@ -221,8 +224,8 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Sections view sizing: full width by default, with a minimum so the card doesn't get cramped. Rows are
-   * left automatic, as the card's height follows its width.
+   * Sections view sizing: full width by default, with a minimum so the card doesn't get cramped.
+   * Rows are left automatic, as the card's height follows its width.
    *
    * @returns Grid options for card.
    */
@@ -249,8 +252,8 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Resolves entity IDs when first needed and whenever the entity registry changes, and updates the list of
-   * watched entities.
+   * Resolves entity IDs when first needed and whenever the entity registry changes, and updates the
+   * list of watched entities.
    *
    * @param hass Home Assistant instance.
    */
@@ -303,9 +306,9 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Gets entities with their names, leaving out the device name HA puts in front (e.g. "Batocera CPU
-   * temperature" becomes "CPU temperature"). The main sensor has no name of its own, so its friendly name is
-   * the device name.
+   * Gets entities with their names, leaving out the device name HA puts in front (e.g. "Batocera
+   * CPU temperature" becomes "CPU temperature"). The main sensor has no name of its own, so its
+   * friendly name is the device name.
    *
    * @param ids Entity IDs.
    * @returns Entities that exist, with their names.
@@ -342,8 +345,8 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Opens Home Assistant's more info dialog for an entity over this card's dialog, which stays open beneath
-   * it, so closing it returns to this card's dialog.
+   * Opens Home Assistant's more info dialog for an entity over this card's dialog, which stays open
+   * beneath it, so closing it returns to this card's dialog.
    *
    * @param entityId Entity to show.
    */
@@ -376,7 +379,9 @@ export class BatoceraCard extends LitElement {
   #renderLoadMeter(): TemplateResult {
     const load = Number(this.#getEntityByKey("cpu_load")?.state)
     const hasLoad = Number.isFinite(load)
-    const lit = hasLoad ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS) : 0
+    const lit = hasLoad
+      ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS)
+      : 0
     return html`
       <div
         class="speaker"

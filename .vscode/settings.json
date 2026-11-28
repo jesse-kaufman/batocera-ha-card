@@ -1,3 +1,13 @@
 {
-  "cSpell.words": ["dataurl", "grayscale", "HACS", "Hass", "oxfmt", "oxlint", "servedir", "tsgolint"]
+  "cSpell.words": [
+    "dataurl",
+    "grayscale",
+    "HACS",
+    "Hass",
+    "oxfmt",
+    "oxlint",
+    "servedir",
+    "softprops",
+    "tsgolint"
+  ]
 }

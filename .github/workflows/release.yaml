@@ -27,8 +27,9 @@ jobs:
 
       - name: Generate release notes
         run: >
-          npx auto-changelog --starting-version "$GITHUB_REF_NAME" --ending-version "$GITHUB_REF_NAME"
-          --template ./scripts/changelog-templates/release.hbs --output RELEASE_NOTES.md
+          npx auto-changelog --starting-version "$GITHUB_REF_NAME" --ending-version
+          "$GITHUB_REF_NAME" --template ./scripts/changelog-templates/release.hbs --output
+          RELEASE_NOTES.md
 
       - uses: softprops/action-gh-release@v2
         with:

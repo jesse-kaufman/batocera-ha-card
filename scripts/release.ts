@@ -166,7 +166,9 @@ print("Updating CHANGELOG.md…")
 run("npx auto-changelog -p --unreleased && npx oxfmt CHANGELOG.md")
 
 print(`Creating "chore(release): ${newTag}" commit…`)
-run(`git add package.json package-lock.json CHANGELOG.md && git commit -m "chore(release): ${newTag}"`)
+run(
+  `git add package.json package-lock.json CHANGELOG.md && git commit -m "chore(release): ${newTag}"`
+)
 
 print(`Adding ${newTag} tag…`)
 run(`git tag ${newTag}`)

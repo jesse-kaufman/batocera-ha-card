@@ -12,10 +12,10 @@ import type {
 import type { HassEntity } from "home-assistant-js-websocket"
 
 /**
- * How a Batocera2MQTT entity is recognized on the main sensor's device: its domain, plus its entity ID suffix
- * or what its state looks like. Entity IDs depend on the HA version the entity was added with (HA ignores
- * the daemon's suggested ID before 2025.10, and keeps an existing entity's ID), so entities whose name
- * doesn't give the suggested ID are matched by their state instead.
+ * How a Batocera2MQTT entity is recognized on the main sensor's device: its domain, plus its entity
+ * ID suffix or what its state looks like. Entity IDs depend on the HA version the entity was added
+ * with (HA ignores the daemon's suggested ID before 2025.10, and keeps an existing entity's ID), so
+ * entities whose name doesn't give the suggested ID are matched by their state instead.
  */
 interface Matcher {
   domain: string
@@ -26,9 +26,9 @@ interface Matcher {
 }
 
 /**
- * Batocera2MQTT entities found on the main sensor's device, by config key. Basic values (current game,
- * selected game, platform, controller count) aren't listed: they come from the main sensor's attributes
- * unless overridden.
+ * Batocera2MQTT entities found on the main sensor's device, by config key. Basic values (current
+ * game, selected game, platform, controller count) aren't listed: they come from the main sensor's
+ * attributes unless overridden.
  */
 const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   current_game_cover: { domain: "image", suffix: /_current_game_cover$/u },
@@ -42,7 +42,10 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
   // suggested sensor.<device>_data_free_space; named sensor.<device>_data_partition_free_space
   data_free_space: { domain: "sensor", isMatch: (entity) => "total_gib" in entity.attributes },
   // suggested sensor.<device>_temperature_cpu; named sensor.<device>_cpu_temperature
-  temperature: { domain: "sensor", isMatch: (entity) => entity.attributes.device_class === "temperature" },
+  temperature: {
+    domain: "sensor",
+    isMatch: (entity) => entity.attributes.device_class === "temperature",
+  },
   // suggested button.<device>_quit; named button.<device>_quit_game
   quit: { domain: "button", suffix: /_quit(?:_game)?$/u },
   shutdown: { domain: "button", suffix: /_shutdown$/u },
@@ -50,8 +53,9 @@ const MATCHERS: Partial<Record<EntityConfigKey | ButtonConfigKey, Matcher>> = {
 }
 
 /**
- * Sensors the dialog links to for their history, found on the main sensor's device. Each matches both the
- * ID the daemon suggests (`<domain>.<device id>_<key>`) and the one HA makes from the entity's name.
+ * Sensors the dialog links to for their history, found on the main sensor's device. Each matches
+ * both the ID the daemon suggests (`<domain>.<device id>_<key>`) and the one HA makes from the
+ * entity's name.
  */
 const HISTORY_MATCHERS: Record<Exclude<HistoryKey, "state">, Matcher> = {
   current_game_title: { domain: "sensor", suffix: /_current_game_title$/u },
@@ -62,7 +66,10 @@ const HISTORY_MATCHERS: Record<Exclude<HistoryKey, "state">, Matcher> = {
   // suggested sensor.<device>_settings_changed; named sensor.<device>_last_settings_change
   settings_changed: { domain: "sensor", suffix: /_(?:settings_changed|last_settings_change)$/u },
   // suggested sensor.<device>_controls_changed; named sensor.<device>_last_control_mapping_change
-  controls_changed: { domain: "sensor", suffix: /_(?:controls_changed|last_control_mapping_change)$/u },
+  controls_changed: {
+    domain: "sensor",
+    suffix: /_(?:controls_changed|last_control_mapping_change)$/u,
+  },
   host: { domain: "sensor", suffix: /_host$/u },
   screensaver: { domain: "binary_sensor", suffix: /_screensaver$/u },
 }
@@ -127,7 +134,8 @@ const isMatchOnDevice = (matcher: Matcher, id: string, entity: HassEntity | unde
 }
 
 /**
- * Finds every entity on the main sensor's device that a matcher matches, sorted so the order is stable.
+ * Finds every entity on the main sensor's device that a matcher matches, sorted so the order is
+ * stable.
  *
  * @param matcher Matcher to check.
  * @param device Entities on the main sensor's device.
@@ -146,7 +154,10 @@ const findAllMatching = (matcher: Matcher, device: DeviceEntities): string[] => 
  * @param device Entities on the main sensor's device.
  * @returns Entity IDs; empty when none are found or the key isn't discoverable.
  */
-const findAllOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceEntities): string[] => {
+const findAllOnDevice = (
+  key: EntityConfigKey | ButtonConfigKey,
+  device: DeviceEntities
+): string[] => {
   const matcher = MATCHERS[key]
   return matcher == null ? [] : findAllMatching(matcher, device)
 }
@@ -158,7 +169,10 @@ const findAllOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceE
  * @param device Entities on the main sensor's device.
  * @returns Entity IDs by key; null for ones not found.
  */
-const findHistoryEntities = (mainEntityId: string, device: DeviceEntities): ResolvedEntityIds["history"] => ({
+const findHistoryEntities = (
+  mainEntityId: string,
+  device: DeviceEntities
+): ResolvedEntityIds["history"] => ({
   state: mainEntityId,
   ...(Object.fromEntries(
     Object.entries(HISTORY_MATCHERS).map(([key, matcher]) => [
@@ -169,15 +183,17 @@ const findHistoryEntities = (mainEntityId: string, device: DeviceEntities): Reso
 })
 
 /**
- * Finds the entity on the main sensor's device for a config key. When several match (e.g. temperature
- * sensors), the alphabetically first is used, so the choice is stable.
+ * Finds the entity on the main sensor's device for a config key. When several match (e.g.
+ * temperature sensors), the alphabetically first is used, so the choice is stable.
  *
  * @param key Config key.
  * @param device Entities on the main sensor's device.
  * @returns Entity ID, or null when not found or the key isn't discoverable.
  */
-const findOnDevice = (key: EntityConfigKey | ButtonConfigKey, device: DeviceEntities): string | null =>
-  findAllOnDevice(key, device)[0] ?? null
+const findOnDevice = (
+  key: EntityConfigKey | ButtonConfigKey,
+  device: DeviceEntities
+): string | null => findAllOnDevice(key, device)[0] ?? null
 
 /**
  * Resolves one entity ID: a non-blank override wins, otherwise the matching entity on the device.
@@ -216,15 +232,21 @@ const getOverrideValue = (
 }
 
 /**
- * Resolves the card's entity IDs: an override from the card config wins, otherwise the matching entity on
- * the main sensor's device is used.
+ * Resolves the card's entity IDs: an override from the card config wins, otherwise the matching
+ * entity on the main sensor's device is used.
  *
  * @param hass Home Assistant instance.
  * @param config Card configuration.
  * @returns Resolved entity IDs; null for ones not configured or found.
  */
-export const resolveEntityIds = (hass: HomeAssistant, config: BatoceraCardConfig): ResolvedEntityIds => {
-  const device: DeviceEntities = { ids: getDeviceEntityIds(hass, config.entity), states: hass.states }
+export const resolveEntityIds = (
+  hass: HomeAssistant,
+  config: BatoceraCardConfig
+): ResolvedEntityIds => {
+  const device: DeviceEntities = {
+    ids: getDeviceEntityIds(hass, config.entity),
+    states: hass.states,
+  }
   const temperatureOverride = config.entities?.temperature?.trim()
 
   return {
@@ -234,7 +256,9 @@ export const resolveEntityIds = (hass: HomeAssistant, config: BatoceraCardConfig
     buttons: Object.fromEntries(
       BUTTON_KEYS.map((key) => [key, resolveId(key, config.buttons?.[key], device)])
     ) as ResolvedEntityIds["buttons"],
-    temperatures: temperatureOverride ? [temperatureOverride] : findAllOnDevice("temperature", device),
+    temperatures: temperatureOverride
+      ? [temperatureOverride]
+      : findAllOnDevice("temperature", device),
     history: findHistoryEntities(config.entity, device),
   }
 }
@@ -256,9 +280,9 @@ export const listEntityIds = (resolved: ResolvedEntityIds): string[] => [
 ]
 
 /**
- * Applies basic overrides (current game, selected game, platform, controller count) to the main sensor:
- * each overridden value is read from its entity's state in place of the main sensor's attribute.
- * Overrides whose entity is missing or unavailable are ignored.
+ * Applies basic overrides (current game, selected game, platform, controller count) to the main
+ * sensor: each overridden value is read from its entity's state in place of the main sensor's
+ * attribute. Overrides whose entity is missing or unavailable are ignored.
  *
  * @param main Main sensor.
  * @param resolved Resolved entity IDs.

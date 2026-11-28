@@ -1,7 +1,19 @@
 /** @file Formatting utility functions. */
 
 /** Words written in capitals when turning a snake_case key into a label. */
-const ACRONYMS = new Set(["cpu", "gpu", "ip", "os", "ram", "bios", "ssd", "hdd", "usb", "mac", "id"])
+const ACRONYMS = new Set([
+  "cpu",
+  "gpu",
+  "ip",
+  "os",
+  "ram",
+  "bios",
+  "ssd",
+  "hdd",
+  "usb",
+  "mac",
+  "id",
+])
 
 const MS_PER_DAY = 86_400_000
 const MHZ_PER_GHZ = 1000
@@ -21,7 +33,8 @@ const startOfDay = (date: Date): number =>
  * @param date Date to compare.
  * @returns Days before today; negative for future dates.
  */
-const daysAgo = (date: Date): number => Math.round((startOfDay(new Date()) - startOfDay(date)) / MS_PER_DAY)
+const daysAgo = (date: Date): number =>
+  Math.round((startOfDay(new Date()) - startOfDay(date)) / MS_PER_DAY)
 
 /**
  * Capitalizes first letter of string.
@@ -29,7 +42,8 @@ const daysAgo = (date: Date): number => Math.round((startOfDay(new Date()) - sta
  * @param string String to process.
  * @returns String with first letter capitalized.
  */
-export const toUpperFirst = (string: string): string => `${string.charAt(0).toUpperCase()}${string.slice(1)}`
+export const toUpperFirst = (string: string): string =>
+  `${string.charAt(0).toUpperCase()}${string.slice(1)}`
 
 /**
  * Parses an optional timestamp attribute.
@@ -112,8 +126,8 @@ export const formatSeconds = (seconds: number): string =>
   seconds < 60 ? "< 1m" : formatDuration(seconds * 1000)
 
 /**
- * Formats a date as a day relative to today: "Today", "Yesterday", a weekday within the last week, or
- * the date.
+ * Formats a date as a day relative to today: "Today", "Yesterday", a weekday within the last week,
+ * or the date.
  *
  * @param date Date to format.
  * @returns Formatted day.
@@ -121,7 +135,9 @@ export const formatSeconds = (seconds: number): string =>
 export const formatDay = (date: Date): string => {
   const days = daysAgo(date)
   if (days === 0 || days === 1) {
-    return toUpperFirst(new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(-days, "day"))
+    return toUpperFirst(
+      new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(-days, "day")
+    )
   }
   // oxlint-disable-next-line no-magic-numbers
   if (days > 1 && days < 7) return date.toLocaleDateString(undefined, { weekday: "long" })
@@ -145,5 +161,7 @@ export const formatDayTime = (date: Date): string =>
  */
 export const formatFrequency = (value: string): string => {
   const mhz = Number(/^(?<mhz>\d+(?:\.\d+)?)\s*MHz$/iu.exec(value.trim())?.groups?.mhz)
-  return Number.isFinite(mhz) && mhz >= MHZ_PER_GHZ ? `${(mhz / MHZ_PER_GHZ).toFixed(1)} GHz` : value
+  return Number.isFinite(mhz) && mhz >= MHZ_PER_GHZ
+    ? `${(mhz / MHZ_PER_GHZ).toFixed(1)} GHz`
+    : value
 }

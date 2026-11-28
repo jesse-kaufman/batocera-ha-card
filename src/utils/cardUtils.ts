@@ -9,8 +9,8 @@ const BUTTON_SERVICES: Record<string, string> = {
 }
 
 /**
- * Gets the screen's aspect ratio: the one configured, or the theme's default (16:9 for modern, 4:3 for
- * retro).
+ * Gets the screen's aspect ratio: the one configured, or the theme's default (16:9 for modern, 4:3
+ * for retro).
  *
  * @param config Card configuration.
  * @returns "16:9" or "4:3".
@@ -48,11 +48,16 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
  * @param entityId Entity ID of button pressed.
  * @throws If the button isn't configured, its domain isn't supported, or the service call fails.
  */
-export const runAction = async (hass: HomeAssistant, entityId: string | null | undefined): Promise<void> => {
+export const runAction = async (
+  hass: HomeAssistant,
+  entityId: string | null | undefined
+): Promise<void> => {
   if (entityId == null) throw new Error("Button isn't configured")
   const [domain = ""] = entityId.split(".")
   const service = BUTTON_SERVICES[domain]
-  if (service == null) throw new Error(`Unsupported button entity: ${entityId} (use button.* or script.*)`)
+  if (service == null) {
+    throw new Error(`Unsupported button entity: ${entityId} (use button.* or script.*)`)
+  }
   await hass.callService(domain, service, { entity_id: entityId })
 }
 

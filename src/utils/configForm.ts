@@ -72,7 +72,9 @@ const HELPERS: Record<string, string> = {
  */
 const selectField = (name: string, options: [value: string, label: string][]): SelectField => ({
   name,
-  selector: { select: { mode: "dropdown", options: options.map(([value, label]) => ({ value, label })) } },
+  selector: {
+    select: { mode: "dropdown", options: options.map(([value, label]) => ({ value, label })) },
+  },
 })
 
 /**
@@ -120,8 +122,8 @@ export const getConfigForm = (): ConfigForm => ({
 })
 
 /**
- * Builds the config used when the card is added from the card picker, using the first Batocera2MQTT main
- * sensor found (recognized by its attributes).
+ * Builds the config used when the card is added from the card picker, using the first Batocera2MQTT
+ * main sensor found (recognized by its attributes).
  *
  * @param hass Home Assistant instance.
  * @returns Stub card config; `entity` is empty when no Batocera2MQTT sensor is found.

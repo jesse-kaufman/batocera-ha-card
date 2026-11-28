@@ -32,7 +32,10 @@ export class PlatformState {
   public hardwareType: string | null
   /** Details of the platform of the game shown by the screensaver. */
   public screensaverDetails: PlatformDetails
-  /** Whether the selected "platform" is a collection (e.g. favorites, last played) rather than a real one. */
+  /**
+   * Whether the selected "platform" is a collection (e.g. favorites, last played) rather than a
+   * real one.
+   */
   public isCollection: boolean
 
   constructor(attributes: SystemStateSensorAttributes) {

@@ -1,25 +1,26 @@
 # Batocera Card
 
-Lovelace card for displaying Batocera status including current game playing, cover art, screenshots, game
-details and more.
+Lovelace card for displaying Batocera status including current game playing, cover art, screenshots,
+game details and more.
 
 ## Install (HACS)
 
-HACS → three-dot menu → Custom repositories → add this repo URL, type **Dashboard**. HACS registers the
-Lovelace resource itself — don't add it a second time by hand.
+HACS → three-dot menu → Custom repositories → add this repo URL, type **Dashboard**. HACS registers
+the Lovelace resource itself — don't add it a second time by hand.
 
 ## Configuration
 
-With Batocera2MQTT, only the main sensor is needed. Images, system stats, and the quit/shutdown/reboot buttons
-are found on the same device:
+With Batocera2MQTT, only the main sensor is needed. Images, system stats, and the
+quit/shutdown/reboot buttons are found on the same device:
 
 ```yaml
 type: custom:batocera-card
 entity: sensor.batocera
 ```
 
-Everything else is optional. `entities:` and `buttons:` override what the card would otherwise use, so the
-card also works with other integrations, or with Batocera2MQTT entities that have been renamed:
+Everything else is optional. `entities:` and `buttons:` override what the card would otherwise use,
+so the card also works with other integrations, or with Batocera2MQTT entities that have been
+renamed:
 
 ```yaml
 type: custom:batocera-card
@@ -49,9 +50,10 @@ buttons: # button.* entities are pressed; script.* entities are run
   reboot: button.my_reboot
 ```
 
-Batocera2MQTT entities are matched by entity ID suffix (`*_cpu_load`, `*_quit`, …), so automatic lookup only
-works while they keep the IDs Batocera2MQTT gives them. Buttons that can't be found are hidden. Host details,
-settings changes, and the footer's version and uptime come from the main sensor's attributes.
+Batocera2MQTT entities are matched by entity ID suffix (`*_cpu_load`, `*_quit`, …), so automatic
+lookup only works while they keep the IDs Batocera2MQTT gives them. Buttons that can't be found are
+hidden. Host details, settings changes, and the footer's version and uptime come from the main
+sensor's attributes.
 
 ## Development
 
@@ -62,5 +64,5 @@ npm run build    # typecheck, then bundle to dist/
 npm run dev      # unminified rebuild on save
 ```
 
-Publish a GitHub release and the workflow attaches `dist/batocera-card.js` as an asset, which is where HACS
-looks first.
+Publish a GitHub release and the workflow attaches `dist/batocera-card.js` as an asset, which is
+where HACS looks first.

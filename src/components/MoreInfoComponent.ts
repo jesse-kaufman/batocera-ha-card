@@ -1,4 +1,7 @@
-/** @file More info dialog: art hero, actions, and tabs for game, activity, performance and system details. */
+/**
+ * @file More info dialog: art hero, actions, and tabs for game, activity, performance and system
+ *   details.
+ */
 
 // oxlint-disable max-lines
 
@@ -38,8 +41,8 @@ const TABS: { value: Tab; label: string; icon: string }[] = [
 ]
 
 /**
- * Label and icon for each action button, in display order, and the question it asks once pressed, while
- * waiting for a second press to confirm; the action is also its CSS class.
+ * Label and icon for each action button, in display order, and the question it asks once pressed,
+ * while waiting for a second press to confirm; the action is also its CSS class.
  */
 const BUTTONS: { action: BatoceraButtonAction; label: string; icon: string; confirm: string }[] = [
   { action: "quit", label: "Quit", icon: icons.mdiCloseCircleOutline, confirm: "Quit game?" },
@@ -53,7 +56,10 @@ const OVERVIEW_HOST_KEYS = new Set(["model", "network_ip_address", "display_reso
 /** Host info keys shown on the performance tab, under the meters. */
 const CPU_HOST_KEYS = new Set(["cpu_model", "cpu_cores", "cpu_threads", "cpu_max_frequency"])
 
-/** Prefix of host info keys about the display (e.g. `display_resolution`), shown in their own section. */
+/**
+ * Prefix of host info keys about the display (e.g. `display_resolution`), shown in their own
+ * section.
+ */
 const DISPLAY_PREFIX = "display_"
 
 /**
@@ -72,15 +78,17 @@ const MS_PER_SECOND = 1000
 const TEMPERATURE = { max: 100, warm: 70, hot: 85 }
 
 /**
- * Converts a temperature to °C. HA converts temperatures to the user's unit system, so a sensor reported in
- * °C may come through in °F.
+ * Converts a temperature to °C. HA converts temperatures to the user's unit system, so a sensor
+ * reported in °C may come through in °F.
  *
  * @param value Temperature.
  * @param unit Its unit of measurement.
  * @returns Temperature in °C.
  */
 // oxlint-disable-next-line no-magic-numbers
-const toCelsius = (value: number, unit: unknown): number => (unit === "°F" ? ((value - 32) * 5) / 9 : value)
+const toCelsius = (value: number, unit: unknown): number =>
+  // oxlint-disable-next-line no-magic-numbers
+  unit === "°F" ? ((value - 32) * 5) / 9 : value
 
 /** Label and value; those without a value aren't shown. */
 type LabelledValue = [label: string, value: string | null, entityId?: string | null]
@@ -194,8 +202,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Opens the more info dialog for the linked element (one with `data-entity-id`) that was clicked, or
-   * activated with Enter or Space. One listener on the dialog handles every link.
+   * Opens the more info dialog for the linked element (one with `data-entity-id`) that was clicked,
+   * or activated with Enter or Space. One listener on the dialog handles every link.
    *
    * @param event Click or key event.
    */
@@ -212,8 +220,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Handles a button press: the first press arms the button, and a second press within `CONFIRM_MS` runs
-   * its action, so an accidental press does nothing.
+   * Handles a button press: the first press arms the button, and a second press within `CONFIRM_MS`
+   * runs its action, so an accidental press does nothing.
    *
    * @param action Pressed button's action.
    */
@@ -232,8 +240,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Whether a button can't be used in the current state: quit only while playing, power buttons only while
-   * the system is on.
+   * Whether a button can't be used in the current state: quit only while playing, power buttons
+   * only while the system is on.
    *
    * @param action Button's action.
    * @returns True when the button is disabled.
@@ -244,8 +252,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Formats an entity's state with Home Assistant's formatter (units, precision, locale), falling back to
-   * the raw state.
+   * Formats an entity's state with Home Assistant's formatter (units, precision, locale), falling
+   * back to the raw state.
    *
    * @param entity Entity to format.
    * @returns Formatted state.
@@ -267,12 +275,15 @@ export class MoreInfoComponent extends LitElement {
     }
     if (system.state === "Playing") return { text: "Now playing", tone: "on" }
     if (system.state === "Screensaver") return { text: "Screensaver", tone: "on" }
-    return { text: game.selected === GameState.NoGameSelected ? "Browsing" : "Selected game", tone: "on" }
+    return {
+      text: game.selected === GameState.NoGameSelected ? "Browsing" : "Selected game",
+      tone: "on",
+    }
   }
 
   /**
-   * Renders the hero's background: the game backdrop (fan art, screenshot or title screen) when there is
-   * one, otherwise the card's picture, blurred.
+   * Renders the hero's background: the game backdrop (fan art, screenshot or title screen) when
+   * there is one, otherwise the card's picture, blurred.
    *
    * @returns Background template, or nothing when there's no picture.
    */
@@ -329,8 +340,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the hero: the picture blurred behind a status chip, the cover, how long the game has been
-   * playing, and the card's title and subtitle.
+   * Renders the hero: the picture blurred behind a status chip, the cover, how long the game has
+   * been playing, and the card's title and subtitle.
    *
    * @returns Hero template.
    */
@@ -587,8 +598,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the game's rating, number of players and favorite flag on one row, or nothing when none are
-   * known.
+   * Renders the game's rating, number of players and favorite flag on one row, or nothing when none
+   * are known.
    *
    * @param details Game details.
    * @returns Row template, or nothing.
@@ -690,11 +701,12 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the game tab: rating, play stats, description, and details of the game and its platform.
+   * Renders the game tab: rating, play stats, description, and details of the game and its
+   * platform.
    *
    * @returns Game tab template.
    */
-  // oxlint-disable-next-line complexity
+  // oxlint-disable-next-line complexity max-lines-per-function
   #renderGame(): TemplateResult {
     const { game, platform, system } = this.cardState
     // matches the hero, which shows the screensaver's game while it runs (see CardState's title)
@@ -712,15 +724,20 @@ export class MoreInfoComponent extends LitElement {
           [
             "Released",
             // date only, stored at midnight UTC: format in UTC so it isn't shown as the day before
-            details.releaseDate?.toLocaleDateString(undefined, { dateStyle: "medium", timeZone: "UTC" }) ??
-              null,
+            details.releaseDate?.toLocaleDateString(undefined, {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            }) ?? null,
           ],
         ]
       : []
     const platformFacts: LabelledValue[] = [
       ["Manufacturer", shownPlatform.manufacturer],
       ["Platform released", shownPlatform.releaseYear?.toString() ?? null],
-      ["Type", shownPlatform.hardwareType == null ? null : toUpperFirst(shownPlatform.hardwareType)],
+      [
+        "Type",
+        shownPlatform.hardwareType == null ? null : toUpperFirst(shownPlatform.hardwareType),
+      ],
     ]
 
     const parts = [
@@ -729,7 +746,9 @@ export class MoreInfoComponent extends LitElement {
       hasGame ? this.#renderDescription(details) : nothing,
       this.#renderFacts([...gameFacts, ...platformFacts]),
     ]
-    if (parts.every((part) => part === nothing)) return this.#renderEmpty("No game or platform selected")
+    if (parts.every((part) => part === nothing)) {
+      return this.#renderEmpty("No game or platform selected")
+    }
     return html`
       ${parts}
     `
@@ -816,7 +835,10 @@ export class MoreInfoComponent extends LitElement {
         icon: icons.mdiMonitorShimmer,
         label: "Screensaver",
         value: game.screensaver,
-        supporting: [platform.screensaverName, system.state === "Screensaver" ? "showing now" : null]
+        supporting: [
+          platform.screensaverName,
+          system.state === "Screensaver" ? "showing now" : null,
+        ]
           .filter(Boolean)
           .join(" · "),
         entityId: this.#historyId("screensaver"),
@@ -849,7 +871,8 @@ export class MoreInfoComponent extends LitElement {
   // oxlint-disable-next-line class-methods-use-this
   #renderMeter(meter: Meter): TemplateResult {
     const { label, icon, value, percent, supporting, tone, entityId } = meter
-    const width = percent == null || !Number.isFinite(percent) ? null : Math.min(Math.max(percent, 0), 100)
+    const width =
+      percent == null || !Number.isFinite(percent) ? null : Math.min(Math.max(percent, 0), 100)
     return html`
       <div
         class="meter ${tone ?? ""}"
@@ -868,7 +891,9 @@ export class MoreInfoComponent extends LitElement {
             width == null
               ? nothing
               : html`
-                  <div class="meter-track"><div class="meter-fill" style="width: ${width}%"></div></div>
+                  <div class="meter-track">
+                    <div class="meter-fill" style="width: ${width}%"></div>
+                  </div>
                 `
           }
           ${
@@ -920,7 +945,8 @@ export class MoreInfoComponent extends LitElement {
       icon: icons.mdiHarddisk,
       value: used == null ? `${free} free` : `${Math.round(used)} % used`,
       percent: used ?? null,
-      supporting: used == null ? null : `${free} free${total == null ? "" : ` of ${total.toFixed(1)} GiB`}`,
+      supporting:
+        used == null ? null : `${free} free${total == null ? "" : ` of ${total.toFixed(1)} GiB`}`,
     }
   }
 
@@ -947,8 +973,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Gets the performance tab's meters: CPU load, each temperature, memory and data partition, leaving out
-   * those without an entity.
+   * Gets the performance tab's meters: CPU load, each temperature, memory and data partition,
+   * leaving out those without an entity.
    *
    * @returns Meters, in display order.
    */
@@ -999,7 +1025,9 @@ export class MoreInfoComponent extends LitElement {
   #renderPerformance(): TemplateResult {
     const meters = this.#getMeters()
     const cpuInfo = this.#renderCpuInfo()
-    if (cpuInfo === nothing && meters.length === 0) return this.#renderEmpty("No system stats found")
+    if (cpuInfo === nothing && meters.length === 0) {
+      return this.#renderEmpty("No system stats found")
+    }
     return html`
       ${
         meters.length > 0
@@ -1032,7 +1060,9 @@ export class MoreInfoComponent extends LitElement {
             >
               <ha-svg-icon .path=${icons.mdiController}></ha-svg-icon>
               <span class="controller-name">${name}</span>
-              <span class="controller-player">P${Number(device.replace("/dev/input/js", "")) + 1}</span>
+              <span class="controller-player">
+                P${Number(device.replace("/dev/input/js", "")) + 1}
+              </span>
             </li>
           `
         )}
@@ -1085,8 +1115,8 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Renders the system tab: an overview, then panels for the connected controllers (open), and the rest of
-   * the host details, the display, and diagnostics (collapsed).
+   * Renders the system tab: an overview, then panels for the connected controllers (open), and the
+   * rest of the host details, the display, and diagnostics (collapsed).
    *
    * @returns System tab template.
    */

@@ -59,7 +59,8 @@ export class GameState {
   constructor(state: SystemStateString, attributes: SystemStateSensorAttributes) {
     this.selected = attributes.selected_game ?? GameState.NoGameSelected
     this.current = attributes.current_game ?? GameState.NoGamePlaying
-    this.lastStart = attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
+    this.lastStart =
+      attributes.last_game_start == null ? null : new Date(attributes.last_game_start)
     this.lastEnd = attributes.last_game_end == null ? null : new Date(attributes.last_game_end)
     this.lastSession = this.#formatLastSession()
     this.elapsedTime = this.#getFormattedElapsedTime(state)
@@ -97,7 +98,8 @@ export class GameState {
   }
 
   /**
-   * Gets details of the game shown by the screensaver from the main sensor's `screensaver_details` attribute.
+   * Gets details of the game shown by the screensaver from the main sensor's `screensaver_details`
+   * attribute.
    *
    * @param attributes Main sensor attributes.
    * @returns Game details, or null when the attribute is missing.

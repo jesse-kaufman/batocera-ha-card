@@ -42,7 +42,9 @@
         filter: drop-shadow(
             1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c))
           )
-          drop-shadow(-1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c)));
+          drop-shadow(
+            -1.5px 0 0 var(--ha-dialog-surface-background, var(--card-background-color, #1c1c1c))
+          );
       }
 
       /* Stack controllers. */

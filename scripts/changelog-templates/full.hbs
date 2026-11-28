@@ -22,12 +22,13 @@ Example Definitions
 # ChangeLog
 
 {{! Comment to preserve the text below from being merged with heading above by Prettier. }}
-This file lists notable changes for each release. It excludes conventional commit prefixes such as `style:`,
-`test:`, `docs:`, and `chore:` in order to focus on the most important changes. To view all changes, see the
-release notes or click the "View all changes..." link after a release.
+This file lists notable changes for each release. It excludes conventional commit prefixes such as
+`style:`, `test:`, `docs:`, and `chore:` in order to focus on the most important changes. To view
+all changes, see the release notes or click the "View all changes..." link after a release.
 
 {{! Comment to preserve the text below from being merged with heading above by Prettier. }}
-A release with no changes listed here means all changes for that release were one of the above prefixes.
+A release with no changes listed here means all changes for that release were one of the above
+prefixes.
 
 {{#each releases}}
   {{#if href}}
@@ -55,7 +56,9 @@ A release with no changes listed here means all changes for that release were on
   {{/each}}
 
   {{! List commits with 'breaking:' or 'breaking change:' anywhere in the message under a heading}}
-  {{#commit-list commits heading="### Breaking changes :warning:" message="breaking change:|breaking:"}}
+  {{#commit-list
+    commits heading="### Breaking changes :warning:" message="breaking change:|breaking:"
+  }}
     - {{subject}}
   {{/commit-list}}
 
@@ -66,12 +69,17 @@ A release with no changes listed here means all changes for that release were on
   {{/commit-list}}
 
   {{#commit-list
-    commits heading="### Improvements" message="^refactor:|^refactor\(" exclude="breaking change:|breaking:"
+    commits
+    heading="### Improvements"
+    message="^refactor:|^refactor\("
+    exclude="breaking change:|breaking:"
   }}
     - {{subject}}
   {{/commit-list}}
 
-  {{#commit-list commits heading="### Bug fixes" message="^fix:|^fix\(" exclude="breaking change:|breaking:"}}
+  {{#commit-list
+    commits heading="### Bug fixes" message="^fix:|^fix\(" exclude="breaking change:|breaking:"
+  }}
     - {{subject}}
   {{/commit-list}}
 

@@ -20,19 +20,22 @@ export class CardState {
   /** URL to picture to display in card. */
   public pictureUrl: string | null
   /**
-   * URL to the game backdrop (fan art, screenshot or title screen), or null when the game has none (the
-   * backdrop entity then holds the default image) or the entity isn't found.
+   * URL to the game backdrop (fan art, screenshot or title screen), or null when the game has none
+   * (the backdrop entity then holds the default image) or the entity isn't found.
    */
   public backdropUrl: string | null
   /** Text for card footer (e.g. "BATOCERA 41 · 12d UP"). */
   public footerText: string
-  /** Whether the picture comes from a game cover entity (cover art or the default image), not a platform logo. */
+  /**
+   * Whether the picture comes from a game cover entity (cover art or the default image), not a
+   * platform logo.
+   */
   public isGameCover: boolean
   /** Whether the picture is a screenshot of the running game, which fills the whole screen. */
   public isScreenshot: boolean
   /**
-   * URL to the picture as a cover: the current game's cover in place of a screenshot (or null when it has
-   * none), otherwise the same as `pictureUrl`.
+   * URL to the picture as a cover: the current game's cover in place of a screenshot (or null when
+   * it has none), otherwise the same as `pictureUrl`.
    */
   public coverUrl: string | null
   /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
@@ -72,7 +75,9 @@ export class CardState {
       : this.pictureUrl
     this.isGameCover =
       picture != null &&
-      [images.current_game_cover, images.selected_game_cover, images.screensaver_image].includes(picture)
+      [images.current_game_cover, images.selected_game_cover, images.screensaver_image].includes(
+        picture
+      )
     this.footerText = this.#getFooterText()
     this.showCollectionTitle =
       this.system.state === "Idle" &&
@@ -114,12 +119,13 @@ export class CardState {
    * @param configName Name from card config in YAML.
    * @returns Primary title for card.
    */
+  // oxlint-disable-next-line complexity
   #getCardTitle(configName = "Batocera"): string {
     if (this.system.isPowerState) return configName
     if (this.system.state === "Playing" && this.game.current) return this.game.current
     if (this.system.state === "Screensaver" && this.game.screensaver) return this.game.screensaver
     const { selectedCustomCollection } = this.platform
-    if (this.system.state === "Idle" && selectedCustomCollection) return selectedCustomCollection
+    if (selectedCustomCollection && this.system.state === "Idle") return selectedCustomCollection
     if (this.#isBrowsingPlatformGames()) return this.game.selected
     return this.platform.name ?? configName
   }
@@ -139,38 +145,45 @@ export class CardState {
   }
 
   /**
-   * Gets secondary title to display on card. Collections get none, as they aren't a platform, except a
-   * custom collection under the cursor in the collections group, which is labelled as one.
+   * Gets secondary title to display on card. Collections get none, as they aren't a platform,
+   * except a custom collection under the cursor in the collections group, which is labelled as
+   * one.
    *
    * @returns Secondary title for card, or an empty string for none.
    */
+  // oxlint-disable-next-line complexity
   #getCardSubtitle(): string {
     if (this.system.isPowerState) return this.system.state
     if (this.system.state === "Playing") return this.platform.name ?? "Unknown platform"
     if (this.system.state === "Screensaver" && this.game.screensaver) {
       return this.platform.screensaverName ?? "Unknown platform"
     }
-    if (this.system.state === "Idle" && this.platform.selectedCustomCollection) return "Custom Collection"
+    if (this.system.state === "Idle" && this.platform.selectedCustomCollection) {
+      return "Custom Collection"
+    }
     if (this.platform.isCollection) return ""
     if (this.#isBrowsingPlatformGames()) return this.platform.name ?? ""
     return this.platform.name == null ? "Collection" : ""
   }
 
   /**
-   * Returns the image entity to display based on system state: the latest screenshot while playing (the
-   * current game cover until the first one is taken), the
-   * selected game cover (or the platform logo when no game is selected or it isn't configured) while idle,
-   * the configured screensaver image during the screensaver, the default image when asleep (Batocera2MQTT
-   * resets every image to it on shutdown and sleep), and no image otherwise; when off, the screen shows
-   * burn-in instead. An entity that
-   * has no image yet is skipped, falling back to the platform logo where there is one.
+   * Returns the image entity to display based on system state: the latest screenshot while playing
+   * (the current game cover until the first one is taken), the selected game cover (or the platform
+   * logo when no game is selected or it isn't configured) while idle, the configured screensaver
+   * image during the screensaver, the default image when asleep (Batocera2MQTT resets every image
+   * to it on shutdown and sleep), and no image otherwise; when off, the screen shows burn-in
+   * instead. An entity that has no image yet is skipped, falling back to the platform logo where
+   * there is one.
    *
    * @param images Image entities from the card config.
    * @returns Image entity, or null for no image.
    */
   #getPictureEntity(images: ImageEntities): HassEntityBase | null {
     if (this.system.state === "Playing") {
-      return CardState.#firstWithImage(this.#currentScreenshot(images.screenshot), images.current_game_cover)
+      return CardState.#firstWithImage(
+        this.#currentScreenshot(images.screenshot),
+        images.current_game_cover
+      )
     }
     if (this.system.state === "Screensaver") {
       return CardState.#firstWithImage(images.screensaver_image, images.current_platform_logo)
@@ -188,9 +201,10 @@ export class CardState {
   }
 
   /**
-   * Returns the screenshot entity if it holds a screenshot of the running game. Batocera2MQTT puts the
-   * default image back when a game ends and takes the first screenshot ~30s into the next one, so an image
-   * updated before the game started is the default image (or an older game's screenshot).
+   * Returns the screenshot entity if it holds a screenshot of the running game. Batocera2MQTT puts
+   * the default image back when a game ends and takes the first screenshot ~30s into the next one,
+   * so an image updated before the game started is the default image (or an older game's
+   * screenshot).
    *
    * @param screenshot Screenshot image entity, or null if not configured or not found.
    * @returns Screenshot entity, or null when it has no screenshot of the running game.
@@ -202,10 +216,12 @@ export class CardState {
   }
 
   /**
-   * Returns the first entity that has an image. An image entity that has never received one (e.g. before the
-   * first screensaver video) is `unknown`, and its picture URL would show as a broken image.
+   * Returns the first entity that has an image. An image entity that has never received one (e.g.
+   * before the first screensaver video) is `unknown`, and its picture URL would show as a broken
+   * image.
    *
-   * @param entities Image entities in order of preference; null for ones not configured or not found.
+   * @param entities Image entities in order of preference; null for ones not configured or not
+   *   found.
    * @returns First entity with an image, or null if none has one.
    */
   static #firstWithImage(...entities: (HassEntityBase | null)[]): HassEntityBase | null {

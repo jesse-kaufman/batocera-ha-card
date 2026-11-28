@@ -6,8 +6,9 @@ import pressStart2p from "@fontsource/press-start-2p/files/press-start-2p-latin-
 const STYLE_ID = "batocera-card-fonts"
 
 /**
- * Registers the card's fonts on the page. `@font-face` rules inside a shadow root are ignored by Chrome, so
- * they're added to the document head instead; the card's shadow DOM can then use them by name.
+ * Registers the card's fonts on the page. `@font-face` rules inside a shadow root are ignored by
+ * Chrome, so they're added to the document head instead; the card's shadow DOM can then use them by
+ * name.
  */
 export const registerFonts = (): void => {
   if (document.querySelector(`#${STYLE_ID}`)) return

@@ -1,6 +1,10 @@
 /** @file Type definitions. */
 
-import type { HassEntity, HassEntityAttributeBase, HassEntityBase } from "home-assistant-js-websocket"
+import type {
+  HassEntity,
+  HassEntityAttributeBase,
+  HassEntityBase,
+} from "home-assistant-js-websocket"
 
 export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
 
@@ -42,8 +46,8 @@ export interface HostAttributes {
 }
 
 /**
- * Details of the game shown by the screensaver (`screensaver_details` attribute); unknown fields are left
- * out.
+ * Details of the game shown by the screensaver (`screensaver_details` attribute); unknown fields
+ * are left out.
  */
 export interface ScreensaverDetailsAttribute {
   description?: string
@@ -105,8 +109,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   last_control_mapping_change?: string
   screensaver: boolean
   /**
-   * Media the game backdrop was taken from (e.g. "fanart", "screenshot"); missing while it holds the default
-   * image.
+   * Media the game backdrop was taken from (e.g. "fanart", "screenshot"); missing while it holds
+   * the default image.
    */
   backdrop_source?: string
   screensaver_game?: string
@@ -120,7 +124,10 @@ export interface SystemStateEntity extends HassEntityBase {
   attributes: SystemStateSensorAttributes
 }
 
-/** Overrides for values otherwise read from the main sensor's attributes; read from the entity's state. */
+/**
+ * Overrides for values otherwise read from the main sensor's attributes; read from the entity's
+ * state.
+ */
 export type BasicConfigKey = "current_game" | "selected_game" | "platform" | "controller_count"
 
 export type ImageConfigKey =
@@ -144,8 +151,8 @@ export type BatoceraEntityOverrides = Partial<Record<EntityConfigKey, string>>
 export type BatoceraButtonOverrides = Partial<Record<ButtonConfigKey, string>>
 
 /**
- * Sensors on the main sensor's device that the dialog links to for their history, beside the values it
- * shows from the main sensor's attributes. `state` is the main sensor itself.
+ * Sensors on the main sensor's device that the dialog links to for their history, beside the values
+ * it shows from the main sensor's attributes. `state` is the main sensor itself.
  */
 export type HistoryKey =
   | "state"
@@ -162,7 +169,10 @@ export type HistoryKey =
 export interface ResolvedEntityIds {
   entities: Record<EntityConfigKey, string | null>
   buttons: Record<ButtonConfigKey, string | null>
-  /** Every temperature sensor: the override alone when there is one, otherwise all found on the device. */
+  /**
+   * Every temperature sensor: the override alone when there is one, otherwise all found on the
+   * device.
+   */
   temperatures: string[]
   /** Sensors the dialog links to for their history. */
   history: Record<HistoryKey, string | null>
@@ -214,7 +224,13 @@ export interface BatoceraCardConfig {
 /** More info dialog tab. */
 export type Tab = "game" | "activity" | "performance" | "system"
 
-export type SystemStateString = "Playing" | "Idle" | "Rebooting" | "Screensaver" | "Sleeping" | "Off"
+export type SystemStateString =
+  | "Playing"
+  | "Idle"
+  | "Rebooting"
+  | "Screensaver"
+  | "Sleeping"
+  | "Off"
 
 /** Entity selector field in an `ha-form` schema. */
 export interface EntityField {

@@ -19,7 +19,9 @@
   {{/each}}
 
   {{! List commits with 'breaking:' or 'breaking change:' anywhere in the message under a heading}}
-  {{#commit-list commits heading="### Breaking changes :warning:" message="breaking change:|breaking:"}}
+  {{#commit-list
+    commits heading="### Breaking changes :warning:" message="breaking change:|breaking:"
+  }}
     - {{subject}}
   {{/commit-list}}
 
@@ -30,12 +32,17 @@
   {{/commit-list}}
 
   {{#commit-list
-    commits heading="### Improvements" message="^refactor:|^refactor\(" exclude="breaking change:|breaking:"
+    commits
+    heading="### Improvements"
+    message="^refactor:|^refactor\("
+    exclude="breaking change:|breaking:"
   }}
     - {{subject}}
   {{/commit-list}}
 
-  {{#commit-list commits heading="### Bug fixes" message="^fix:|^fix\(" exclude="breaking change:|breaking:"}}
+  {{#commit-list
+    commits heading="### Bug fixes" message="^fix:|^fix\(" exclude="breaking change:|breaking:"
+  }}
     - {{subject}}
   {{/commit-list}}
 
@@ -58,18 +65,26 @@
   {{/commit-list}}
 
   {{#commit-list
-    commits heading="### CI/CD" message="^ci:|^ci\(|^build:|^build\(" exclude="breaking change:|breaking:"
+    commits
+    heading="### CI/CD"
+    message="^ci:|^ci\(|^build:|^build\("
+    exclude="breaking change:|breaking:"
   }}
     - {{subject}}
   {{/commit-list}}
 
   {{#commit-list
-    commits heading="### Documentation" message="^docs:|^docs\(" exclude="breaking change:|breaking:"
+    commits
+    heading="### Documentation"
+    message="^docs:|^docs\("
+    exclude="breaking change:|breaking:"
   }}
     - {{subject}}
   {{/commit-list}}
 
-  {{#commit-list commits heading="### Testing" message="^test:|^test\(" exclude="breaking change:|breaking:"}}
+  {{#commit-list
+    commits heading="### Testing" message="^test:|^test\(" exclude="breaking change:|breaking:"
+  }}
     - {{subject}}
   {{/commit-list}}
 
@@ -80,7 +95,10 @@
   {{/commit-list}}
 
   {{#commit-list
-    commits heading="### Housekeeping" message="^chore:|^chore\(" exclude="breaking change:|breaking:"
+    commits
+    heading="### Housekeeping"
+    message="^chore:|^chore\("
+    exclude="breaking change:|breaking:"
   }}
     - {{subject}}
   {{/commit-list}}
