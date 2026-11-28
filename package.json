@@ -9,8 +9,9 @@
     "bump": "node ./scripts/bump.ts",
     "lint": "npm run type && oxlint . && oxfmt --check .",
     "lint:fix": "npm run lint && oxlint . --fix && oxfmt .",
-    "build": "npm run check && esbuild src/batocera-card.ts --bundle --loader:.css=text --loader:.svg=text --loader:.woff2=dataurl --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera-card.js",
-    "dev": "esbuild src/batocera-card.ts --bundle --loader:.css=text --loader:.svg=text --loader:.woff2=dataurl --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera-card.js --watch=forever"
+    "build": "npm run lint && esbuild src/batocera-card.ts --bundle --loader:.css=text --loader:.svg=text --loader:.woff2=dataurl --minify --format=esm --target=es2021 --define:__VERSION__=\"'$npm_package_version'\" --outfile=dist/batocera-card.js",
+    "dev": "esbuild src/batocera-card.ts --bundle --loader:.css=text --loader:.svg=text --loader:.woff2=dataurl --format=esm --target=es2021 --define:__VERSION__=\"'dev'\" --outfile=/home/containers/homeassistant/config/www/batocera-card.js --watch=forever",
+    "release": "tsx scripts/release.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
