@@ -5,8 +5,8 @@ game details and more.
 
 ## Install (HACS)
 
-HACS → three-dot menu → Custom repositories → add this repo URL, type **Dashboard**. HACS registers
-the Lovelace resource itself — don't add it a second time by hand.
+HACS → three-dot menu → Custom repositories → add `https://github.com/jesse-kaufman/Batocera2Mqtt`,
+type **Dashboard**. HACS registers the Lovelace resource itself. Don't add it a second time by hand.
 
 ## Configuration
 
@@ -26,7 +26,7 @@ renamed:
 type: custom:batocera-card
 name: Batocera
 entity: sensor.batocera
-theme: modern # "retro" (default) or "modern": HA's card background and thin bezels
+theme: retro # "retro" (default) or "modern": HA's card background and thin bezels
 aspect_ratio: "4:3" # screen shape: "4:3" or "16:9"; defaults to 16:9 for modern, 4:3 for retro
 entities:
   # Basics: read from the entity's state instead of the main sensor's attributes
@@ -54,6 +54,19 @@ Batocera2MQTT entities are matched by entity ID suffix (`*_cpu_load`, `*_quit`, 
 lookup only works while they keep the IDs Batocera2MQTT gives them. Buttons that can't be found are
 hidden. Host details, settings changes, and the footer's version and uptime come from the main
 sensor's attributes.
+
+## Screenshots
+
+| screenshot                                                                                      | description                                                                                                                                |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![Select Platform](docs/images/select-platform.jpg)                                             | Select platform screen. Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
+| ![Select Game](docs/images/select-game.jpg)                                                     | Select game screen.                                                                                                                        |
+| ![Playing State](docs/images/state-playing.jpg)                                                 | Playing state.                                                                                                                             |
+| ![Off State](docs/images/state-off.jpg) ![GUI Configuration](docs/images/gui-configuration.jpg) | Off state.                                                                                                                                 |
+| ![More Info: Activity Tab](docs/images/more-info-tab-activity.jpg)                              | More info: activity tab.                                                                                                                   |
+| ![More Info: Game Tab](docs/images/more-info-tab-game.jpg)                                      | More info: game tab                                                                                                                        |
+| ![More Info: Performance Tab](docs/images/more-info-tab-performance.jpg)                        | More info: performance tab                                                                                                                 |
+| ![More Info: System Tab](docs/images/more-info-tab-system.jpg)                                  | More info: system tab                                                                                                                      |
 
 ## Development
 
