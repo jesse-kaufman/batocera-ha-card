@@ -60,7 +60,7 @@ const LABELS: Record<string, string> = {
 const HELPERS: Record<string, string> = {
   entity: "Main sensor. With Batocera2MQTT, images, stats and buttons are found on its device.",
   aspect_ratio: "Defaults to 16:9 for the modern theme, 4:3 for retro",
-  grid_color: "Defaults to purple",
+  grid_color: "Defaults to custom purple color",
   current_game: "Used in place of the Batocera sensor's attribute",
   selected_game: "Used in place of the Batocera sensor's attribute",
   platform: "Used in place of the Batocera sensor's attribute",
