@@ -17,6 +17,7 @@ const ACRONYMS = new Set([
 
 const MS_PER_DAY = 86_400_000
 const MHZ_PER_GHZ = 1000
+const MB_PER_GB = 1024
 
 /**
  * Gets local midnight at the start of a date's day.
@@ -165,3 +166,12 @@ export const formatFrequency = (value: string): string => {
     ? `${(mhz / MHZ_PER_GHZ).toFixed(1)} GHz`
     : value
 }
+
+/**
+ * Formats a memory size in MB, in GB when it's at least 1 GB.
+ *
+ * @param mb Size in MB (1024-based, as Batocera2MQTT reports it).
+ * @returns Size, e.g. "512 MB" or "23.4 GB".
+ */
+export const formatMemory = (mb: number): string =>
+  mb >= MB_PER_GB ? `${(mb / MB_PER_GB).toFixed(1)} GB` : `${Math.round(mb)} MB`

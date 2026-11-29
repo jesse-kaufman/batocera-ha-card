@@ -14,6 +14,7 @@ import {
   formatDay,
   formatDayTime,
   formatFrequency,
+  formatMemory,
   formatSeconds,
   keyToLabel,
   toUpperFirst,
@@ -945,7 +946,7 @@ export class MoreInfoComponent extends LitElement {
     const free =
       available == null
         ? null
-        : `${Math.round(available)} MB free${total == null ? "" : ` of ${Math.round(total)} MB`}`
+        : `${formatMemory(available)} free${total == null ? "" : ` of ${formatMemory(total)}`}`
     return {
       entityId: entity.entity_id,
       label: "Memory",
