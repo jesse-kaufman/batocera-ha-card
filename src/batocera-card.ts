@@ -490,7 +490,7 @@ export class BatoceraCard extends LitElement {
                     `
                   : pictureUrl
                     ? html`
-                        <div class="cover-wrap ${isGameCover ? "game-cover" : ""}">
+                        <div class="cover-wrap ${isGameCover ? "game-cover" : "logo"}">
                           <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
                           <img class="cover" src=${pictureUrl} alt="" />
                         </div>

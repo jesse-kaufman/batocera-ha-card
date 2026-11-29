@@ -22,6 +22,11 @@
     translate: 0 6px;
   }
 
+  /* Keep 2:1 platform logos off the screen edges. */
+  &.logo :is(.blur, .cover) {
+    max-width: 75%;
+  }
+
   /* Shared styles for cover image and blurred version for background. */
   .blur,
   .cover {
@@ -75,7 +80,7 @@
 
     /* Platform logos (wide, short and centered, worn in as a soft smear rather than a box). */
     .ghost-logo {
-      width: 80%;
+      width: 75%;
       height: 30%;
       border-radius: 50%;
       background: rgb(255 255 255 / 0.013);
