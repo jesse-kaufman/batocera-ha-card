@@ -8,6 +8,36 @@ const BUTTON_SERVICES: Record<string, string> = {
   script: "turn_on",
 }
 
+/** HA theme color names; each has a `--<name>-color` CSS variable. */
+const THEME_COLORS = new Set([
+  "primary",
+  "accent",
+  "red",
+  "pink",
+  "purple",
+  "deep-purple",
+  "indigo",
+  "blue",
+  "light-blue",
+  "cyan",
+  "teal",
+  "green",
+  "light-green",
+  "lime",
+  "yellow",
+  "amber",
+  "orange",
+  "deep-orange",
+  "brown",
+  "light-grey",
+  "grey",
+  "dark-grey",
+  "blue-grey",
+  "black",
+  "white",
+  "disabled",
+])
+
 /**
  * Gets the screen's aspect ratio: the one configured, or the theme's default (16:9 for modern, 4:3
  * for retro).
@@ -39,7 +69,20 @@ export const validateConfig = (config: BatoceraCardConfig): void => {
   if (config.theme != null && !["retro", "modern"].includes(config.theme)) {
     throw new Error('`theme:` must be "retro" or "modern"')
   }
+  if (config.grid_color != null && typeof config.grid_color !== "string") {
+    throw new Error("`grid_color:` must be a color name or CSS color")
+  }
 }
+
+/**
+ * Converts a color from HA's color dropdown to CSS, the way HA does: theme color names become
+ * their CSS variable, anything else is used as is.
+ *
+ * @param color Theme color name or CSS color.
+ * @returns Color to use in CSS, e.g. `var(--red-color)`.
+ */
+export const toCssColor = (color: string): string =>
+  THEME_COLORS.has(color) ? `var(--${color}-color)` : color
 
 /**
  * Runs action for a button press: presses a `button.*` entity or runs a `script.*`.

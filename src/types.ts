@@ -226,6 +226,8 @@ export interface BatoceraCardConfig {
   entity: string
   /** Screen shape; defaults to the theme's (16:9 for modern, 4:3 for retro). */
   aspect_ratio?: AspectRatio
+  /** Grid background color: an HA theme color name (e.g. "red") or a CSS color; purple when omitted. */
+  grid_color?: string
   /** Card look; defaults to retro. */
   theme?: CardTheme
   entities?: BatoceraEntityOverrides
@@ -271,7 +273,13 @@ export interface SelectField {
   selector: { select: { mode: "dropdown" | "list"; options: { value: string; label: string }[] } }
 }
 
-export type SchemaItem = EntityField | TextField | SelectField | ExpandableSection
+/** HA color dropdown in an `ha-form` schema; the value is a theme color name or a CSS color. */
+export interface ColorField {
+  name: string
+  selector: { ui_color: Record<string, never> }
+}
+
+export type SchemaItem = EntityField | TextField | SelectField | ColorField | ExpandableSection
 
 /** Visual editor definition returned from `getConfigForm()`. */
 export interface ConfigForm {

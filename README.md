@@ -28,6 +28,7 @@ name: Batocera
 entity: sensor.batocera
 theme: retro # "retro" (default) or "modern": HA's card background and thin bezels
 aspect_ratio: "4:3" # screen shape: "4:3" or "16:9"; defaults to 16:9 for modern, 4:3 for retro
+grid_color: red # grid background: an HA color name or CSS color; defaults to purple
 entities:
   # Basics: read from the entity's state instead of the main sensor's attributes
   current_game: sensor.my_current_game

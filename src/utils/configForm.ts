@@ -36,6 +36,7 @@ const LABELS: Record<string, string> = {
   name: "Name",
   theme: "Theme",
   aspect_ratio: "Screen aspect ratio",
+  grid_color: "Grid background color",
   current_game: "Current game",
   selected_game: "Selected game",
   platform: "Platform",
@@ -59,6 +60,7 @@ const LABELS: Record<string, string> = {
 const HELPERS: Record<string, string> = {
   entity: "Main sensor. With Batocera2MQTT, images, stats and buttons are found on its device.",
   aspect_ratio: "Defaults to 16:9 for the modern theme, 4:3 for retro",
+  grid_color: "Defaults to purple",
   current_game: "Used in place of the Batocera sensor's attribute",
   selected_game: "Used in place of the Batocera sensor's attribute",
   platform: "Used in place of the Batocera sensor's attribute",
@@ -97,6 +99,7 @@ export const getConfigForm = (): ConfigForm => ({
       ["4:3", "4:3"],
       ["16:9", "16:9"],
     ]),
+    { name: "grid_color", selector: { ui_color: {} } },
     {
       type: "expandable",
       name: "entities",
