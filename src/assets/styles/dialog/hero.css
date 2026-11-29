@@ -108,9 +108,12 @@
     flex: none;
     max-height: 164px;
     max-width: 40%;
-    border-radius: var(--ha-border-radius-sm, 4px);
-    background-color: color-mix(in srgb, var(--indigo-color, #3f51b5) 30%, black);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+
+    &.game {
+      border-radius: var(--ha-border-radius-sm, 4px);
+      background-color: color-mix(in srgb, var(--indigo-color, #3f51b5) 30%, black);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+    }
   }
 
   /* Header text container. */

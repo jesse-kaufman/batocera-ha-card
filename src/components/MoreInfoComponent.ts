@@ -347,7 +347,7 @@ export class MoreInfoComponent extends LitElement {
    * @returns Hero template.
    */
   #renderHero(): TemplateResult {
-    const { title, subtitle, coverUrl, game } = this.cardState
+    const { title, subtitle, coverUrl, game, isShowingGame } = this.cardState
     // null unless playing; kept current by the card's 30s refresh, which builds a new CardState each time
     const { elapsedTime } = game
     return html`
@@ -358,7 +358,7 @@ export class MoreInfoComponent extends LitElement {
           ${
             coverUrl
               ? html`
-                  <img class="hero-cover" src=${coverUrl} alt="" />
+                  <img class="hero-cover${isShowingGame ? " game" : ""}" src=${coverUrl} alt="" />
                 `
               : nothing
           }
