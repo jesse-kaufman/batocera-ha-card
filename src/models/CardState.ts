@@ -48,6 +48,11 @@ export class CardState {
    * null when not browsing one.
    */
   public gameCountText: string | null
+  /**
+   * Whether a game is shown (the running or selected game, or the screensaver's) rather than a
+   * platform or collection.
+   */
+  public isShowingGame: boolean
 
   /** Game state information. */
   public game: GameState
@@ -97,6 +102,19 @@ export class CardState {
           picture != null &&
           picture === images.current_platform_logo))
     this.gameCountText = this.#getGameCountText()
+    this.isShowingGame = this.#isShowingGame()
+  }
+
+  /**
+   * Whether a game is shown rather than a platform or collection: the screensaver's game while it
+   * runs (as in the title), otherwise the running or selected game, when its details are known.
+   *
+   * @returns True when a game is shown.
+   */
+  #isShowingGame(): boolean {
+    const isScreensaver = this.system.state === "Screensaver" && this.game.screensaver != null
+    const details = isScreensaver ? this.game.screensaverDetails : this.game.details
+    return details != null && (isScreensaver || this.game.selected !== GameState.NoGameSelected)
   }
 
   /**

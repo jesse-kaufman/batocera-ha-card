@@ -714,7 +714,8 @@ export class MoreInfoComponent extends LitElement {
     const isScreensaver = system.state === "Screensaver" && game.screensaver != null
     const details = isScreensaver ? game.screensaverDetails : game.details
     const shownPlatform = isScreensaver ? platform.screensaverDetails : platform.details
-    const hasGame = details != null && (isScreensaver || game.selected !== GameState.NoGameSelected)
+    // details check narrows the type; isShowingGame already requires them
+    const hasGame = this.cardState.isShowingGame && details != null
 
     const gameFacts: LabelledValue[] = hasGame
       ? [
