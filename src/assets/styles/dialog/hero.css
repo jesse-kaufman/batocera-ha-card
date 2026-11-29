@@ -84,6 +84,10 @@
       background: var(--amber-color, #ffc107);
       box-shadow: 0 0 6px var(--amber-color, #ffc107);
     }
+    &.tone-sleep .status-dot {
+      background: var(--indigo-color, #3f51b5);
+      box-shadow: 0 0 6px var(--indigo-color, #3f51b5);
+    }
 
     /* Chip that opens entity more info dialog when clicked. */
     &[data-entity-id]:hover {

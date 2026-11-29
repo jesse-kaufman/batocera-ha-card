@@ -101,7 +101,7 @@ type KnownLabelledValue = [label: string, value: string, entityId?: string | nul
 /** Status shown on the hero's chip; the tone sets the dot's color. */
 interface Status {
   text: string
-  tone: "on" | "standby" | "off"
+  tone: "on" | "standby" | "sleep" | "off"
 }
 
 /** Event on the activity timeline. */
@@ -272,11 +272,10 @@ export class MoreInfoComponent extends LitElement {
   #getStatus(): Status {
     const { system, game } = this.cardState
     if (system.state === "Off") return { text: "Off", tone: "off" }
-    if (system.state === "Sleeping" || system.state === "Rebooting") {
-      return { text: system.state, tone: "standby" }
-    }
+    if (system.state === "Sleeping") return { text: "Sleeping", tone: "sleep" }
+    if (system.state === "Rebooting") return { text: "Rebooting", tone: "standby" }
     if (system.state === "Playing") return { text: "Now playing", tone: "on" }
-    if (system.state === "Screensaver") return { text: "Screensaver", tone: "on" }
+    if (system.state === "Screensaver") return { text: "Screensaver", tone: "sleep" }
     return {
       text: game.selected === GameState.NoGameSelected ? "Browsing" : "Selected game",
       tone: "on",
