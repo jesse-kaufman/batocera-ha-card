@@ -7,9 +7,40 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## [2026.11.1](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...2026.11.1) - _28 November 2026_
+## [2026.11.2](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...2026.11.2) - _29 November 2026_
 
-_[View all changes in 2026.11.1 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...2026.11.1)_
+-
+
+**deps-dev:** bump the npm\_and\_yarn group across 1 directory with 2 updates
+
+### New features
+
+- add load average to performance tab
+- add GUI config for background color
+- add game count to platform/collection screen
+- show platform name and default logo if platform logo is missing
+
+### Improvements
+
+- display memory in GB where logical
+- add link to device page in more info title bar
+- make state pill in more info header indigo for sleeping/screensaver
+- make collections and platforms without logo sit lower for better optical alignment
+- improve optical vertical alignment of collection screens
+- adjust sizing of game count text
+- remove background from platform logo
+- adjust logo size on screen for 2:1 aspect ratio
+
+### Bug fixes
+
+- ensure game cover vertical alignment is lower-than-center for better optical alignment
+- fix deprecation warnings
+
+_[View all changes in 2026.11.2 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...2026.11.2)_
+
+## [v2026.11.1](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...v2026.11.1) - _28 November 2026_
+
+_[View all changes in v2026.11.1 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...v2026.11.1)_
 
 ## v2026.11.0 - _28 November 2026_
 

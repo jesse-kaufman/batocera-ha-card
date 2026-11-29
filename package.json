@@ -1,6 +1,6 @@
 {
   "name": "batocera-ha-card",
-  "version": "2026.11.1",
+  "version": "2026.11.2",
   "private": true,
   "description": "Home Assistant Lovelace card for displaying Batocera state.",
   "type": "module",
