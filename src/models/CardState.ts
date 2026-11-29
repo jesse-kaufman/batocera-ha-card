@@ -38,7 +38,10 @@ export class CardState {
    * it has none), otherwise the same as `pictureUrl`.
    */
   public coverUrl: string | null
-  /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
+  /**
+   * Whether to show the platform's name over the screen: browsing a collection, or a platform with
+   * the default logo, with no game selected.
+   */
   public showCollectionTitle: boolean
   /**
    * Game count shown at the bottom of the screen on a platform or collection (e.g. "42 GAMES"), or
@@ -53,6 +56,7 @@ export class CardState {
   /** Platform information. */
   public platform: PlatformState
 
+  // oxlint-disable-next-line complexity
   constructor(
     systemStateEntity: SystemStateEntity | null,
     configName: string | undefined,
@@ -84,10 +88,14 @@ export class CardState {
         picture
       )
     this.footerText = this.#getFooterText()
+    // platforms showing the default logo get the collection layout, so the name says which it is
     this.showCollectionTitle =
       this.system.state === "Idle" &&
-      this.platform.isCollection &&
-      this.game.selected === GameState.NoGameSelected
+      this.game.selected === GameState.NoGameSelected &&
+      (this.platform.isCollection ||
+        (this.platform.isDefaultLogo &&
+          picture != null &&
+          picture === images.current_platform_logo))
     this.gameCountText = this.#getGameCountText()
   }
 

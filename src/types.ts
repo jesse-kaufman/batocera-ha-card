@@ -86,6 +86,8 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   platform_release_year?: number
   /** Games in the platform's game list (hidden games left out). */
   platform_game_count?: number
+  /** Platform the platform logo is for; missing while it holds the default image. */
+  platform_logo_source?: string
   rom_path?: string
   rom_filename?: string
   // Details of the selected game (also the running game while playing).

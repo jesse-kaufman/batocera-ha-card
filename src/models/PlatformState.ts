@@ -32,6 +32,8 @@ export class PlatformState {
   public hardwareType: string | null
   /** Games in the selected platform's game list, or null if unknown. */
   public gameCount: number | null
+  /** Whether the platform logo is the default image (the theme has no logo for the platform). */
+  public isDefaultLogo: boolean
   /** Details of the platform of the game shown by the screensaver. */
   public screensaverDetails: PlatformDetails
   /**
@@ -50,6 +52,7 @@ export class PlatformState {
     this.releaseYear = attributes.platform_release_year ?? null
     this.hardwareType = attributes.platform_hardware_type ?? null
     this.gameCount = attributes.platform_game_count ?? null
+    this.isDefaultLogo = attributes.platform_logo_source == null
     this.isCollection = attributes.platform_hardware_type?.endsWith("collection") ?? false
     this.screensaverDetails = PlatformState.#getScreensaverDetails(attributes)
   }
