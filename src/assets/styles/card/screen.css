@@ -31,6 +31,7 @@
   /* state text size, scaled with the screen; resolved where used, against this container. Press Start 2P's
      glyphs fill the whole em, so it's set smaller than a regular font would be */
   --state-font-size: clamp(0.5rem, 3.2cqi, 0.8rem);
+  --game-count-font-size: clamp(0.75rem, 3.2cqi, 1rem);
 
   &.wide {
     aspect-ratio: 16/8.8;
@@ -113,6 +114,21 @@
     .playing & {
       animation: none;
     }
+  }
+
+  /* Game count on platform and collection screens, in the bottom text band. */
+  .game-count {
+    position: absolute;
+    bottom: var(--ha-space-6);
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: var(--game-count-font-size);
+    font-family: var(--screen-font);
+    letter-spacing: 0.1em;
+    color: var(--white-color);
+    text-shadow: 0 0 1.25em var(--white-color);
+    z-index: 3;
   }
 
   /* Scan lines on screen. */

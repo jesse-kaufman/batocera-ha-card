@@ -40,6 +40,11 @@ export class CardState {
   public coverUrl: string | null
   /** Whether to show the collection's name over the screen (browsing collections, no game selected). */
   public showCollectionTitle: boolean
+  /**
+   * Game count shown at the bottom of the screen on a platform or collection (e.g. "42 GAMES"), or
+   * null when not browsing one.
+   */
+  public gameCountText: string | null
 
   /** Game state information. */
   public game: GameState
@@ -83,6 +88,26 @@ export class CardState {
       this.system.state === "Idle" &&
       this.platform.isCollection &&
       this.game.selected === GameState.NoGameSelected
+    this.gameCountText = this.#getGameCountText()
+  }
+
+  /**
+   * Gets the game count for the screen: shown while browsing a platform or collection with no game
+   * selected, but not on a custom collection under the cursor, as the count is the group's.
+   *
+   * @returns Game count text, or null for none.
+   */
+  #getGameCountText(): string | null {
+    const { gameCount, selectedCustomCollection } = this.platform
+    if (
+      gameCount == null ||
+      selectedCustomCollection != null ||
+      this.system.state !== "Idle" ||
+      this.game.selected !== GameState.NoGameSelected
+    ) {
+      return null
+    }
+    return `${gameCount} ${gameCount === 1 ? "GAME" : "GAMES"}`
   }
 
   /**

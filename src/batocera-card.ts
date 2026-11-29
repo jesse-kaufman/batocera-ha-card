@@ -458,6 +458,7 @@ export class BatoceraCard extends LitElement {
       isGameCover,
       isScreenshot,
       showCollectionTitle,
+      gameCountText,
       system,
       platform,
     } = cardState
@@ -504,6 +505,13 @@ export class BatoceraCard extends LitElement {
                   : nothing
               }
               <div class="state">${stateText}</div>
+              ${
+                gameCountText
+                  ? html`
+                      <div class="game-count">${gameCountText}</div>
+                    `
+                  : nothing
+              }
               <div class="overlay"></div>
               <div class="scan-lines"></div>
             </div>

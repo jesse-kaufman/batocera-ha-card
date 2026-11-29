@@ -30,6 +30,8 @@ export class PlatformState {
   public releaseYear: number | null
   /** Selected platform's type (e.g. "console", "port", "auto collection"), or null if unknown. */
   public hardwareType: string | null
+  /** Games in the selected platform's game list, or null if unknown. */
+  public gameCount: number | null
   /** Details of the platform of the game shown by the screensaver. */
   public screensaverDetails: PlatformDetails
   /**
@@ -38,6 +40,7 @@ export class PlatformState {
    */
   public isCollection: boolean
 
+  // oxlint-disable-next-line complexity
   constructor(attributes: SystemStateSensorAttributes) {
     this.id = attributes.platform_id ?? null
     this.name = attributes.platform_name ?? null
@@ -46,6 +49,7 @@ export class PlatformState {
     this.manufacturer = attributes.platform_manufacturer ?? null
     this.releaseYear = attributes.platform_release_year ?? null
     this.hardwareType = attributes.platform_hardware_type ?? null
+    this.gameCount = attributes.platform_game_count ?? null
     this.isCollection = attributes.platform_hardware_type?.endsWith("collection") ?? false
     this.screensaverDetails = PlatformState.#getScreensaverDetails(attributes)
   }
