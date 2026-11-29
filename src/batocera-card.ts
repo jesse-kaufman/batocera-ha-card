@@ -9,6 +9,7 @@ import gridSvg from "./assets/images/grid.svg"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS, SPEAKER_SLOTS } from "./config"
 import { registerFonts } from "./fonts"
+import { icons } from "./icons"
 import { CardState } from "./models/CardState"
 import { getAspectRatio, runAction, notify, validateConfig } from "./utils/cardUtils"
 import { getConfigForm, getStubConfig } from "./utils/configForm"
@@ -346,6 +347,28 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Gets the main sensor's device page, for admins only, as the device pages are in settings.
+   *
+   * @returns Device page path, or null when there's no device or the user isn't an admin.
+   */
+  #getDevicePath(): string | null {
+    if (!this.#hass?.user?.is_admin || !this._config) return null
+    const deviceId = this.#hass.entities?.[this._config.entity]?.device_id
+    return deviceId == null ? null : `/config/devices/device/${deviceId}`
+  }
+
+  /**
+   * Closes the dialog and goes to a page in Home Assistant.
+   *
+   * @param path Page path.
+   */
+  #navigate(path: string): void {
+    this.#closeMoreInfo()
+    history.pushState(null, "", path)
+    globalThis.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }))
+  }
+
+  /**
    * Opens Home Assistant's more info dialog for an entity over this card's dialog, which stays open
    * beneath it, so closing it returns to this card's dialog.
    *
@@ -438,6 +461,7 @@ export class BatoceraCard extends LitElement {
       system,
       platform,
     } = cardState
+    const devicePath = this.#getDevicePath()
 
     return html`
       <ha-card class="card ${this._config.theme === "modern" ? "modern" : ""}">
@@ -525,6 +549,18 @@ export class BatoceraCard extends LitElement {
         .open=${this._moreInfoOpen}
         header-title="${this._config.name ?? "Batocera"}"
       >
+        ${
+          devicePath
+            ? html`
+                <ha-icon-button
+                  slot="headerActionItems"
+                  label="Device"
+                  .path=${icons.mdiDevices}
+                  @click=${() => this.#navigate(devicePath)}
+                ></ha-icon-button>
+              `
+            : nothing
+        }
         <b2m-more-info
           .cardState=${cardState}
           .hass=${this.#hass}
