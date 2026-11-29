@@ -2,7 +2,6 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["import", "unicorn", "typescript", "jsdoc", "promise"],
   "jsPlugins": [
-    "@stylistic/eslint-plugin",
     {
       "name": "jsdoc-js",
       "specifier": "eslint-plugin-jsdoc"
@@ -545,11 +544,6 @@
     ],
     "class-methods-use-this": "error",
     "default-param-last": "error",
-    // ---------------------------------------
-    // STYLISTIC RULES
-    // ---------------------------------------
-    "@stylistic/max-len": "off",
-    "@stylistic/brace-style": ["error", "1tbs"],
     // ---------------------------------------
     // UNICORN RULES
     // ---------------------------------------
