@@ -89,8 +89,8 @@
   .cover-wrap {
     /* ~40% of the screen's height, centered ~44% down; keep in step with the title below */
     inset: 23% 0 35%;
-    /* lowered like game covers */
-    translate: 0 6px;
+    /* lowered a little more than game covers */
+    translate: 0 12px;
   }
   .blur {
     opacity: 0.2;
@@ -101,7 +101,7 @@
     /* centered ~64% down, over the logo's bottom edge; a wrapped title grows evenly around that line */
     inset: 64% 0 auto;
     /* centered on that line, lowered like the logo */
-    translate: 0 calc(-50% + 6px);
+    translate: 0 calc(-50% + 12px);
     z-index: 2;
     padding-inline: 8%;
     text-align: center;
