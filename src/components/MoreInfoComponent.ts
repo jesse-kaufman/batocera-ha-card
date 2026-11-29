@@ -24,6 +24,7 @@ import type {
   DataFreeSpaceEntity,
   HistoryKey,
   HomeAssistant,
+  LoadAverageEntity,
   MemoryUsedEntity,
   NamedEntity,
   ResolvedEntityIds,
@@ -909,6 +910,31 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
+   * Gets the load average meter: 1 minute load, filled against the CPU thread count, and the 5 and
+   * 15 minute loads. Amber once the load reaches the thread count.
+   *
+   * @param entity Load average entity.
+   * @returns Meter.
+   */
+  #loadMeter(entity: LoadAverageEntity): Meter {
+    const { load_5: load5, load_15: load15 } = entity.attributes
+    const threads = Number(this.cardState.system.hostInfo.cpu_threads)
+    const percent = threads > 0 ? (Number(entity.state) / threads) * 100 : null
+    return {
+      entityId: entity.entity_id,
+      label: "Load average",
+      icon: icons.mdiGauge,
+      value: this.#formatState(entity),
+      percent,
+      supporting:
+        load5 == null || load15 == null
+          ? null
+          : `5 min ${load5.toFixed(2)} · 15 min ${load15.toFixed(2)}`,
+      ...(percent != null && percent >= 100 ? { tone: "warning" as const } : {}),
+    }
+  }
+
+  /**
    * Gets the memory meter: percent used, and free memory out of total.
    *
    * @param entity Memory used entity.
@@ -973,13 +999,19 @@ export class MoreInfoComponent extends LitElement {
   }
 
   /**
-   * Gets the performance tab's meters: CPU load, each temperature, memory and data partition,
-   * leaving out those without an entity.
+   * Gets the performance tab's meters: CPU load, load average, each temperature, memory and data
+   * partition, leaving out those without an entity.
    *
    * @returns Meters, in display order.
    */
   #getMeters(): Meter[] {
-    const { cpu_load, temperatures = [], memory_used, data_free_space } = this.stats ?? {}
+    const {
+      cpu_load,
+      load_average,
+      temperatures = [],
+      memory_used,
+      data_free_space,
+    } = this.stats ?? {}
     const meters: Meter[] = []
     if (cpu_load) {
       meters.push({
@@ -990,6 +1022,7 @@ export class MoreInfoComponent extends LitElement {
         entityId: cpu_load.entity_id,
       })
     }
+    if (load_average) meters.push(this.#loadMeter(load_average))
     meters.push(...temperatures.map((temperature) => this.#temperatureMeter(temperature)))
     if (memory_used) meters.push(this.#memoryMeter(memory_used))
     if (data_free_space) meters.push(this.#diskMeter(data_free_space))

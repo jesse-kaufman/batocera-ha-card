@@ -299,6 +299,7 @@ export class BatoceraCard extends LitElement {
   #getStatsEntities(): StatsEntities {
     return {
       cpu_load: this.#getEntityByKey("cpu_load"),
+      load_average: this.#getEntityByKey("load_average"),
       memory_used: this.#getEntityByKey("memory_used"),
       data_free_space: this.#getEntityByKey("data_free_space"),
       temperatures: this.#getNamedEntities(this.#resolved?.temperatures ?? []),

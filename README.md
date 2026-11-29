@@ -41,6 +41,7 @@ entities:
   screensaver_image: image.my_screensaver_image
   # System stats (more info dialog)
   cpu_load: sensor.my_cpu_load
+  load_average: sensor.my_load_average
   memory_used: sensor.my_memory_used
   data_free_space: sensor.my_data_free_space
   temperature: sensor.my_temperature

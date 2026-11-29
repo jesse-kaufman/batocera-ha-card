@@ -138,7 +138,12 @@ export type ImageConfigKey =
   | "game_backdrop"
   | "screenshot"
 
-export type StatsConfigKey = "cpu_load" | "memory_used" | "data_free_space" | "temperature"
+export type StatsConfigKey =
+  | "cpu_load"
+  | "load_average"
+  | "memory_used"
+  | "data_free_space"
+  | "temperature"
 
 export type EntityConfigKey = BasicConfigKey | ImageConfigKey | StatsConfigKey
 
@@ -178,6 +183,10 @@ export interface ResolvedEntityIds {
   history: Record<HistoryKey, string | null>
 }
 
+export interface LoadAverageEntity extends HassEntityBase {
+  attributes: HassEntityAttributeBase & { load_5?: number; load_15?: number }
+}
+
 export interface MemoryUsedEntity extends HassEntityBase {
   attributes: HassEntityAttributeBase & { available_mb?: number; total_mb?: number }
 }
@@ -195,6 +204,7 @@ export interface NamedEntity {
 /** System stats entities, by config key; null when not configured or not found. */
 export interface StatsEntities {
   cpu_load: HassEntityBase | null
+  load_average: LoadAverageEntity | null
   memory_used: MemoryUsedEntity | null
   data_free_space: DataFreeSpaceEntity | null
   temperatures: NamedEntity[]
