@@ -9,7 +9,7 @@ import type {
   ResolvedEntityIds,
   SystemStateEntity,
 } from "../types"
-import type { HassEntity } from "home-assistant-js-websocket"
+import type { HassEntityState } from "home-assistant-js-websocket"
 
 /**
  * How a Batocera2MQTT entity is recognized on the main sensor's device: its domain, plus its entity
@@ -22,7 +22,7 @@ interface Matcher {
   /** Matches the entity ID. */
   suffix?: RegExp
   /** Matches the entity's state object. */
-  isMatch?(entity: HassEntity): boolean
+  isMatch?(entity: HassEntityState): boolean
 }
 
 /**
@@ -127,7 +127,11 @@ interface DeviceEntities {
  * @param entity Entity state.
  * @returns True when the domain, and the suffix or state check, match.
  */
-const isMatchOnDevice = (matcher: Matcher, id: string, entity: HassEntity | undefined): boolean => {
+const isMatchOnDevice = (
+  matcher: Matcher,
+  id: string,
+  entity: HassEntityState | undefined
+): boolean => {
   const { domain, suffix } = matcher
   if (!id.startsWith(`${domain}.`)) return false
   if (suffix != null && !suffix.test(id)) return false

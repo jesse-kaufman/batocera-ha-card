@@ -43,7 +43,7 @@ import type {
   StatsEntities,
   Tab,
 } from "./types"
-import type { HassEntityBase } from "home-assistant-js-websocket"
+import type { HassEntityStateBase } from "home-assistant-js-websocket"
 
 declare const __VERSION__: string
 
@@ -271,7 +271,7 @@ export class BatoceraCard extends LitElement {
    * @param key Configuration key to look up.
    * @returns Entity object or null if not configured or found.
    */
-  #getEntityByKey(key: EntityConfigKey): HassEntityBase | null {
+  #getEntityByKey(key: EntityConfigKey): HassEntityStateBase | null {
     const id = this.#resolved?.entities[key]
     return id == null ? null : (this.#hass?.states[id] ?? null)
   }

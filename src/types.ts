@@ -1,9 +1,9 @@
 /** @file Type definitions. */
 
 import type {
-  HassEntity,
-  HassEntityAttributeBase,
-  HassEntityBase,
+  HassEntityState,
+  HassEntityStateAttributeBase,
+  HassEntityStateBase,
 } from "home-assistant-js-websocket"
 
 export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
@@ -15,7 +15,7 @@ export interface EntityRegistryDisplayEntry {
 }
 
 export interface HomeAssistant {
-  states: Record<string, HassEntity>
+  states: Record<string, HassEntityState>
   entities?: Record<string, EntityRegistryDisplayEntry>
   locale?: { language: string }
   user?: { is_admin: boolean }
@@ -27,7 +27,7 @@ export interface HomeAssistant {
     target?: Record<string, unknown>
   ): Promise<unknown>
   callWS<T>(msg: Record<string, unknown>): Promise<T>
-  formatEntityState?(stateObj: HassEntityBase, state?: string): string
+  formatEntityState?(stateObj: HassEntityStateBase, state?: string): string
 }
 
 export interface CustomCard {
@@ -71,7 +71,7 @@ export interface ScreensaverDetailsAttribute {
   platform_release_year?: number
 }
 
-export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
+export interface SystemStateSensorAttributes extends HassEntityStateAttributeBase {
   connected_controllers?: Controller
   controller_count?: number
   current_game?: string
@@ -125,7 +125,7 @@ export interface SystemStateSensorAttributes extends HassEntityAttributeBase {
   host?: HostAttributes
 }
 
-export interface SystemStateEntity extends HassEntityBase {
+export interface SystemStateEntity extends HassEntityStateBase {
   attributes: SystemStateSensorAttributes
 }
 
@@ -188,27 +188,27 @@ export interface ResolvedEntityIds {
   history: Record<HistoryKey, string | null>
 }
 
-export interface LoadAverageEntity extends HassEntityBase {
-  attributes: HassEntityAttributeBase & { load_5?: number; load_15?: number }
+export interface LoadAverageEntity extends HassEntityStateBase {
+  attributes: HassEntityStateAttributeBase & { load_5?: number; load_15?: number }
 }
 
-export interface MemoryUsedEntity extends HassEntityBase {
-  attributes: HassEntityAttributeBase & { available_mb?: number; total_mb?: number }
+export interface MemoryUsedEntity extends HassEntityStateBase {
+  attributes: HassEntityStateAttributeBase & { available_mb?: number; total_mb?: number }
 }
 
-export interface DataFreeSpaceEntity extends HassEntityBase {
-  attributes: HassEntityAttributeBase & { total_gib?: number; used_percent?: number }
+export interface DataFreeSpaceEntity extends HassEntityStateBase {
+  attributes: HassEntityStateAttributeBase & { total_gib?: number; used_percent?: number }
 }
 
 /** Entity with its name, without the device name (e.g. "CPU temperature"). */
 export interface NamedEntity {
-  entity: HassEntityBase
+  entity: HassEntityStateBase
   name: string
 }
 
 /** System stats entities, by config key; null when not configured or not found. */
 export interface StatsEntities {
-  cpu_load: HassEntityBase | null
+  cpu_load: HassEntityStateBase | null
   load_average: LoadAverageEntity | null
   memory_used: MemoryUsedEntity | null
   data_free_space: DataFreeSpaceEntity | null
@@ -216,7 +216,7 @@ export interface StatsEntities {
 }
 
 /** Image entities, by config key; null when not configured or not found. */
-export type ImageEntities = Record<ImageConfigKey, HassEntityBase | null>
+export type ImageEntities = Record<ImageConfigKey, HassEntityStateBase | null>
 
 export type AspectRatio = "4:3" | "16:9"
 

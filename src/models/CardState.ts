@@ -5,7 +5,7 @@ import { GameState } from "./GameState"
 import { PlatformState } from "./PlatformState"
 import { SystemState } from "./SystemState"
 import type { ImageEntities, SystemStateEntity } from "../types"
-import type { HassEntityBase } from "home-assistant-js-websocket"
+import type { HassEntityStateBase } from "home-assistant-js-websocket"
 
 /**
  * Batocera2MQTT card state.
@@ -229,7 +229,7 @@ export class CardState {
    * @param images Image entities from the card config.
    * @returns Image entity, or null for no image.
    */
-  #getPictureEntity(images: ImageEntities): HassEntityBase | null {
+  #getPictureEntity(images: ImageEntities): HassEntityStateBase | null {
     if (this.system.state === "Playing") {
       return CardState.#firstWithImage(
         this.#currentScreenshot(images.screenshot),
@@ -260,7 +260,7 @@ export class CardState {
    * @param screenshot Screenshot image entity, or null if not configured or not found.
    * @returns Screenshot entity, or null when it has no screenshot of the running game.
    */
-  #currentScreenshot(screenshot: HassEntityBase | null): HassEntityBase | null {
+  #currentScreenshot(screenshot: HassEntityStateBase | null): HassEntityStateBase | null {
     const { lastStart } = this.game
     if (screenshot == null || lastStart == null) return null
     return new Date(screenshot.last_updated) > lastStart ? screenshot : null
@@ -275,7 +275,7 @@ export class CardState {
    *   found.
    * @returns First entity with an image, or null if none has one.
    */
-  static #firstWithImage(...entities: (HassEntityBase | null)[]): HassEntityBase | null {
+  static #firstWithImage(...entities: (HassEntityStateBase | null)[]): HassEntityStateBase | null {
     return (
       entities.find(
         (entity) => entity != null && entity.state !== "unknown" && entity.state !== "unavailable"
@@ -289,7 +289,7 @@ export class CardState {
    * @param entity Image entity, or null for no image.
    * @returns URL to picture, or null for no image.
    */
-  static #getPictureUrl(entity: HassEntityBase | null): string | null {
+  static #getPictureUrl(entity: HassEntityStateBase | null): string | null {
     if (entity == null) return null
     const url = entity.attributes.entity_picture ?? (isUrl(entity.state) ? entity.state : null)
     return url == null ? null : addCacheBust(url, entity.last_updated)

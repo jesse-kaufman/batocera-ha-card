@@ -32,7 +32,7 @@ import type {
   StatsEntities,
   Tab,
 } from "../types"
-import type { HassEntityBase } from "home-assistant-js-websocket"
+import type { HassEntityStateBase } from "home-assistant-js-websocket"
 
 /** Tabs, in display order. */
 const TABS: { value: Tab; label: string; icon: string }[] = [
@@ -260,7 +260,7 @@ export class MoreInfoComponent extends LitElement {
    * @param entity Entity to format.
    * @returns Formatted state.
    */
-  #formatState(entity: HassEntityBase): string {
+  #formatState(entity: HassEntityStateBase): string {
     return this.hass?.formatEntityState?.(entity) ?? entity.state
   }
 
