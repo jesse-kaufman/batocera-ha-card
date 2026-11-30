@@ -63,15 +63,15 @@ export class ControllerComponent extends LitElement {
   ): TemplateResult {
     const isDisabled = this.remote?.[input] == null
     return html`
-      <button
+      <ha-control-button
         class="pad-button ${className}"
-        aria-label=${label}
+        label=${label}
         title=${isDisabled ? `${label} button not found` : nothing}
-        ?disabled=${isDisabled}
+        .disabled=${isDisabled}
         @click=${() => this.#press(input)}
       >
         ${content}
-      </button>
+      </ha-control-button>
     `
   }
 
