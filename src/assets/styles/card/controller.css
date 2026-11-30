@@ -27,20 +27,16 @@
     --mdc-icon-size: calc(var(--size) * 0.4);
   }
 
-  &:hover,
-  &.active {
-    background: rgb(40 40 60 / 0.9);
-  }
-
   &:hover {
+    background: rgb(40 40 60 / 0.9);
     opacity: 1;
   }
 
   &.active {
-    background: var(--primary-color);
+    color: var(--primary-color);
 
     &:not(:hover) {
-      opacity: 0.8;
+      opacity: 0.7;
     }
   }
 }
@@ -64,7 +60,7 @@ b2m-controller {
   padding: var(--ha-space-5) var(--ha-space-3) var(--ha-space-4);
   border-bottom-right-radius: var(--ha-border-radius-md);
   border-bottom-left-radius: var(--ha-border-radius-md);
-  background: rgb(0 0 0 / 0.25);
+  background: rgb(0 0 0 / 0.3);
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
