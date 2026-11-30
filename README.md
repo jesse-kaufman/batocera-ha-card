@@ -61,17 +61,17 @@ sensor's attributes.
 
 ## Screenshots
 
-| screenshot                                                                                                       | description                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/images/select-platform.jpg" alt="Select platform" style="max-width:200px" />                      | Select platform screen. Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
-| <img src="docs/images/select-game.jpg" alt="Select game" style="max-width:200px" />                              | Select game screen.                                                                                                                        |
-| <img src="docs/images/state-playing.jpg" alt="Playing state" style="max-width:200px" />                          | Playing state.                                                                                                                             |
-| <img src="docs/images/state-off.jpg" alt="Off state" style="max-width:200px" />                                  | Off state.                                                                                                                                 |
-| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" style="max-width:200px" />                  | GUI configuration.                                                                                                                         |
-| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" style="max-width:200px" />       | More info: activity tab.                                                                                                                   |
-| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" style="max-width:200px" />               | More info: game tab                                                                                                                        |
-| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" style="max-width:200px" /> | More info: performance tab                                                                                                                 |
-| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" style="max-width:200px" />           | More info: system tab                                                                                                                      |
+| screenshot                                                                               | description                                                                                                                                    |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/select-platform.jpg" alt="Select platform" />                      | **Select platform screen.** Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
+| <img src="docs/images/select-game.jpg" alt="Select game" />                              | **Select game screen.** Shows currently-selected game cover, title, and platform. "SELECT GAME" text blinks like "INSERT COIN".                |
+| <img src="docs/images/state-playing.jpg" alt="Playing state" />                          | **Playing state.** Shows screenshot if using Batocera2MQTT. Falls back to currently playing game cover. "PLAYING" text stays solid on screen.  |
+| <img src="docs/images/state-off.jpg" alt="Off state" />                                  | **Off state.** Shown when system is powered off. Shows simulated ghosting of game cover/platform logo and "INSERT COIN" text.                  |
+| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" />                  | **GUI configuration.** All configuration can be done via GUI. No need to edit YAML.                                                            |
+| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" />               | **More info: Game tab.** Shows information about currently selected or playing game.                                                           |
+| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" />       | **More info: Activity tab.** Shows recent activity.                                                                                            |
+| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" /> | **More info: Performance tab.** Shows CPU load, memory usage, load average, data partition usage, etc.                                         |
+| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" />           | **More info: System tab.** Shows additional details about Batocera and the host system.                                                        |
 
 ## Development
 
