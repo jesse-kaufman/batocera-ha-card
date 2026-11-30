@@ -61,17 +61,17 @@ sensor's attributes.
 
 ## Screenshots
 
-| screenshot                                                                                                 | description                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/images/select-platform.jpg" alt="Select platform" style="width:50%" />                      | Select platform screen. Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
-| <img src="docs/images/select-game.jpg" alt="Select game" style="width:50%" />                              | Select game screen.                                                                                                                        |
-| <img src="docs/images/state-playing.jpg" alt="Playing state" style="width:50%" />                          | Playing state.                                                                                                                             |
-| <img src="docs/images/state-off.jpg" alt="Off state" style="width:50%" />                                  | Off state.                                                                                                                                 |
-| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" style="width:50%" />                  | GUI configuration.                                                                                                                         |
-| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" style="width:50%" />       | More info: activity tab.                                                                                                                   |
-| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" style="width:50%" />               | More info: game tab                                                                                                                        |
-| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" style="width:50%" /> | More info: performance tab                                                                                                                 |
-| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" style="width:50%" />           | More info: system tab                                                                                                                      |
+| screenshot                                                                                                       | description                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/images/select-platform.jpg" alt="Select platform" style="max-width:200px" />                      | Select platform screen. Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
+| <img src="docs/images/select-game.jpg" alt="Select game" style="max-width:200px" />                              | Select game screen.                                                                                                                        |
+| <img src="docs/images/state-playing.jpg" alt="Playing state" style="max-width:200px" />                          | Playing state.                                                                                                                             |
+| <img src="docs/images/state-off.jpg" alt="Off state" style="max-width:200px" />                                  | Off state.                                                                                                                                 |
+| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" style="max-width:200px" />                  | GUI configuration.                                                                                                                         |
+| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" style="max-width:200px" />       | More info: activity tab.                                                                                                                   |
+| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" style="max-width:200px" />               | More info: game tab                                                                                                                        |
+| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" style="max-width:200px" /> | More info: performance tab                                                                                                                 |
+| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" style="max-width:200px" />           | More info: system tab                                                                                                                      |
 
 ## Development
 
