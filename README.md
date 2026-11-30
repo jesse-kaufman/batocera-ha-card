@@ -61,17 +61,17 @@ sensor's attributes.
 
 ## Screenshots
 
-| screenshot                                                                               | description                                                                                                                                    |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/images/select-platform.jpg" alt="Select platform" />                      | **Select platform screen.** Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
-| <img src="docs/images/select-game.jpg" alt="Select game" />                              | **Select game screen.** Shows currently-selected game cover, title, and platform. "SELECT GAME" text blinks like "INSERT COIN".                |
-| <img src="docs/images/state-playing.jpg" alt="Playing state" />                          | **Playing state.** Shows screenshot if using Batocera2MQTT. Falls back to currently playing game cover. "PLAYING" text stays solid on screen.  |
-| <img src="docs/images/state-off.jpg" alt="Off state" />                                  | **Off state.** Shown when system is powered off. Shows simulated ghosting of game cover/platform logo and "INSERT COIN" text.                  |
-| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" />                  | **GUI configuration.** All configuration can be done via GUI. No need to edit YAML.                                                            |
-| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" />               | **More info: Game tab.** Shows information about currently selected or playing game.                                                           |
-| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" />       | **More info: Activity tab.** Shows recent activity.                                                                                            |
-| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" /> | **More info: Performance tab.** Shows CPU load, memory usage, load average, data partition usage, etc.                                         |
-| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" />           | **More info: System tab.** Shows additional details about Batocera and the host system.                                                        |
+| screenshot                                                                               | description                                                                                                                                        |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/images/select-platform.jpg" alt="Select platform" />                      | **Select platform screen.**<br/>Shows logo of currently-selected platform when platform is selected and collection name when browsing collections. |
+| <img src="docs/images/select-game.jpg" alt="Select game" />                              | **Select game screen.**<br/>Shows currently-selected game cover, title, and platform. "SELECT GAME" text blinks like "INSERT COIN".                |
+| <img src="docs/images/state-playing.jpg" alt="Playing state" />                          | **Playing state.**<br/>Shows screenshot if using Batocera2MQTT. Falls back to currently playing game cover. "PLAYING" text stays solid on screen.  |
+| <img src="docs/images/state-off.jpg" alt="Off state" />                                  | **Off state.**<br/>Shown when system is powered off. Shows simulated ghosting of game cover/platform logo and "INSERT COIN" text.                  |
+| <img src="docs/images/gui-configuration.jpg" alt="GUI configuration" />                  | **GUI configuration.**<br/>All configuration can be done via GUI. No need to edit YAML.                                                            |
+| <img src="docs/images/more-info-tab-game.jpg" alt="More info: Game tab" />               | **More info: Game tab.**<br/>Shows information about currently selected or playing game.                                                           |
+| <img src="docs/images/more-info-tab-activity.jpg" alt="More info: Activity tab" />       | **More info: Activity tab.**<br/>Shows recent activity.                                                                                            |
+| <img src="docs/images/more-info-tab-performance.jpg" alt="More info: Performance tab" /> | **More info: Performance tab.**<br/>Shows CPU load, memory usage, load average, data partition usage, etc.                                         |
+| <img src="docs/images/more-info-tab-system.jpg" alt="More info: System tab" />           | **More info: System tab.**<br/>Shows additional details about Batocera and the host system.                                                        |
 
 ## Development
 
