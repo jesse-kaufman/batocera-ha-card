@@ -7,7 +7,11 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## [2026.11.4](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...2026.11.4) - _30 November 2026_
+## [2026.11.5](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...2026.11.5) - _30 November 2026_
+
+_[View all changes in 2026.11.5 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...2026.11.5)_
+
+## [v2026.11.4](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...v2026.11.4) - _29 November 2026_
 
 ### Improvements
 
@@ -20,7 +24,7 @@ prefixes.
 - use `&lt;ha-control-button&gt;` instead of `&lt;button&gt;` for controller
 - adjust colors on controller drawer hide/reveal button
 
-_[View all changes in 2026.11.4 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...2026.11.4)_
+_[View all changes in v2026.11.4 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...v2026.11.4)_
 
 ## [v2026.11.3](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...v2026.11.3) - _29 November 2026_
 
