@@ -6,6 +6,7 @@ import type {
   EntityConfigKey,
   HistoryKey,
   HomeAssistant,
+  RemoteInput,
   ResolvedEntityIds,
   SystemStateEntity,
 } from "../types"
@@ -73,6 +74,27 @@ const HISTORY_MATCHERS: Record<Exclude<HistoryKey, "state">, Matcher> = {
   },
   host: { domain: "sensor", suffix: /_host$/u },
   screensaver: { domain: "binary_sensor", suffix: /_screensaver$/u },
+}
+
+/**
+ * Controller input buttons, found on the main sensor's device. Each matches both the ID the daemon
+ * suggests (`button.<device id>_input_<input>`) and the one HA makes from the entity's name.
+ */
+const REMOTE_MATCHERS: Record<RemoteInput, Matcher> = {
+  // suggested button.<device>_input_up; named button.<device>_input_d_pad_up
+  up: { domain: "button", suffix: /_input_(?:d_pad_)?up$/u },
+  down: { domain: "button", suffix: /_input_(?:d_pad_)?down$/u },
+  left: { domain: "button", suffix: /_input_(?:d_pad_)?left$/u },
+  right: { domain: "button", suffix: /_input_(?:d_pad_)?right$/u },
+  a: { domain: "button", suffix: /_input_a$/u },
+  b: { domain: "button", suffix: /_input_b$/u },
+  x: { domain: "button", suffix: /_input_x$/u },
+  y: { domain: "button", suffix: /_input_y$/u },
+  start: { domain: "button", suffix: /_input_start$/u },
+  select: { domain: "button", suffix: /_input_select$/u },
+  // suggested button.<device>_input_pageup; named button.<device>_input_page_up_l1
+  pageup: { domain: "button", suffix: /_input_page_?up(?:_l1)?$/u },
+  pagedown: { domain: "button", suffix: /_input_page_?down(?:_r1)?$/u },
 }
 
 const ENTITY_KEYS: EntityConfigKey[] = [
@@ -266,6 +288,12 @@ export const resolveEntityIds = (
       ? [temperatureOverride]
       : findAllOnDevice("temperature", device),
     history: findHistoryEntities(config.entity, device),
+    remote: Object.fromEntries(
+      Object.entries(REMOTE_MATCHERS).map(([key, matcher]) => [
+        key,
+        findAllMatching(matcher, device)[0] ?? null,
+      ])
+    ) as ResolvedEntityIds["remote"],
   }
 }
 

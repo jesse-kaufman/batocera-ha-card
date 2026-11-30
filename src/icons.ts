@@ -1,6 +1,10 @@
 /** @file Icon-related utility functions. */
 
 import {
+  mdiChevronDown,
+  mdiChevronLeft,
+  mdiChevronRight,
+  mdiChevronUp,
   mdiClose,
   mdiCloseCircleOutline,
   mdiController,
@@ -8,6 +12,7 @@ import {
   mdiCpu64Bit,
   mdiDesktopTowerMonitor,
   mdiDevices,
+  mdiGamepad,
   mdiGamepadVariantOutline,
   mdiGauge,
   mdiHarddisk,
@@ -30,6 +35,10 @@ import {
 } from "@mdi/js"
 
 export const icons = {
+  mdiChevronDown,
+  mdiChevronLeft,
+  mdiChevronRight,
+  mdiChevronUp,
   mdiClose,
   mdiCloseCircleOutline,
   mdiController,
@@ -37,6 +46,7 @@ export const icons = {
   mdiCpu64Bit,
   mdiDesktopTowerMonitor,
   mdiDevices,
+  mdiGamepad,
   mdiGamepadVariantOutline,
   mdiGauge,
   mdiHarddisk,

@@ -8,6 +8,21 @@ import type {
 
 export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
 
+/** Controller input with a Batocera2MQTT button (`button.<device>_input_<input>`). */
+export type RemoteInput =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "a"
+  | "b"
+  | "x"
+  | "y"
+  | "start"
+  | "select"
+  | "pageup"
+  | "pagedown"
+
 /** Entity registry entry as exposed on `hass.entities` (display subset). */
 export interface EntityRegistryDisplayEntry {
   entity_id: string
@@ -186,6 +201,8 @@ export interface ResolvedEntityIds {
   temperatures: string[]
   /** Sensors the dialog links to for their history. */
   history: Record<HistoryKey, string | null>
+  /** Controller input buttons. */
+  remote: Record<RemoteInput, string | null>
 }
 
 export interface LoadAverageEntity extends HassEntityStateBase {

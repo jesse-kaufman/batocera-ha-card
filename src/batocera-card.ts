@@ -6,6 +6,7 @@ import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
 import { unsafeHTML } from "lit/directives/unsafe-html.js"
 import gridSvg from "./assets/images/grid.svg"
+import { ControllerComponent } from "./components/ControllerComponent"
 import { MoreInfoComponent } from "./components/MoreInfoComponent"
 import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS, SPEAKER_SLOTS } from "./config"
 import { registerFonts } from "./fonts"
@@ -16,6 +17,7 @@ import { getConfigForm, getStubConfig } from "./utils/configForm"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
 import { toUpperFirst } from "./utils/formattingUtils"
 import cardCss from "./assets/styles/card.css"
+import cardControllerCss from "./assets/styles/card/controller.css"
 import cardFooterCss from "./assets/styles/card/footer.css"
 import cardScreenCoverWrapCss from "./assets/styles/card/screen-cover-wrap.css"
 import cardScreenDefaultBgCss from "./assets/styles/card/screen-default-bg.css"
@@ -39,6 +41,7 @@ import type {
   ConfigForm,
   ImageEntities,
   NamedEntity,
+  RemoteInput,
   ResolvedEntityIds,
   StatsEntities,
   Tab,
@@ -70,6 +73,7 @@ globalThis.customCards ??= [] as CustomCard[]
 console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
 
 customElements.define("b2m-more-info", MoreInfoComponent)
+customElements.define("b2m-controller", ControllerComponent)
 
 /**
  * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the
@@ -124,6 +128,8 @@ export class BatoceraCard extends LitElement {
   @state() private accessor _config: BatoceraCardConfig | undefined
   /** Controls visibility of more info dialog. */
   @state() private accessor _moreInfoOpen = false
+  /** Controls visibility of the controller pad below the screen. */
+  @state() private accessor _controllerOpen = false
 
   /** Home Assistant instance. */
   #hass?: HomeAssistant
@@ -152,6 +158,7 @@ export class BatoceraCard extends LitElement {
       dialogTabSystemCss,
       cardFooterCss,
       cardScreenCss,
+      cardControllerCss,
     ].join("\n")
   )
 
@@ -394,6 +401,43 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
+   * Sends a controller input to Batocera, showing a toast if it fails.
+   *
+   * @param input Pressed input.
+   */
+  #sendInput(input: RemoteInput): void {
+    if (!this.#hass) return
+    runAction(this.#hass, this.#resolved?.remote[input]).catch((err: unknown) => {
+      const reason = err instanceof Error ? err.message : String(err)
+      notify(this, `Couldn't send ${input}: ${reason}`)
+    })
+  }
+
+  /**
+   * Renders the screen's button that shows or hides the controller pad; not shown when no input
+   * buttons were found.
+   *
+   * @returns Button template, or nothing.
+   */
+  #renderControllerToggle(): TemplateResult | typeof nothing {
+    if (!Object.values(this.#resolved?.remote ?? {}).some((id) => id != null)) return nothing
+    return html`
+      <button
+        class="controller-toggle ${this._controllerOpen ? "active" : ""}"
+        aria-label=${this._controllerOpen ? "Hide controller" : "Show controller"}
+        aria-expanded=${this._controllerOpen}
+        @click=${(event: Event) => {
+          // Prevent card's own click handler from opening dialog
+          event.stopPropagation()
+          this._controllerOpen = !this._controllerOpen
+        }}
+      >
+        <ha-svg-icon .path=${icons.mdiGamepad}></ha-svg-icon>
+      </button>
+    `
+  }
+
+  /**
    * Renders the footer's load meter. Any load lights at least one slot;
    * none are lit when the load is unknown (e.g. the system is off).
    * Clicking it opens the dialog to the performance tab.
@@ -514,8 +558,24 @@ export class BatoceraCard extends LitElement {
               }
               <div class="overlay"></div>
               <div class="scan-lines"></div>
+              ${this.#renderControllerToggle()}
             </div>
           </div>
+
+          ${
+            this._controllerOpen
+              ? html`
+                  <b2m-controller
+                    .remote=${this.#resolved.remote}
+                    @click=${stopPropagation}
+                    @remote-press=${(event: CustomEvent<RemoteInput>) => this.#sendInput(event.detail)}
+                    @close=${() => {
+                      this._controllerOpen = false
+                    }}
+                  ></b2m-controller>
+                `
+              : nothing
+          }
 
           <div class="primary-info">
             <div class="game-info">
