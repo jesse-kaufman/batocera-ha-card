@@ -7,13 +7,28 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## [2026.11.3](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...2026.11.3) - _30 November 2026_
+## [2026.11.4](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...2026.11.4) - _30 November 2026_
+
+### Improvements
+
+- move d-pad button to bottom right
+- move d-pad button down and make it an indicator for controller visibility state
+- remove close button from controller drawer
+- adjust controller area to resemble drawer instead of separate area
+- remove controller drawer heading
+- rename `.controller-pad` to `.controller-drawer`
+- use `&lt;ha-control-button&gt;` instead of `&lt;button&gt;` for controller
+- adjust colors on controller drawer hide/reveal button
+
+_[View all changes in 2026.11.4 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...2026.11.4)_
+
+## [v2026.11.3](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...v2026.11.3) - _29 November 2026_
 
 ### New features
 
 - add ability to send controller input events from card
 
-_[View all changes in 2026.11.3 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...2026.11.3)_
+_[View all changes in v2026.11.3 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...v2026.11.3)_
 
 ## [v2026.11.2](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...v2026.11.2) - _29 November 2026_
 
