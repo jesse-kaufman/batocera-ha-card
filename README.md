@@ -5,8 +5,8 @@ game details and more.
 
 ## Install (HACS)
 
-HACS → three-dot menu → Custom repositories → add `https://github.com/jesse-kaufman/Batocera2Mqtt`,
-type **Dashboard**. HACS registers the Lovelace resource itself. Don't add it a second time by hand.
+HACS → three-dot menu → Custom repositories → add `https://github.com/jesse-kaufman/Batocera2Mqtt`.
+HACS registers the Lovelace resource itself. Don't add it a second time by hand.
 
 ## Configuration
 
