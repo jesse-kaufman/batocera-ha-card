@@ -5,25 +5,35 @@
   bottom: var(--ha-space-1);
   right: var(--ha-space-1);
   z-index: 11;
-  width: var(--size);
   height: var(--size);
-  display: grid;
-  place-items: center;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--size) * 0.2);
   border: 1px solid rgb(255 255 255 / 0.15);
-  border-radius: 50%;
+  border-radius: 999px;
   background: rgb(10 10 20 / 0.75);
   color: #e8e8ee;
   cursor: pointer;
-  transition: background-color 150ms;
+  opacity: 0.5;
+  transition:
+    background-color 150ms,
+    opacity 150ms;
 
   ha-svg-icon {
     --mdc-icon-size: calc(var(--size) * 0.6);
   }
 
+  .chevron {
+    --mdc-icon-size: calc(var(--size) * 0.4);
+  }
+
   &:hover,
   &.active {
     background: rgb(40 40 60 / 0.9);
+  }
+
+  &:hover {
+    opacity: 1;
   }
 }
 

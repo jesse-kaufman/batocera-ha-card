@@ -433,6 +433,10 @@ export class BatoceraCard extends LitElement {
         }}
       >
         <ha-svg-icon .path=${icons.mdiGamepad}></ha-svg-icon>
+        <ha-svg-icon
+          class="chevron"
+          .path=${this._controllerOpen ? icons.mdiChevronUp : icons.mdiChevronDown}
+        ></ha-svg-icon>
       </button>
     `
   }
