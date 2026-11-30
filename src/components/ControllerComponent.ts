@@ -105,7 +105,7 @@ export class ControllerComponent extends LitElement {
    */
   protected override render(): TemplateResult {
     return html`
-      <div class="controller-pad">
+      <div class="controller-drawer">
         <div class="shoulders">
           ${this.#renderButton("pageup", "shoulder", "L1", "L1 (page up)")}
           ${this.#renderButton("pagedown", "shoulder", "R1", "R1 (page down)")}

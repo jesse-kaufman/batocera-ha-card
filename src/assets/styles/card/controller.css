@@ -43,7 +43,7 @@ b2m-controller {
   cursor: default;
 }
 
-.controller-pad {
+.controller-drawer {
   --pad-button: color-mix(in srgb, var(--text-color) 8%, #1c1c20);
   --pad-button-border: rgb(255 255 255 / 0.08);
   --pad-pressed: color-mix(in srgb, var(--primary-color) 35%, var(--pad-button));
