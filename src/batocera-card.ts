@@ -573,9 +573,6 @@ export class BatoceraCard extends LitElement {
                     .remote=${this.#resolved.remote}
                     @click=${stopPropagation}
                     @remote-press=${(event: CustomEvent<RemoteInput>) => this.#sendInput(event.detail)}
-                    @close=${() => {
-                      this._controllerOpen = false
-                    }}
                   ></b2m-controller>
                 `
               : nothing

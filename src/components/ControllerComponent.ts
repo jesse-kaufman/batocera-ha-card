@@ -47,13 +47,6 @@ export class ControllerComponent extends LitElement {
   }
 
   /**
-   * Dispatches `close` so the card hides the pad.
-   */
-  #close(): void {
-    this.dispatchEvent(new CustomEvent("close", { bubbles: true, composed: true }))
-  }
-
-  /**
    * Renders one input button.
    *
    * @param input Input it sends.
@@ -115,11 +108,6 @@ export class ControllerComponent extends LitElement {
       <div class="controller-pad">
         <div class="pad-header">
           <span class="pad-title">Controller</span>
-          <ha-icon-button
-            label="Close"
-            .path=${icons.mdiClose}
-            @click=${() => this.#close()}
-          ></ha-icon-button>
         </div>
 
         <div class="shoulders">
