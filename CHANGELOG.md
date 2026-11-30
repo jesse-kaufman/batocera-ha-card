@@ -7,7 +7,15 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## [2026.11.2](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...2026.11.2) - _29 November 2026_
+## [2026.11.3](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...2026.11.3) - _30 November 2026_
+
+### New features
+
+- add ability to send controller input events from card
+
+_[View all changes in 2026.11.3 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.2...2026.11.3)_
+
+## [v2026.11.2](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...v2026.11.2) - _29 November 2026_
 
 -
 
@@ -36,7 +44,7 @@ prefixes.
 - ensure game cover vertical alignment is lower-than-center for better optical alignment
 - fix deprecation warnings
 
-_[View all changes in 2026.11.2 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...2026.11.2)_
+_[View all changes in v2026.11.2 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.1...v2026.11.2)_
 
 ## [v2026.11.1](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.0...v2026.11.1) - _28 November 2026_
 
