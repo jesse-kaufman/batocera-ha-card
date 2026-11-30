@@ -3,10 +3,12 @@
 Lovelace card for displaying Batocera status including current game playing, cover art, screenshots,
 game details and more.
 
-## Install (HACS)
+## Install (Marketplace)
 
-HACS → three-dot menu → Custom repositories → add `https://github.com/jesse-kaufman/Batocera2Mqtt`.
-HACS registers the Lovelace resource itself. Don't add it a second time by hand.
+1. Settings → Marketplace → three-dot menu → Custom repositories → add
+   `https://github.com/jesse-kaufman/Batocera2Mqtt`.
+2. Search for "Batocera Card" in Marketplace and click on it in the results.
+3. Click the "Install" button to install the latest version.
 
 ## Configuration
 
