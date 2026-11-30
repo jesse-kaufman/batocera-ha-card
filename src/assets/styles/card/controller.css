@@ -2,8 +2,8 @@
 .screen .controller-toggle {
   --size: clamp(28px, 9cqi, 44px);
   position: absolute;
-  top: var(--ha-space-2);
-  right: var(--ha-space-2);
+  bottom: var(--ha-space-1);
+  right: var(--ha-space-1);
   z-index: 11;
   width: var(--size);
   height: var(--size);
