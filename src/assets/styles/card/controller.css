@@ -65,21 +65,6 @@ b2m-controller {
   -webkit-user-select: none;
   touch-action: manipulation;
 
-  .pad-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-block: calc(var(--ha-space-1) * -1);
-  }
-
-  .pad-title {
-    font-family: "JetBrains Mono", monospace;
-    font-size: var(--small-text-size);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    opacity: 0.5;
-  }
-
   .pad-body {
     display: flex;
     align-items: center;
