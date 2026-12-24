@@ -1,0 +1,9 @@
+{
+  "ignores": ["CHANGELOG.md", "docs/generated/**"],
+  "config": {
+    "MD013": false,
+    "MD024": false,
+    "MD031": false,
+    "MD033": false
+  }
+}
