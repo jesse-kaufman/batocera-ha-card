@@ -5,6 +5,7 @@ import type {
   HassEntityStateAttributeBase,
   HassEntityStateBase,
 } from "home-assistant-js-websocket"
+import type { TemplateResult, nothing } from "lit"
 
 export type BatoceraButtonAction = "quit" | "shutdown" | "reboot"
 
@@ -28,6 +29,8 @@ export interface EntityRegistryDisplayEntry {
   entity_id: string
   device_id?: string | null
 }
+
+export type MaybeTemplateResult = TemplateResult | typeof nothing
 
 export interface HomeAssistant {
   states: Record<string, HassEntityState>

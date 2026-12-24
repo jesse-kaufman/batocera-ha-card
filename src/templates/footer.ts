@@ -33,8 +33,7 @@ const renderLoadMeter = (props: FooterProps): TemplateResult => {
       class="speaker"
       title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}
       @click=${(event: Event): void => {
-        // Prevent card's own click handler from opening dialog to default tab
-        event.stopPropagation()
+        event.stopPropagation() // Prevent card's own click handler from opening dialog to default tab
         props.onLoadClick()
       }}
     >
@@ -47,6 +46,22 @@ const renderLoadMeter = (props: FooterProps): TemplateResult => {
     </div>
   `
 }
+
+/**
+ * Renders controller indicators.
+ *
+ * @param controllerIndexes List of connected controller indexes.
+ * @returns HTML for controller indicators.
+ */
+const renderControllerIndicators = (controllerIndexes: string[]): TemplateResult[] =>
+  CONTROLLER_INDEXES.map(
+    (index) => html`
+      <div class="controller ${controllerIndexes.includes(index) ? "on" : ""}">
+        <div class="indicator"></div>
+        <div class="label">P${index}</div>
+      </div>
+    `
+  )
 
 /**
  * Renders the title, subtitle and connected controller indicators.
@@ -62,16 +77,7 @@ export const renderPrimaryInfo = (cardState: CardState): TemplateResult => {
         <div class="title">${title === "Unknown" ? "Batocera" : title}</div>
         <div class="subtitle">${subtitle}</div>
       </div>
-      <div class="controllers">
-        ${CONTROLLER_INDEXES.map(
-          (index) => html`
-            <div class="controller ${system.controllerIndexes.includes(index) ? "on" : ""}">
-              <div class="indicator"></div>
-              <div class="label">P${index}</div>
-            </div>
-          `
-        )}
-      </div>
+      <div class="controllers">${renderControllerIndicators(system.controllerIndexes)}</div>
     </div>
   `
 }

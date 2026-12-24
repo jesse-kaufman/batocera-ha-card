@@ -7,6 +7,7 @@ import type { CardState } from "../models/CardState"
 import type {
   BatoceraButtonAction,
   HomeAssistant,
+  MaybeTemplateResult,
   ResolvedEntityIds,
   StatsEntities,
 } from "../types"
@@ -27,6 +28,31 @@ interface DialogProps {
   onShowEntity(entityId: string): void
 }
 
+/** Callback function for device button click. */
+type DeviceButtonClickFn = (path: string) => void
+
+/**
+ * Renders button to navigate to Batocera device or nothing if `devicePath` is null.
+ *
+ * @param devicePath Path to device.
+ * @param callback Callback method to call on click.
+ * @returns HTML for device button or nothing.
+ */
+const renderDeviceButton = (
+  devicePath: string | null,
+  callback: DeviceButtonClickFn
+): MaybeTemplateResult =>
+  devicePath
+    ? html`
+        <ha-icon-button
+          slot="headerActionItems"
+          label="Device"
+          .path=${icons.mdiDevices}
+          @click=${(): void => callback(devicePath)}
+        ></ha-icon-button>
+      `
+    : nothing
+
 /**
  * Renders the more info dialog.
  *
@@ -46,18 +72,7 @@ export const renderDialog = (props: DialogProps): TemplateResult => {
       .open=${props.open}
       header-title="${props.name ?? "Batocera"}"
     >
-      ${
-        devicePath
-          ? html`
-              <ha-icon-button
-                slot="headerActionItems"
-                label="Device"
-                .path=${icons.mdiDevices}
-                @click=${(): void => props.onNavigate(devicePath)}
-              ></ha-icon-button>
-            `
-          : nothing
-      }
+      ${renderDeviceButton(devicePath, (path: string): void => props.onNavigate(path))}
       <b2m-more-info
         .cardState=${props.cardState}
         .hass=${props.hass}

@@ -6,7 +6,7 @@ import gridSvg from "../assets/images/grid.svg"
 import { icons } from "../icons"
 import { getAspectRatio, toCssColor } from "../utils/cardUtils"
 import type { CardState } from "../models/CardState"
-import type { BatoceraCardConfig, ResolvedEntityIds } from "../types"
+import type { BatoceraCardConfig, MaybeTemplateResult, ResolvedEntityIds } from "../types"
 
 /** Grid SVG, parsed once and reused for the screen's ceiling and floor. */
 const grid = unsafeHTML(gridSvg)
@@ -57,7 +57,7 @@ interface ScreenProps {
  * @param props Screen values and callbacks.
  * @returns Button template, or nothing.
  */
-const renderControllerToggle = (props: ScreenProps): TemplateResult | typeof nothing => {
+const renderControllerToggle = (props: ScreenProps): MaybeTemplateResult => {
   const { remote, controllerOpen } = props
   if (!Object.values(remote).some((id) => id != null)) return nothing
   return html`
@@ -86,7 +86,7 @@ const renderControllerToggle = (props: ScreenProps): TemplateResult | typeof not
  * @param cardState State to take the picture from.
  * @returns Picture template, or nothing when there's no picture.
  */
-const renderPicture = (cardState: CardState): TemplateResult | typeof nothing => {
+const renderPicture = (cardState: CardState): MaybeTemplateResult => {
   const { pictureUrl, isScreenshot, isGameCover } = cardState
   if (!pictureUrl) return nothing
   const kind = isScreenshot ? "screenshot" : isGameCover ? "game-cover" : "logo"
@@ -97,6 +97,33 @@ const renderPicture = (cardState: CardState): TemplateResult | typeof nothing =>
     </div>
   `
 }
+
+/**
+ * Renders collection title.
+ *
+ * @param showCollectionTitle True To render title, otherwise false.
+ * @param title Collection title text.
+ * @returns Collection title HTML or nothing if `showCollectionTitle` is false.
+ */
+const renderCollectionTitle = (showCollectionTitle: boolean, title: string): MaybeTemplateResult =>
+  showCollectionTitle
+    ? html`
+        <div class="collection-title">${title}</div>
+      `
+    : nothing
+
+/**
+ * Renders game count.
+ *
+ * @param gameCountText Text to display for game count or null if none.
+ * @returns Game count HTML or nothing if parameter is null.
+ */
+const renderGameCountText = (gameCountText: string | null): MaybeTemplateResult =>
+  gameCountText
+    ? html`
+        <div class="game-count">${gameCountText}</div>
+      `
+    : nothing
 
 /**
  * Renders the screen and its bezel.
@@ -118,21 +145,9 @@ export const renderScreen = (props: ScreenProps): TemplateResult => {
         <div class="floor grid">${grid}</div>
         <div class="horizon"></div>
         ${system.state === "Off" ? burnIn : nothing} ${renderPicture(cardState)}
-        ${
-          showCollectionTitle
-            ? html`
-                <div class="collection-title">${title}</div>
-              `
-            : nothing
-        }
+        ${renderCollectionTitle(showCollectionTitle, title)}
         <div class="state">${stateText}</div>
-        ${
-          gameCountText
-            ? html`
-                <div class="game-count">${gameCountText}</div>
-              `
-            : nothing
-        }
+        ${renderGameCountText(gameCountText)}
         <div class="overlay"></div>
         <div class="scan-lines"></div>
         ${renderControllerToggle(props)}
