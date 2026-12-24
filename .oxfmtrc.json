@@ -8,7 +8,7 @@
   "htmlWhitespaceSensitivity": "ignore",
   "proseWrap": "always",
   "sortPackageJson": true,
-  "ignorePatterns": ["migrations/*", ".vscode/settings.json", "**/src/api/schema.ts"],
+  "ignorePatterns": [".vscode/settings.json", "**/src/api/schema.ts", "CHANGELOG.md"],
   "quoteProps": "as-needed",
   "bracketSameLine": false,
   "singleAttributePerLine": false,
