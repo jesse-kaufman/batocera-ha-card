@@ -1,123 +1,48 @@
 /** @file Batocera2MQTT Home Assistant card. */
 
-// oxlint-disable max-lines
-
-import { LitElement, html, nothing, unsafeCSS, type TemplateResult } from "lit"
+import { LitElement, html, nothing, type TemplateResult } from "lit"
 import { customElement, state } from "lit/decorators.js"
-import { unsafeHTML } from "lit/directives/unsafe-html.js"
-import gridSvg from "./assets/images/grid.svg"
-import { ControllerComponent } from "./components/ControllerComponent"
-import { MoreInfoComponent } from "./components/MoreInfoComponent"
-import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS, SPEAKER_SLOTS } from "./config"
-import { registerFonts } from "./fonts"
-import { icons } from "./icons"
+import { CARD_SIZE, CARD_SIZE_WIDE, MIN_COLUMNS } from "./config"
 import { CardState } from "./models/CardState"
-import { getAspectRatio, runAction, notify, toCssColor, validateConfig } from "./utils/cardUtils"
+import { register } from "./register"
+import { cardStyles } from "./styles"
+import { renderDialog } from "./templates/dialog"
+import { renderFooter, renderPrimaryInfo } from "./templates/footer"
+import { renderScreen } from "./templates/screen"
+import {
+  getAspectRatio,
+  notify,
+  runAction,
+  stopPropagation,
+  validateConfig,
+} from "./utils/cardUtils"
 import { getConfigForm, getStubConfig } from "./utils/configForm"
+import {
+  getDevicePath,
+  getEntityByKey,
+  getImageEntities,
+  getStatsEntities,
+} from "./utils/entityLookup"
 import { applyOverrides, listEntityIds, resolveEntityIds } from "./utils/entityResolver"
-import { toUpperFirst } from "./utils/formattingUtils"
-import cardCss from "./assets/styles/card.css"
-import cardControllerCss from "./assets/styles/card/controller.css"
-import cardFooterCss from "./assets/styles/card/footer.css"
-import cardScreenCoverWrapCss from "./assets/styles/card/screen-cover-wrap.css"
-import cardScreenDefaultBgCss from "./assets/styles/card/screen-default-bg.css"
-import cardScreenCss from "./assets/styles/card/screen.css"
-import dialogCss from "./assets/styles/dialog.css"
-import actionsCss from "./assets/styles/dialog/actions.css"
-import dialogHeroCss from "./assets/styles/dialog/hero.css"
-import dialogTabActivityCss from "./assets/styles/dialog/tab-activity.css"
-import dialogTabGameCss from "./assets/styles/dialog/tab-game.css"
-import dialogTabPerformanceCss from "./assets/styles/dialog/tab-performance.css"
-import dialogTabSystemCss from "./assets/styles/dialog/tab-system.css"
-import dialogTabsCss from "./assets/styles/dialog/tabs.css"
+import type { MoreInfoComponent } from "./components/MoreInfoComponent"
 import type {
   BatoceraCardConfig,
-  SystemStateEntity,
-  EntityConfigKey,
-  HomeAssistant,
-  CustomCard,
   ButtonConfigKey,
-  BatoceraButtonAction,
   ConfigForm,
-  ImageEntities,
-  NamedEntity,
+  HomeAssistant,
   RemoteInput,
   ResolvedEntityIds,
-  StatsEntities,
+  SystemStateEntity,
   Tab,
 } from "./types"
-import type { HassEntityStateBase } from "home-assistant-js-websocket"
-
-declare const __VERSION__: string
 
 declare global {
-  interface Window {
-    customCards?: CustomCard[]
-  }
   interface HTMLElementTagNameMap {
     "batocera-card": BatoceraCard
   }
 }
 
-// @ts-expect-error typeof globalThis has no index signature
-globalThis.customCards ??= [] as CustomCard[]
-// @ts-expect-error typeof globalThis has no index signature
-// oxlint-disable-next-line typescript/no-unsafe-call
-;(globalThis.customCards as CustomCard[]).push({
-  type: "batocera-card",
-  name: "Batocera",
-  description: "Now playing, controllers and power actions for a Batocera box",
-  preview: true,
-})
-
-console.info(`%c BATOCERA-CARD %c ${__VERSION__}`, "background:#333;color:#fff", "")
-
-customElements.define("b2m-more-info", MoreInfoComponent)
-customElements.define("b2m-controller", ControllerComponent)
-
-/**
- * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the
- * card, and when the card is inside another dialog, such as the preview in HA's card editor, that
- * dialog would take them as its own: closing this one would close it too.
- *
- * @param event Dialog event.
- */
-const stopPropagation = (event: Event): void => {
-  event.stopPropagation()
-}
-registerFonts()
-
-/** Grid SVG, parsed once and reused for the screen's ceiling and floor. */
-const grid = unsafeHTML(gridSvg)
-
-/**
- * Cover shapes burned into the screen when off, as width / height, and how worn in each is (how
- * often that shape was on screen): box art, discs, cartridges and the default image.
- */
-const BURN_IN_COVERS: { ratio: string; wear: number }[] = [
-  { ratio: "3 / 4", wear: 1 },
-  { ratio: "5 / 7", wear: 0.8 },
-  { ratio: "7 / 10", wear: 0.6 },
-  { ratio: "1", wear: 0.7 },
-  { ratio: "4 / 3", wear: 0.5 },
-  { ratio: "11 / 8", wear: 0.35 },
-  { ratio: "16 / 9", wear: 0.25 },
-]
-
-/**
- * Burn-in shown where the cover would be when off: ghosts of covers and platform logos shown all
- * day.
- */
-const burnIn = html`
-  <div class="cover-wrap burn-in" aria-hidden="true">
-    <div class="ghost ghost-logo"></div>
-    ${BURN_IN_COVERS.map(
-      ({ ratio, wear }) => html`
-        <div class="ghost ghost-cover" style="--ratio: ${ratio}; --wear: ${wear}"></div>
-      `
-    )}
-  </div>
-`
+register()
 
 /**
  * Batocera2MQTT card class.
@@ -143,24 +68,7 @@ export class BatoceraCard extends LitElement {
   #callbackTimer?: ReturnType<typeof setInterval>
 
   /** Custom styles for Batocera2MQTT card. */
-  public static override readonly styles = unsafeCSS(
-    [
-      cardCss,
-      cardScreenCoverWrapCss,
-      cardScreenDefaultBgCss,
-      dialogCss,
-      dialogHeroCss,
-      actionsCss,
-      dialogTabsCss,
-      dialogTabGameCss,
-      dialogTabActivityCss,
-      dialogTabPerformanceCss,
-      dialogTabSystemCss,
-      cardFooterCss,
-      cardScreenCss,
-      cardControllerCss,
-    ].join("\n")
-  )
+  public static override readonly styles = cardStyles
 
   /**
    * Gets the visual editor definition.
@@ -273,70 +181,6 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Gets HomeAssistant entity object based on configuration key.
-   *
-   * @param key Configuration key to look up.
-   * @returns Entity object or null if not configured or found.
-   */
-  #getEntityByKey(key: EntityConfigKey): HassEntityStateBase | null {
-    const id = this.#resolved?.entities[key]
-    return id == null ? null : (this.#hass?.states[id] ?? null)
-  }
-
-  /**
-   * Gets image entities for the card picture.
-   *
-   * @returns Image entities by config key.
-   */
-  #getImageEntities(): ImageEntities {
-    return {
-      current_game_cover: this.#getEntityByKey("current_game_cover"),
-      current_platform_logo: this.#getEntityByKey("current_platform_logo"),
-      selected_game_cover: this.#getEntityByKey("selected_game_cover"),
-      screensaver_image: this.#getEntityByKey("screensaver_image"),
-      game_backdrop: this.#getEntityByKey("game_backdrop"),
-      screenshot: this.#getEntityByKey("screenshot"),
-    }
-  }
-
-  /**
-   * Gets system stats entities for the more info dialog.
-   *
-   * @returns System stats entities by config key.
-   */
-  #getStatsEntities(): StatsEntities {
-    return {
-      cpu_load: this.#getEntityByKey("cpu_load"),
-      load_average: this.#getEntityByKey("load_average"),
-      memory_used: this.#getEntityByKey("memory_used"),
-      data_free_space: this.#getEntityByKey("data_free_space"),
-      temperatures: this.#getNamedEntities(this.#resolved?.temperatures ?? []),
-    }
-  }
-
-  /**
-   * Gets entities with their names, leaving out the device name HA puts in front (e.g. "Batocera
-   * CPU temperature" becomes "CPU temperature"). The main sensor has no name of its own, so its
-   * friendly name is the device name.
-   *
-   * @param ids Entity IDs.
-   * @returns Entities that exist, with their names.
-   */
-  #getNamedEntities(ids: string[]): NamedEntity[] {
-    const deviceName = this._config
-      ? this.#hass?.states[this._config.entity]?.attributes.friendly_name
-      : undefined
-    return ids.flatMap((id) => {
-      const entity = this.#hass?.states[id]
-      if (entity == null) return []
-      const name = entity.attributes.friendly_name ?? id
-      const shortName =
-        deviceName && name.startsWith(`${deviceName} `) ? name.slice(deviceName.length + 1) : name
-      return [{ entity, name: toUpperFirst(shortName) }]
-    })
-  }
-
-  /**
    * Opens more info dialog.
    *
    * @param tab Tab to open it to.
@@ -351,17 +195,6 @@ export class BatoceraCard extends LitElement {
    */
   #closeMoreInfo(): void {
     this._moreInfoOpen = false
-  }
-
-  /**
-   * Gets the main sensor's device page, for admins only, as the device pages are in settings.
-   *
-   * @returns Device page path, or null when there's no device or the user isn't an admin.
-   */
-  #getDevicePath(): string | null {
-    if (!this.#hass?.user?.is_admin || !this._config) return null
-    const deviceId = this.#hass.entities?.[this._config.entity]?.device_id
-    return deviceId == null ? null : `/config/devices/device/${deviceId}`
   }
 
   /**
@@ -414,63 +247,18 @@ export class BatoceraCard extends LitElement {
   }
 
   /**
-   * Renders the screen's button that shows or hides the controller pad; not shown when no input
-   * buttons were found.
+   * Renders the controller pad.
    *
-   * @returns Button template, or nothing.
+   * @param remote Input button entity IDs.
+   * @returns Controller pad template.
    */
-  #renderControllerToggle(): TemplateResult | typeof nothing {
-    if (!Object.values(this.#resolved?.remote ?? {}).some((id) => id != null)) return nothing
+  #renderController(remote: ResolvedEntityIds["remote"]): TemplateResult {
     return html`
-      <button
-        class="controller-toggle ${this._controllerOpen ? "active" : ""}"
-        aria-label=${this._controllerOpen ? "Hide controller" : "Show controller"}
-        aria-expanded=${this._controllerOpen}
-        @click=${(event: Event): void => {
-          // Prevent card's own click handler from opening dialog
-          event.stopPropagation()
-          this._controllerOpen = !this._controllerOpen
-        }}
-      >
-        <ha-svg-icon .path=${icons.mdiGamepad}></ha-svg-icon>
-        <ha-svg-icon
-          class="chevron"
-          .path=${this._controllerOpen ? icons.mdiChevronUp : icons.mdiChevronDown}
-        ></ha-svg-icon>
-      </button>
-    `
-  }
-
-  /**
-   * Renders the footer's load meter. Any load lights at least one slot;
-   * none are lit when the load is unknown (e.g. the system is off).
-   * Clicking it opens the dialog to the performance tab.
-   *
-   * @returns Load meter template.
-   */
-  #renderLoadMeter(): TemplateResult {
-    const load = Number(this.#getEntityByKey("cpu_load")?.state)
-    const hasLoad = Number.isFinite(load)
-    const lit = hasLoad
-      ? Math.min(Math.max(Math.ceil((load / 100) * SPEAKER_SLOTS), 0), SPEAKER_SLOTS)
-      : 0
-    return html`
-      <div
-        class="speaker"
-        title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}
-        @click=${(event: Event): void => {
-          // Prevent card's own click handler from opening dialog to default tab
-          event.stopPropagation()
-          this.#openMoreInfo("performance")
-        }}
-      >
-        ${Array.from(
-          { length: SPEAKER_SLOTS },
-          (_, index) => html`
-            <div class="slot ${index < lit ? "on" : ""}"></div>
-          `
-        )}
-      </div>
+      <b2m-controller
+        .remote=${remote}
+        @click=${stopPropagation}
+        @remote-press=${(event: CustomEvent<RemoteInput>): void => this.#sendInput(event.detail)}
+      ></b2m-controller>
     `
   }
 
@@ -479,170 +267,67 @@ export class BatoceraCard extends LitElement {
    *
    * @returns Template for card.
    */
-  // oxlint-disable-next-line complexity max-lines-per-function
+  // oxlint-disable-next-line max-lines-per-function
   protected override render(): TemplateResult | typeof nothing {
-    if (!this.#hass || !this._config || !this.#resolved) return nothing
+    const hass = this.#hass
+    const config = this._config
+    const resolved = this.#resolved
+    if (!hass || !config || !resolved) return nothing
 
-    const main = this.#hass.states[this._config.entity] as SystemStateEntity | undefined
+    const main = hass.states[config.entity] as SystemStateEntity | undefined
     if (main == null) {
       return html`
         <ha-card class="card">
-          <ha-alert alert-type="warning">Entity not available: ${this._config.entity}</ha-alert>
+          <ha-alert alert-type="warning">Entity not available: ${config.entity}</ha-alert>
         </ha-card>
       `
     }
 
     const cardState = new CardState(
-      applyOverrides(main, this.#resolved, this.#hass),
-      this._config.name,
-      this.#getImageEntities()
+      applyOverrides(main, resolved, hass),
+      config.name,
+      getImageEntities(hass, resolved)
     )
-    const {
-      stateText,
-      title,
-      subtitle,
-      pictureUrl,
-      footerText,
-      isGameCover,
-      isScreenshot,
-      showCollectionTitle,
-      gameCountText,
-      system,
-      platform,
-    } = cardState
-    const devicePath = this.#getDevicePath()
+    const { system, platform, showCollectionTitle } = cardState
 
     return html`
-      <ha-card class="card ${this._config.theme === "modern" ? "modern" : ""}">
+      <ha-card class="card ${config.theme === "modern" ? "modern" : ""}">
         <div
           class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()} ${showCollectionTitle ? "collection" : ""}"
           @click=${(): void => this.#openMoreInfo()}
         >
-          <div class="bezel">
-            <div
-              class="screen ${getAspectRatio(this._config) === "16:9" ? "wide" : ""}"
-              style=${this._config.grid_color ? `--base: ${toCssColor(this._config.grid_color)}` : nothing}
-            >
-              <div class="bg"></div>
-              <div class="ceil grid">${grid}</div>
-              <div class="floor grid">${grid}</div>
-              <div class="horizon"></div>
-              ${system.state === "Off" ? burnIn : nothing}
-              ${
-                pictureUrl && isScreenshot
-                  ? html`
-                      <div class="cover-wrap screenshot">
-                        <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                        <img class="cover" src=${pictureUrl} alt="" />
-                      </div>
-                    `
-                  : pictureUrl
-                    ? html`
-                        <div class="cover-wrap ${isGameCover ? "game-cover" : "logo"}">
-                          <img class="blur" src=${pictureUrl} alt="" aria-hidden="true" />
-                          <img class="cover" src=${pictureUrl} alt="" />
-                        </div>
-                      `
-                    : nothing
-              }
-              ${
-                showCollectionTitle
-                  ? html`
-                      <div class="collection-title">${title}</div>
-                    `
-                  : nothing
-              }
-              <div class="state">${stateText}</div>
-              ${
-                gameCountText
-                  ? html`
-                      <div class="game-count">${gameCountText}</div>
-                    `
-                  : nothing
-              }
-              <div class="overlay"></div>
-              <div class="scan-lines"></div>
-              ${this.#renderControllerToggle()}
-            </div>
-          </div>
-
-          ${
-            this._controllerOpen
-              ? html`
-                  <b2m-controller
-                    .remote=${this.#resolved.remote}
-                    @click=${stopPropagation}
-                    @remote-press=${(event: CustomEvent<RemoteInput>): void => this.#sendInput(event.detail)}
-                  ></b2m-controller>
-                `
-              : nothing
-          }
-
-          <div class="primary-info">
-            <div class="game-info">
-              <div class="title">${title === "Unknown" ? "Batocera" : title}</div>
-              <div class="subtitle">${subtitle}</div>
-            </div>
-            <div class="controllers">
-              <div class="controller ${system.controllerIndexes.includes("1") ? "on" : ""}">
-                <div class="indicator"></div>
-                <div class="label">P1</div>
-              </div>
-              <div class="controller ${system.controllerIndexes.includes("2") ? "on" : ""}">
-                <div class="indicator"></div>
-                <div class="label">P2</div>
-              </div>
-              <div class="controller ${system.controllerIndexes.includes("3") ? "on" : ""}">
-                <div class="indicator"></div>
-                <div class="label">P3</div>
-              </div>
-              <div class="controller ${system.controllerIndexes.includes("4") ? "on" : ""}">
-                <div class="indicator"></div>
-                <div class="label">P4</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="footer">
-            ${this.#renderLoadMeter()}
-            <div class="system-info">${footerText}</div>
-            <div class="power-indicator"></div>
-          </div>
+          ${renderScreen({
+            config,
+            cardState,
+            remote: resolved.remote,
+            controllerOpen: this._controllerOpen,
+            onToggleController: () => {
+              this._controllerOpen = !this._controllerOpen
+            },
+          })}
+          ${this._controllerOpen ? this.#renderController(resolved.remote) : nothing}
+          ${renderPrimaryInfo(cardState)}
+          ${renderFooter({
+            footerText: cardState.footerText,
+            load: Number(getEntityByKey(hass, resolved, "cpu_load")?.state),
+            onLoadClick: () => this.#openMoreInfo("performance"),
+          })}
         </div>
       </ha-card>
 
-      <ha-dialog
-        @opened=${stopPropagation}
-        @after-show=${stopPropagation}
-        @closed=${(event: Event): void => {
-          stopPropagation(event)
-          this.#closeMoreInfo()
-        }}
-        .open=${this._moreInfoOpen}
-        header-title="${this._config.name ?? "Batocera"}"
-      >
-        ${
-          devicePath
-            ? html`
-                <ha-icon-button
-                  slot="headerActionItems"
-                  label="Device"
-                  .path=${icons.mdiDevices}
-                  @click=${(): void => this.#navigate(devicePath)}
-                ></ha-icon-button>
-              `
-            : nothing
-        }
-        <b2m-more-info
-          .cardState=${cardState}
-          .hass=${this.#hass}
-          .stats=${this.#getStatsEntities()}
-          .buttons=${this.#resolved.buttons}
-          .history=${this.#resolved.history}
-          @button-press=${(event: CustomEvent<BatoceraButtonAction>): void => this.#runAction(event.detail)}
-          @show-entity=${(event: CustomEvent<string>): void => this.#openEntityMoreInfo(event.detail)}
-        ></b2m-more-info>
-      </ha-dialog>
+      ${renderDialog({
+        open: this._moreInfoOpen,
+        name: config.name,
+        devicePath: getDevicePath(hass, config.entity),
+        cardState,
+        hass,
+        stats: getStatsEntities(hass, resolved, config.entity),
+        resolved,
+        onClosed: () => this.#closeMoreInfo(),
+        onNavigate: (path) => this.#navigate(path),
+        onButtonPress: (action) => this.#runAction(action),
+        onShowEntity: (entityId) => this.#openEntityMoreInfo(entityId),
+      })}
     `
   }
 }

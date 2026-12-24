@@ -115,3 +115,14 @@ export const notify = (element: HTMLElement, message: string): void => {
     new CustomEvent("hass-notification", { detail: { message }, bubbles: true, composed: true })
   )
 }
+
+/**
+ * Stops an event from the card's dialog reaching the page. Events from ha-dialog bubble out of the
+ * card, and when the card is inside another dialog, such as the preview in HA's card editor, that
+ * dialog would take them as its own: closing this one would close it too.
+ *
+ * @param event Dialog event.
+ */
+export const stopPropagation = (event: Event): void => {
+  event.stopPropagation()
+}
