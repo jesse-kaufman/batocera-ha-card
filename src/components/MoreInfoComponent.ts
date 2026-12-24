@@ -245,7 +245,7 @@ export class MoreInfoComponent extends LitElement {
    * Whether a button can't be used in the current state: quit only while playing, power buttons
    * only while the system is on.
    *
-   * @param action Button's action.
+   * @param action Action to perform.
    * @returns True when the button is disabled.
    */
   #isButtonDisabled(action: BatoceraButtonAction): boolean {
@@ -267,7 +267,7 @@ export class MoreInfoComponent extends LitElement {
   /**
    * Gets the hero's status: what the system is doing, and a tone for its dot.
    *
-   * @returns Status.
+   * @returns System status string.
    */
   #getStatus(): Status {
     const { system, game } = this.cardState
@@ -404,7 +404,7 @@ export class MoreInfoComponent extends LitElement {
               class="${action} ${isArmed ? "armed" : ""}"
               .disabled=${this.#isButtonDisabled(action)}
               label=${isArmed ? `${confirm} Press again to confirm` : label}
-              @click=${() => this.#onButtonClick(action)}
+              @click=${(): void => this.#onButtonClick(action)}
             >
               <span class="action-content">
                 ${
@@ -438,7 +438,7 @@ export class MoreInfoComponent extends LitElement {
               role="tab"
               class="tab"
               aria-selected=${value === this._tab ? "true" : "false"}
-              @click=${() => {
+              @click=${(): void => {
                 this._tab = value
               }}
             >
@@ -507,7 +507,7 @@ export class MoreInfoComponent extends LitElement {
   /**
    * Renders content in an expansion panel, or nothing when there's no content.
    *
-   * @param heading Panel heading.
+   * @param heading Panel heading text.
    * @param content Panel content, or nothing.
    * @param isExpanded Whether the panel starts open.
    * @returns Panel template, or nothing.
@@ -529,7 +529,7 @@ export class MoreInfoComponent extends LitElement {
   /**
    * Renders labelled values in a collapsed panel, or nothing when no row has a value.
    *
-   * @param heading Panel heading.
+   * @param heading Panel heading text.
    * @param rows Labels and values.
    * @returns Panel template, or nothing.
    */
@@ -915,7 +915,7 @@ export class MoreInfoComponent extends LitElement {
    * 15 minute loads. Amber once the load reaches the thread count.
    *
    * @param entity Load average entity.
-   * @returns Meter.
+   * @returns Load average meter data.
    */
   #loadMeter(entity: LoadAverageEntity): Meter {
     const { load_5: load5, load_15: load15 } = entity.attributes
@@ -939,7 +939,7 @@ export class MoreInfoComponent extends LitElement {
    * Gets the memory meter: percent used, and free memory out of total.
    *
    * @param entity Memory used entity.
-   * @returns Meter.
+   * @returns Memory meter data.
    */
   #memoryMeter(entity: MemoryUsedEntity): Meter {
     const { available_mb: available, total_mb: total } = entity.attributes
@@ -961,9 +961,9 @@ export class MoreInfoComponent extends LitElement {
    * Gets the data partition meter: percent used, and free space out of total.
    *
    * @param entity Data partition free space entity.
-   * @returns Meter.
+   * @returns Meter data for data partition.
    */
-  #diskMeter(entity: DataFreeSpaceEntity): Meter {
+  #dataPartitionMeter(entity: DataFreeSpaceEntity): Meter {
     const { total_gib: total, used_percent: used } = entity.attributes
     const free = this.#formatState(entity)
     return {
@@ -981,7 +981,7 @@ export class MoreInfoComponent extends LitElement {
    * Gets a temperature meter, amber when warm and red when hot.
    *
    * @param temperature Temperature entity and its name.
-   * @returns Meter.
+   * @returns Temperature meter data.
    */
   #temperatureMeter(temperature: NamedEntity): Meter {
     const { entity, name } = temperature
@@ -1026,7 +1026,7 @@ export class MoreInfoComponent extends LitElement {
     if (load_average) meters.push(this.#loadMeter(load_average))
     meters.push(...temperatures.map((temperature) => this.#temperatureMeter(temperature)))
     if (memory_used) meters.push(this.#memoryMeter(memory_used))
-    if (data_free_space) meters.push(this.#diskMeter(data_free_space))
+    if (data_free_space) meters.push(this.#dataPartitionMeter(data_free_space))
     return meters
   }
 
@@ -1213,8 +1213,8 @@ export class MoreInfoComponent extends LitElement {
     return html`
       <div
         class="more-info"
-        @click=${(event: MouseEvent) => this.#onActivate(event)}
-        @keydown=${(event: KeyboardEvent) => this.#onActivate(event)}
+        @click=${(event: MouseEvent): void => this.#onActivate(event)}
+        @keydown=${(event: KeyboardEvent): void => this.#onActivate(event)}
       >
         ${this.#renderHero()} ${this.#renderButtons()} ${this.#renderTabs()}
         <div class="tab-content" role="tabpanel">${this.#renderTab()}</div>

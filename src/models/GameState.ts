@@ -76,7 +76,7 @@ export class GameState {
    * Gets details of the selected game from the main sensor's attributes.
    *
    * @param attributes Main sensor attributes.
-   * @returns Game details.
+   * @returns Game details object.
    */
   // oxlint-disable-next-line complexity
   static #getDetails(attributes: SystemStateSensorAttributes): GameDetails {

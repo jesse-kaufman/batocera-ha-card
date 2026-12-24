@@ -426,7 +426,7 @@ export class BatoceraCard extends LitElement {
         class="controller-toggle ${this._controllerOpen ? "active" : ""}"
         aria-label=${this._controllerOpen ? "Hide controller" : "Show controller"}
         aria-expanded=${this._controllerOpen}
-        @click=${(event: Event) => {
+        @click=${(event: Event): void => {
           // Prevent card's own click handler from opening dialog
           event.stopPropagation()
           this._controllerOpen = !this._controllerOpen
@@ -458,7 +458,7 @@ export class BatoceraCard extends LitElement {
       <div
         class="speaker"
         title=${hasLoad ? `CPU ${Math.round(load)}%` : nothing}
-        @click=${(event: Event) => {
+        @click=${(event: Event): void => {
           // Prevent card's own click handler from opening dialog to default tab
           event.stopPropagation()
           this.#openMoreInfo("performance")
@@ -516,7 +516,7 @@ export class BatoceraCard extends LitElement {
       <ha-card class="card ${this._config.theme === "modern" ? "modern" : ""}">
         <div
           class="${system.state.toLowerCase()} ${platform.id?.toLowerCase()} ${showCollectionTitle ? "collection" : ""}"
-          @click=${() => this.#openMoreInfo()}
+          @click=${(): void => this.#openMoreInfo()}
         >
           <div class="bezel">
             <div
@@ -572,7 +572,7 @@ export class BatoceraCard extends LitElement {
                   <b2m-controller
                     .remote=${this.#resolved.remote}
                     @click=${stopPropagation}
-                    @remote-press=${(event: CustomEvent<RemoteInput>) => this.#sendInput(event.detail)}
+                    @remote-press=${(event: CustomEvent<RemoteInput>): void => this.#sendInput(event.detail)}
                   ></b2m-controller>
                 `
               : nothing
@@ -614,7 +614,7 @@ export class BatoceraCard extends LitElement {
       <ha-dialog
         @opened=${stopPropagation}
         @after-show=${stopPropagation}
-        @closed=${(event: Event) => {
+        @closed=${(event: Event): void => {
           stopPropagation(event)
           this.#closeMoreInfo()
         }}
@@ -628,7 +628,7 @@ export class BatoceraCard extends LitElement {
                   slot="headerActionItems"
                   label="Device"
                   .path=${icons.mdiDevices}
-                  @click=${() => this.#navigate(devicePath)}
+                  @click=${(): void => this.#navigate(devicePath)}
                 ></ha-icon-button>
               `
             : nothing
@@ -639,8 +639,8 @@ export class BatoceraCard extends LitElement {
           .stats=${this.#getStatsEntities()}
           .buttons=${this.#resolved.buttons}
           .history=${this.#resolved.history}
-          @button-press=${(event: CustomEvent<BatoceraButtonAction>) => this.#runAction(event.detail)}
-          @show-entity=${(event: CustomEvent<string>) => this.#openEntityMoreInfo(event.detail)}
+          @button-press=${(event: CustomEvent<BatoceraButtonAction>): void => this.#runAction(event.detail)}
+          @show-entity=${(event: CustomEvent<string>): void => this.#openEntityMoreInfo(event.detail)}
         ></b2m-more-info>
       </ha-dialog>
     `

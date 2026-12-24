@@ -139,7 +139,7 @@ export class CardState {
   /**
    * Gets card footer text: Batocera version and uptime, leaving out parts that are unknown.
    *
-   * @returns Footer text.
+   * @returns Footer text string.
    */
   #getFooterText(): string {
     const { version, uptime } = this.system

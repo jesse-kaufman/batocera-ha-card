@@ -68,7 +68,7 @@ export class ControllerComponent extends LitElement {
         label=${label}
         title=${isDisabled ? `${label} button not found` : nothing}
         .disabled=${isDisabled}
-        @click=${() => this.#press(input)}
+        @click=${(): void => this.#press(input)}
       >
         ${content}
       </ha-control-button>

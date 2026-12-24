@@ -61,7 +61,7 @@ export class PlatformState {
    * Gets details of the platform of the game shown by the screensaver.
    *
    * @param attributes Main sensor attributes.
-   * @returns Platform details.
+   * @returns Screensaver platform detail data.
    */
   static #getScreensaverDetails(attributes: SystemStateSensorAttributes): PlatformDetails {
     const details = attributes.screensaver_details
