@@ -7,9 +7,19 @@ all changes, see the release notes or click the "View all changes..." link after
 A release with no changes listed here means all changes for that release were one of the above
 prefixes.
 
-## [2026.11.5](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...2026.11.5) - _30 November 2026_
+## [2026.12.0](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.5...2026.12.0) - _28 December 2026_
 
-_[View all changes in 2026.11.5 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...2026.11.5)_
+### Improvements
+
+- set max width on images
+- break up batocera-card.ts into more manageable chunks
+- break up logic into smaller pieces
+
+_[View all changes in 2026.12.0 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.5...2026.12.0)_
+
+## [v2026.11.5](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...v2026.11.5) - _29 November 2026_
+
+_[View all changes in v2026.11.5 »](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.4...v2026.11.5)_
 
 ## [v2026.11.4](https://github.com/jesse-kaufman/batocera-ha-card/compare/v2026.11.3...v2026.11.4) - _29 November 2026_
 
